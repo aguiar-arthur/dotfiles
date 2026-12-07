@@ -119,7 +119,11 @@ installed later is found and a missing one says how to install it.
 ### Clojure
 
 clojure-lsp gives navigation, rename, diagnostics and formatting. Conjure evaluates code in a
-REPL, nvim-paredit edits s-expressions (`>)` / `<)` slurp and barf, `,o` raises a form).
+REPL, nvim-paredit edits s-expressions (`>)` / `<)` slurp and barf, `,o` raises a form) and
+re-indents the forms a slurp or barf moves (`indent.enabled`), which it leaves alone by default.
+Tab is `%` in Clojure (normal, visual and operator mode), as Doom Emacs's `evil-jump-item`: it
+jumps between the two ends of a form. Only in Clojure, because without extended keys in tmux and
+iTerm2 Tab and Ctrl-i are one key, and Tab takes over Ctrl-i's jump forward wherever it is mapped.
 `,cj` starts an nREPL with cider-nrepl in a terminal below (`clojure` for `deps.edn`, `lein` for
 `project.clj`, else `bb nrepl-server 0` for `bb.edn`, on a free port that Babashka writes to
 `.nrepl-port`; a `bb.edn` beside `deps.edn` is only for tasks, so `deps.edn` wins) and connects
@@ -129,7 +133,14 @@ keeps its own keys (`,e` evaluate, `,l` log, `,t` tests, `,r` refresh, `,s` sess
 adds the `omni` source in Clojure, which calls Conjure's omnifunc, so completion offers what the
 running REPL knows beside clojure-lsp's static items. Neovim keeps Conjure's omnifunc: it sets
 `v:lua.vim.lsp.omnifunc` only when `omnifunc` is empty, and blink's `omni` turns itself off on
-the LSP one. The nREPL and cider-nrepl versions are at the top of `dotfiles/clojure.lua`.
+the LSP one. The nREPL and cider-nrepl versions are at the top of `dotfiles/lang/clojure.lua`.
+
+With `deps.edn`, the REPL also gets the `:dev` and `:test` aliases the file defines (`-M:dev:test`):
+without them `dev/user.clj`, the `test/` folder and test libraries are off the classpath, and
+Conjure's test keys cannot load a test namespace. Only keys of the `:aliases` map that open a map
+count, read from the text rather than parsed. A project with other aliases sets
+`vim.g.clojure_aliases = ":dev:cljs"` in its `.nvim.lua`, which replaces the guess. `lein repl`
+already merges the `dev` and `test` profiles.
 
 clojure-lsp starts in every Clojure project without asking. To find the classpath it runs the
 project's own tool (`lein classpath`, which evaluates `project.clj`; `clojure -Spath`;

@@ -1,3 +1,9 @@
+vim.keymap.set({ "n", "x", "o" }, "<Tab>", "%", {
+  buffer = 0,
+  silent = true,
+  desc = "Jump to the matching bracket",
+})
+
 local ok, wk = pcall(require, "which-key")
 if ok then
   wk.add({

@@ -65,6 +65,19 @@ T.case("TeX keys", function()
   T.eq("TeX: lines are not hard-wrapped", vim.bo.textwidth, 0)
 end)
 
+T.case("Clojure keys", function()
+  vim.fn.writefile({ "(defn f [x] (inc x))" }, root .. "/a.clj")
+  vim.cmd("edit " .. root .. "/a.clj")
+  local function tab()
+    vim.api.nvim_feedkeys(vim.keycode("<Tab>"), "mx", false)
+    return vim.api.nvim_win_get_cursor(0)[2]
+  end
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  T.eq("Clojure: Tab jumps between the ends of a form", { tab(), tab() }, { 19, 0 })
+  vim.cmd("edit " .. root .. "/a.lua")
+  T.eq("Clojure: Tab stays Ctrl-i in other files", vim.fn.maparg("<Tab>", "n"), "")
+end)
+
 T.case("Markdown keys", function()
   vim.cmd("edit " .. root .. "/a.md")
   T.eq(

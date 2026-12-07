@@ -19,7 +19,8 @@ ships, so a pattern with `$A` meta-variables matches code by its syntax tree. `<
 Snacks' gitbrowse for a `permalink` and copies it through gitbrowse's `open` option instead of
 opening a browser, which `<leader>gO` still does.
 
-Completion: `<Tab>` is left alone in normal mode so `<C-i>` still walks the jump list forward;
+Completion: `<Tab>` is left alone in normal mode so `<C-i>` still walks the jump list forward
+(Clojure maps it to `%`, see [code](code.md));
 in insert mode it jumps to the next snippet field first, then moves in the menu. `<C-j>` /
 `<C-k>` only move between windows, also in pickers. On the `:` line `<Tab>` completes and
 `<CR>` runs the line as it reads. Snippets are friendly-snippets through blink.cmp's own engine

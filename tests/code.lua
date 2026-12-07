@@ -141,6 +141,30 @@ T.case("Clojure jack-in", function()
     { "bb", "nrepl-server", "0" }
   )
   T.eq("clojure: no project file, no command", repl({}), nil)
+  local function main_opts(deps)
+    return jack_in.repl_command(T.dir({ ["deps.edn"] = deps }))[4]
+  end
+  T.eq(
+    "clojure: deps.edn's :dev and :test aliases join the REPL",
+    main_opts({
+      '{:paths ["src"]',
+      ' :aliases {:test {:extra-paths ["test"]}',
+      "           :build {:deps {}}",
+      '           :dev {:extra-paths ["dev"]}}}',
+    }),
+    "-M:dev:test"
+  )
+  T.eq(
+    "clojure: a :dev outside :aliases is no alias",
+    main_opts({ '{:deps {foo/bar {:mvn/version "1" :dev {}}}}' }),
+    "-M"
+  )
+  T.stub(vim.g, "clojure_aliases", ":cljs")
+  T.eq(
+    "clojure: vim.g.clojure_aliases replaces them",
+    main_opts({ "{:aliases {:dev {}}}" }),
+    "-M:cljs"
+  )
 end)
 
 T.case("LSP progress", function()

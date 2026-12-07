@@ -1,9 +1,24 @@
 local M = {}
 
-local versions = { nrepl = "1.8.0", cider_nrepl = "0.63.1" }
+local versions = { nrepl = "1.8.0", cider_nrepl = "0.64.1" }
 
 M.poll = 500
 M.limit = 180000
+
+function M.aliases(root)
+  if vim.g.clojure_aliases then
+    return vim.g.clojure_aliases
+  end
+  local ok, lines = pcall(vim.fn.readfile, root .. "/deps.edn")
+  local defined = ok and table.concat(lines, "\n"):match(":aliases%s*(%b{})") or ""
+  local found = ""
+  for _, name in ipairs({ "dev", "test" }) do
+    if defined:find("[%s{,]:" .. name .. "%s*{") then
+      found = found .. ":" .. name
+    end
+  end
+  return found
+end
 
 function M.repl_command(root)
   if vim.uv.fs_stat(root .. "/deps.edn") then
@@ -14,7 +29,7 @@ function M.repl_command(root)
         versions.nrepl,
         versions.cider_nrepl
       ),
-      "-M",
+      "-M" .. M.aliases(root),
       "-m",
       "nrepl.cmdline",
       "--middleware",

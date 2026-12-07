@@ -19,5 +19,5 @@ return {
       vim.g["conjure#client#clojure#nrepl#connection#auto_repl#enabled"] = false
     end,
   },
-  { "julienvincent/nvim-paredit", ft = "clojure", opts = {} },
+  { "julienvincent/nvim-paredit", ft = "clojure", opts = { indent = { enabled = true } } },
 }
