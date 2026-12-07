@@ -30,7 +30,7 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 | **Tested like software** | the checks drive a real Neovim in tmux: servers, debugger, a LaTeX build, a run on a fresh machine; every key is documented or a test fails |
 | **Secure by default** | gitleaks, zizmor and ShellCheck on every push, actions pinned to a commit |
 | **Never restyles other people's code** | format on save only where the project declares a style |
-| **LaTeX in Skim** | `,ll` builds into `build/`, `,lt` and texlab move through the document, Cmd+Shift+click in the PDF jumps back |
+| **LaTeX** | `,ll` builds into `build/`, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
 | **Notes without an app** | plain Markdown, `[[links]]`, backlinks and daily notes, no Obsidian account |
 | **Clojure in one key** | `,cj` starts the REPL and connects; results appear next to the code |
 | **Built for AI assistants** | `AGENTS.md` and one doc per context, so an agent changes it without breaking it |
@@ -90,7 +90,7 @@ Neovim, terminal, tmux and apps install on their own, so a machine gets only wha
 
 | Part | Command | Installs and links |
 |---|---|---|
-| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, lazygit, gh, Clojure and its tools, MacTeX (no GUI), latexindent, Skim, Claude Code; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`, Skim's preferences; then the plugins, servers and parsers |
+| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, lazygit, gh, Clojure and its tools, MacTeX (no GUI), latexindent, Claude Code; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
 | Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, iTerm2, JetBrains Mono Nerd Font; `~/.config/starship.toml`, the iTerm2 profile, `~/.config/git/`, the `~/.zshrc` block |
 | tmux | `macos/tmux/install.sh` | tmux, lazygit; `~/.config/tmux/tmux.conf`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
 | Apps | `macos/apps/install.sh` | uv, ruby, mole, gitleaks, GrandPerspective |
@@ -171,14 +171,14 @@ REPL already runs). Results show next to the code; completion also offers what t
 
 ## LaTeX
 
-A build on demand, the PDF in Skim at the cursor, and a click in the PDF back to the source.
+A build on demand and the PDF in your default viewer (Preview, unless you changed it).
 
 1. Open the main file: `nvim main.tex`.
 2. `,ll` starts the build (latexmk, continuous): from then on each save rebuilds the PDF, until
    `,ll` again or `,lk` stops it.
-3. `,lv` opens the PDF in Skim at the line under the cursor. Skim stays in the background.
-4. In Skim, **Cmd+Shift+click** jumps back to that line in Neovim.
-5. `,le` lists errors and warnings; `Enter` on one goes to the line.
+3. `,lv` opens the PDF with `open`, in the app macOS uses for PDFs. It also opens by itself after
+   the first successful build.
+4. `,le` lists errors and warnings; `Enter` on one goes to the line.
 
 The PDF, the bibliography and the auxiliary files go to `build/` next to the main file. For
 another engine, put `% !TEX program = lualatex` on the first line. A `latexmkrc` inside a project

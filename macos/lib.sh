@@ -93,17 +93,6 @@ pref() {
   fi
 }
 
-pref_bool() {
-  local domain="$1" key="$2"
-  local current
-  if current="$(defaults read "$domain" "$key" 2>/dev/null)" && [ "$current" = 1 ]; then
-    say ok "$domain $key"
-  else
-    defaults write "$domain" "$key" -bool true
-    say set "$domain $key"
-  fi
-}
-
 claude_deny() {
   local rules="$DOT/$1" settings="$2" result
   mkdir -p "$(dirname "$settings")"

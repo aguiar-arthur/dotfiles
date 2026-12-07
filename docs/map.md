@@ -21,7 +21,7 @@ Upstream offers, downstream consumes; a change upstream may break downstream.
 | Workspace | Markdown | mini.pairs leaves the backtick alone; Markdown adds its own pair | `tests/keys.lua` |
 | Code | LaTeX, Markdown | each adds its servers (texlab; rumdl, marksman) and uses the formatting rules | full: `test_tex`, `test_markdown` |
 | Core settings | Install | Install installs whatever the settings list | `tests/install.lua`, `fresh` |
-| Install | Code, Git, LaTeX | Mason packages, codediff's library; MacTeX, Skim and `~/.latexmkrc` by `macos/nvim/link.sh` | `fresh`, quick: Skim |
+| Install | Code, Git, LaTeX | Mason packages, codediff's library; MacTeX and `~/.latexmkrc` by `macos/nvim/link.sh` | `fresh` |
 
 ## Keeping it true
 

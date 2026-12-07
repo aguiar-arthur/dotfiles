@@ -23,27 +23,6 @@ for part in lib core workspace code git markdown tex tmux; do
   . "$DOT/tests/$part.sh"
 done
 
-skim_setup() {
-  local domain=net.sourceforge.skim-app.skim skim=/Applications/Skim.app out=""
-  if [ ! -d "$skim" ]; then
-    skip "Skim is set up for Neovim" "Skim not installed"
-    return
-  fi
-  [ -x "$skim/Contents/SharedSupport/displayline" ] || out="$out
-displayline is missing from Skim"
-  [ "$(defaults read "$domain" SKTeXEditorCommand 2>/dev/null)" = "$(command -v nvim)" ] || out="$out
-SKTeXEditorCommand is not $(command -v nvim)"
-  defaults read "$domain" SKTeXEditorArguments 2>/dev/null | grep -q VimtexInverseSearch || out="$out
-SKTeXEditorArguments does not call VimtexInverseSearch"
-  [ "$(defaults read "$domain" SKAutoReloadFileUpdate 2>/dev/null)" = 1 ] || out="$out
-SKAutoReloadFileUpdate is off"
-  if [ -z "$out" ]; then
-    pass "Skim is set up for Neovim"
-  else
-    fail "Skim is set up for Neovim" "run macos/nvim/link.sh:$out"
-  fi
-}
-
 mason_python() {
   local broken
   broken="$(nvim --headless -c "lua local m = require('dotfiles.install.mason') local b = m.broken() io.write(table.concat(vim.tbl_filter(function(n) return b[n] end, m.wanted(require('config.settings'))), ' '))" +qa 2>&1)"
@@ -209,7 +188,6 @@ quick() {
   else
     fail "starting nvim leaves lazy-lock.json alone" "the lockfile changed"
   fi
-  skim_setup
   mason_python
   if [ "$(nvim --headless -c 'lua io.write(vim.o.spellfile)' +qa 2>&1)" -ef "$DOT/config/nvim/spell/en.utf-8.add" ]; then
     pass "zg writes to the versioned word list"

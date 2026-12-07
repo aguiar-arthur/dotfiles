@@ -16,7 +16,7 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Workspace | [docs/workspace.md](docs/workspace.md) | Snacks pickers, file tree, terminals, sessions, flash, mini.*, grug-far, completion, `<leader>cs`, Claude Code |
 | Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python, Clojure |
 | Git | [docs/git.md](docs/git.md) | gitsigns, codediff review, lazygit, git pickers, jumps from a review |
-| LaTeX | [docs/latex.md](docs/latex.md) | vimtex, texlab, latexmkrc, Skim |
+| LaTeX | [docs/latex.md](docs/latex.md) | vimtex, texlab, latexmkrc, the PDF viewer |
 | Markdown | [docs/markdown.md](docs/markdown.md) | render-markdown, `,p` preview, rumdl rules, notes (obsidian.nvim), marksman |
 | Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, iTerm2 |
 | Tests | [docs/tests.md](docs/tests.md) | `tests/`, where a new check goes, checking by hand |

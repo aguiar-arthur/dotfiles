@@ -5,10 +5,9 @@ return {
     init = function()
       local g = vim.g
 
-      g.vimtex_view_method = "skim"
-      g.vimtex_view_skim_sync = 1
-      g.vimtex_view_skim_activate = 0
-      g.vimtex_view_skim_reading_bar = 1
+      g.vimtex_view_method = "general"
+      g.vimtex_view_general_viewer = "open"
+      g.vimtex_view_general_options = "@pdf"
 
       g.vimtex_compiler_method = "latexmk"
       g.vimtex_compiler_latexmk = { out_dir = "build" }

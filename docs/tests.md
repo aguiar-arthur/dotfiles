@@ -76,7 +76,7 @@ Where a new check goes:
 `.github/workflows/tests.yml` runs the quick suite on a macOS runner: it installs the programs the
 checks use (without pandoc the preview check skips), links Neovim, restores the plugins from
 `lazy-lock.json` and runs `dotfiles.install`, as `macos/nvim/install.sh` does. There is no TeX on
-the runner: no quick check builds a document. Checks for programs the runner lacks (Skim, tmux)
+the runner: no quick check builds a document. Checks for programs the runner lacks (tmux)
 skip, and a newer push to the same branch cancels the run. `full` and `fresh` stay manual: they
 need real language servers and tmux and would fail for reasons that are not in a change.
 
