@@ -48,13 +48,25 @@ see [code](code.md)) and language servers; the path is in each window's winbar i
 whose winbar is already set keeps it; a review's tab, floats and terminals have none, and a file
 window that turns into a terminal drops it, because a split inherits the winbar of the window it
 came from. Inactive windows are a shade darker (`NormalNC`) and the cursorline shows only in the
-active one. Closing the last file shows the Snacks dashboard again; its logo is
+active one. Closing the last file shows the Snacks dashboard again (see below); its logo is
 `dashboard/clock.sh` in a `terminal` section with `ttl = 0` (a cached section would be static), so
 any script that redraws from the top-left corner can replace it. The clock draws two frames a
 second, enough for the blinking colon; ten cost about 15% of a core. Smooth scrolling is Snacks'
 at 100 ms instead of its 200, since a review's `]c` and `C-d` wait for it. The tab line is
 `dotfiles/tabline.lua` (see [git](git.md) for a review's label). Diff colors are tinted
 backgrounds over Dracula, so the code stays readable.
+
+Windows and buffers (`dotfiles/windows.lua`, `dotfiles/buffers.lua`): the dashboard that follows
+the last file takes the window the file had, not a float over an empty buffer, so `:q` there
+leaves Neovim instead of closing the float; a file shown in several windows leaves one. `:q` on
+the last window of a tab that shows a file or the dashboard also closes the auxiliary splits
+beside it (any `buftype`: the file tree, terminals, quickfix, help), else Neovim stays open on
+the leftovers, one `:q` each. A Snacks picker closes its windows on the next loop, too late for
+`:q`, so they are closed at once. A shell still running ends with Neovim, as on `:qa`; a modified
+file still asks first, and the tree is gone even if the answer is Cancel. A review's tab is left
+to codediff. `<leader>bd` does nothing on the dashboard; in a terminal it deletes the buffer
+after removing Snacks' `TermClose` notice, which would report the shell it kills as one that
+failed. `<leader>bd` with the focus in the tree closes the tree.
 
 Spell checking (`en_us`, `pt_br`) is on for prose filetypes. Words added with `zg` (in either
 language) go to the versioned `spell/en.utf-8.add`; Neovim compiles it at startup when it is

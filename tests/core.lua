@@ -27,6 +27,39 @@ T.case("ui2 is still in this Neovim", function()
   )
 end)
 
+T.case("Space b d on the dashboard and in a terminal", function()
+  local buffers = require("dotfiles.buffers")
+  vim.cmd("enew")
+  local dash = vim.api.nvim_get_current_buf()
+  vim.bo[dash].filetype = "snacks_dashboard"
+  local deleted = 0
+  T.stub(Snacks, "bufdelete", function()
+    deleted = deleted + 1
+  end)
+  buffers.close_buffer()
+  T.eq(
+    "Space b d leaves the dashboard alone",
+    { deleted, vim.api.nvim_buf_is_valid(dash) },
+    { 0, true }
+  )
+  local errors = {}
+  T.stub(Snacks.notify, "error", function(msg)
+    errors[#errors + 1] = msg
+  end)
+  local term = Snacks.terminal.open(nil, { win = { position = "bottom" } })
+  local buf = term.buf
+  vim.wait(1000, function()
+    return vim.b[buf].terminal_job_id ~= nil
+  end)
+  buffers.close_buffer()
+  vim.wait(300)
+  T.eq(
+    "Space b d ends a terminal without reporting it as failed",
+    { vim.api.nvim_buf_is_valid(buf), errors },
+    { false, {} }
+  )
+end)
+
 T.case("the dashboard's q", function()
   local function qmap(buf)
     return vim.api.nvim_buf_call(buf, function()

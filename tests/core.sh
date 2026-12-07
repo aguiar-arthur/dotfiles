@@ -56,7 +56,24 @@ test_windows() {
   keys C-w o
   keys Space b d
   probe "Space b d on the last buffer shows the dashboard" 'vim.bo.filetype' snacks_dashboard 10
+  probe "in the window the file had, not a float" 'vim.api.nvim_win_get_config(0).relative' "" 5
   stop_nvim
+  start_nvim "$PROJ" look.lua
+  keys Space o p
+  probe "Space o p opens the file tree" '#Snacks.picker.get({ source = "explorer" })' 1 10
+  keys C-l
+  probe "C-l goes back to the file" 'vim.bo.filetype' lua 5
+  keys : q Enter
+  local tries=20
+  while [ "$tries" -gt 0 ] && "${TMUX[@]}" has-session 2>/dev/null; do
+    sleep 0.5
+    tries=$((tries - 1))
+  done
+  if "${TMUX[@]}" has-session 2>/dev/null; then
+    fail ":q on the last file quits beside the file tree" "Neovim is still open"
+  else
+    pass ":q on the last file quits beside the file tree"
+  fi
   start_nvim "$PROJ" look.lua
   keys C-w v
   keys Space u w

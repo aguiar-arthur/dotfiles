@@ -85,10 +85,66 @@ T.case("cursorline and winbar", function()
   vim.cmd("bwipeout!")
 end)
 
+T.case("quitting beside the file tree", function()
+  local windows = require("dotfiles.windows")
+  local closed = 0
+  T.stub(Snacks.picker, "get", function()
+    return {
+      {
+        close = function()
+          closed = closed + 1
+        end,
+      },
+    }
+  end)
+  vim.cmd("only | enew")
+  local main = vim.api.nvim_get_current_win()
+  local function tree()
+    vim.cmd("topleft vsplit | enew")
+    vim.bo.buftype = "nofile"
+    vim.bo.filetype = "snacks_picker_list"
+    local win = vim.api.nvim_get_current_win()
+    vim.api.nvim_set_current_win(main)
+    return win
+  end
+  local side = tree()
+  windows.quit_pre(main)
+  T.eq(
+    "quitting the last file window closes the file tree with it",
+    { closed, vim.api.nvim_win_is_valid(side) },
+    { 1, false }
+  )
+  vim.cmd("botright copen")
+  local list = vim.api.nvim_get_current_win()
+  windows.quit_pre(list)
+  T.eq("quitting the quickfix closes only it", vim.api.nvim_win_is_valid(main), true)
+  vim.api.nvim_set_current_win(main)
+  windows.quit_pre(main)
+  T.eq(
+    "the quickfix, help and terminals go with the last file window too",
+    vim.api.nvim_win_is_valid(list),
+    false
+  )
+  side = tree()
+  vim.t.review = true
+  windows.quit_pre(main)
+  T.eq("a review's tab is left alone", vim.api.nvim_win_is_valid(side), true)
+  vim.t.review = nil
+  vim.cmd("split")
+  vim.api.nvim_set_current_win(main)
+  windows.quit_pre(main)
+  T.eq(
+    "quitting beside another file window keeps the tree",
+    { closed, vim.api.nvim_win_is_valid(side) },
+    { 2, true }
+  )
+  vim.cmd("only")
+end)
+
 T.case("welcome screen", function()
-  local opened = 0
-  T.stub(Snacks, "dashboard", function()
-    opened = opened + 1
+  local opened, opts = 0, nil
+  T.stub(Snacks, "dashboard", function(given)
+    opened, opts = opened + 1, given
     vim.bo.filetype = "snacks_dashboard"
   end)
   vim.cmd("only | silent! %bwipeout!")
@@ -101,11 +157,22 @@ T.case("welcome screen", function()
     return opened > 0
   end)
   T.eq("closing the last file shows the welcome screen", opened, 1)
+  T.eq(
+    "the welcome screen takes the empty window, not a float over it",
+    opts and { opts.win, opts.buf },
+    { vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf() }
+  )
   vim.cmd("edit " .. root .. "/a.txt")
   vim.cmd("enew")
   vim.cmd("bdelete")
   vim.wait(100)
   T.eq("closing a buffer beside another file keeps it", opened, 1)
+  vim.cmd("only | silent! %bwipeout!")
+  vim.cmd("vsplit")
+  require("dotfiles.windows").welcome()
+  T.eq("an empty buffer left in two windows gets one welcome screen", #vim.tbl_filter(function(w)
+    return vim.api.nvim_win_get_config(w).relative == ""
+  end, vim.api.nvim_tabpage_list_wins(0)), 1)
 end)
 
 local changed_on_disk = false

@@ -54,8 +54,40 @@ function M.blank()
 end
 
 function M.welcome()
-  if M.blank() then
-    Snacks.dashboard()
+  local win = vim.api.nvim_get_current_win()
+  local buf = vim.api.nvim_get_current_buf()
+  if plain(win) and M.blank() then
+    for _, other in ipairs(vim.fn.win_findbuf(buf)) do
+      if other ~= win and not floating(other) then
+        pcall(vim.api.nvim_win_close, other, false)
+      end
+    end
+    Snacks.dashboard({ win = win, buf = buf })
+  end
+end
+
+local function auxiliary(win)
+  local buf = vim.api.nvim_win_get_buf(win)
+  return vim.bo[buf].buftype ~= "" and vim.bo[buf].filetype ~= "snacks_dashboard"
+end
+
+function M.quit_pre(win)
+  local tab = vim.api.nvim_win_get_tabpage(win)
+  if floating(win) or auxiliary(win) or require("dotfiles.tabs").review(tab) then
+    return
+  end
+  local others = vim.tbl_filter(function(other)
+    return other ~= win and not floating(other)
+  end, vim.api.nvim_tabpage_list_wins(tab))
+  if not vim.iter(others):all(auxiliary) then
+    return
+  end
+  for _, tree in ipairs(Snacks.picker.get({ source = "explorer" })) do
+    tree:close()
+  end
+  -- why: a picker closes its windows on the next loop, after :q would have left them alone
+  for _, other in ipairs(others) do
+    pcall(vim.api.nvim_win_close, other, true)
   end
 end
 
@@ -83,6 +115,12 @@ function M.setup()
     group = group,
     callback = function()
       vim.schedule(M.welcome)
+    end,
+  })
+  vim.api.nvim_create_autocmd("QuitPre", {
+    group = group,
+    callback = function()
+      M.quit_pre(vim.api.nvim_get_current_win())
     end,
   })
   vim.api.nvim_create_autocmd("WinLeave", {

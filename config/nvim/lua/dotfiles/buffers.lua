@@ -8,9 +8,26 @@ local function shows(tab, buf)
   end)
 end
 
+local function close_terminal(buf)
+  local term = vim.iter(Snacks.terminal.list()):find(function(t)
+    return t.buf == buf
+  end)
+  -- why: Snacks reports the shell killed here as a terminal that failed
+  for _, au in
+    ipairs(term and vim.api.nvim_get_autocmds({ group = term.augroup, event = "TermClose" }) or {})
+  do
+    vim.api.nvim_del_autocmd(au.id)
+  end
+  vim.api.nvim_buf_delete(buf, { force = true })
+end
+
 function M.close_buffer()
   local buf = vim.api.nvim_get_current_buf()
-  if tabs.review() then
+  if vim.bo[buf].filetype == "snacks_dashboard" then
+    return
+  elseif vim.bo[buf].buftype == "terminal" then
+    close_terminal(buf)
+  elseif tabs.review() then
     tabs.close(vim.api.nvim_get_current_tabpage())
   elseif vim.iter(tabs.reviews()):any(function(tab)
     return shows(tab, buf)
