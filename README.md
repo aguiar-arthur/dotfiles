@@ -170,6 +170,9 @@ One behaviour to know:
 Open a file of a `deps.edn`, `project.clj` or `bb.edn` (Babashka) project and press `,cj`: it
 starts an nREPL in a terminal below and connects as soon as it is up (or only connects when a
 REPL already runs). Results show next to the code; completion also offers what the REPL knows.
+`Tab` jumps between the two ends of a form, as `%` does (Ctrl-i no longer jumps forward in
+Clojure files). With `deps.edn`, the REPL includes your `:dev` and `:test` aliases; set
+`vim.g.clojure_aliases` in a project's `.nvim.lua` for others.
 
 ## LaTeX
 

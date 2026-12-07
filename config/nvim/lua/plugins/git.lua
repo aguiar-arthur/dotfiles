@@ -148,7 +148,11 @@ return {
     end,
     build = ":CodeDiff install",
     keys = {
-      { "<leader>gV", git_action("compare", "origin"), desc = "Review branch vs origin" },
+      {
+        "<leader>gV",
+        git_action("compare", "origin"),
+        desc = "Review branch vs origin (again: only its commits, and back)",
+      },
       {
         "<leader>gD",
         review("CodeDiff", "working tree"),
@@ -197,6 +201,11 @@ return {
         "<leader>ah",
         git_action("hunks", "ask"),
         desc = "Ask Claude about the hunk of the review",
+      },
+      {
+        "<leader>aV",
+        git_action("compare", "ask"),
+        desc = "Ask Claude to review this branch (vs origin)",
       },
       {
         "<leader>gx",

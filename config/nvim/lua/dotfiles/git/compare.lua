@@ -1,5 +1,6 @@
 local repo = require("dotfiles.git.repo")
 local review = require("dotfiles.git.review")
+local session = require("dotfiles.git.session")
 
 local M = {}
 
@@ -60,13 +61,73 @@ function M.refresh_base(base, dir)
   )
 end
 
-function M.origin()
-  local base, dir = repo.base()
-  if base then
-    review.expect(base .. "...")
-    vim.cmd.CodeDiff(base .. "...")
-    M.refresh_base(base, dir)
+local BRANCH_QUESTION =
+  "Review it: point out bugs, risky changes and missing tests, each with its file and line."
+
+local function branch()
+  local here = vim.api.nvim_get_current_tabpage()
+  local shown = review.is(here) and session.revisions(here)
+  local base, dir = repo.base(shown and shown.root or nil)
+  if not base then
+    return nil
   end
+  return {
+    base = base,
+    dir = dir,
+    committed = review.is(here) and review.label(here) == base .. "...HEAD",
+    working = review.is(here) and review.label(here) == base .. "...",
+  }
+end
+
+function M.origin()
+  local this = branch()
+  if not this then
+    return
+  end
+  if this.working then
+    local fork = repo.run("-C", this.dir, "merge-base", this.base, "HEAD")
+    local head = repo.run("-C", this.dir, "rev-parse", "HEAD")
+    if fork and head then
+      review.expect(this.base .. "...HEAD")
+      vim.cmd.CodeDiff("-C", this.dir, fork, head)
+    end
+  else
+    review.expect(this.base .. "...")
+    -- why: a review's buffers are codediff's, which reads the working directory's repo
+    vim.cmd.CodeDiff("-C", this.dir, this.base .. "...")
+  end
+  M.refresh_base(this.base, this.dir)
+end
+
+function M.prompt(this, question)
+  local fork = repo.run("-C", this.dir, "merge-base", this.base, "HEAD")
+  local root = repo.run("-C", this.dir, "rev-parse", "--show-toplevel")
+  if not (fork and root) then
+    return nil
+  end
+  local git = vim.fs.normalize(root) == vim.fs.normalize(vim.fn.getcwd()) and "git"
+    or "git -C " .. vim.fn.shellescape(root)
+  local diff = ("%s diff %s%s"):format(git, fork:sub(1, 12), this.committed and " HEAD" or "")
+  return ("About this branch against %s (fork point %s): `%s` shows its changes%s.\n%s"):format(
+    this.base,
+    fork:sub(1, 7),
+    diff,
+    this.committed and ", committed only" or ", uncommitted work included",
+    question and vim.trim(question) ~= "" and question or BRANCH_QUESTION
+  )
+end
+
+function M.ask()
+  local this = branch()
+  if not this then
+    return
+  end
+  vim.ui.input({ prompt = "Ask Claude about this branch: " }, function(question)
+    local prompt = question and M.prompt(this, question)
+    if prompt then
+      require("dotfiles.claude").send(prompt)
+    end
+  end)
 end
 
 function M.commits()

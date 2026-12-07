@@ -61,20 +61,25 @@ function M.jump(tab, hunk)
   if not file then
     return
   end
-  local current = session.current(tab)
-  if not (current and current.path == hunk.path) then
-    session.select(tab, file)
+  local function land(ev)
+    if not ev or (ev.data.tabpage == tab and ev.data.path == hunk.path) then
+      vim.cmd("normal! zvzz")
+      return true
+    end
   end
-  local original, modified = session.windows(tab)
-  local win = hunk.side == "original" and original or modified
-  vim.wait(3000, function()
-    local side = vim.api.nvim_win_is_valid(win) and session.side(vim.api.nvim_win_get_buf(win), tab)
-    return side and side.path == hunk.path
-  end)
-  if vim.api.nvim_win_is_valid(win) then
-    vim.api.nvim_set_current_win(win)
-    pcall(vim.api.nvim_win_set_cursor, win, { hunk.line, 0 })
-    vim.cmd("normal! zvzz")
+  local current = session.current(tab)
+  local here = current and current.path == hunk.path
+  local target = { tabpage = tab, side = hunk.side, line = hunk.line }
+  if here then
+    if require("codediff").jump_to(target) then
+      land()
+    end
+    return
+  end
+  local elsewhere = vim.tbl_extend("force", target, { path = hunk.path, group = file.group })
+  if require("codediff").jump_to(elsewhere) then
+    -- why: codediff jumps on the new file's CodeDiffRender; made after its own, this runs next
+    vim.api.nvim_create_autocmd("User", { pattern = "CodeDiffRender", callback = land })
   end
 end
 

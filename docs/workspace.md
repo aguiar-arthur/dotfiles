@@ -51,7 +51,8 @@ question), `<leader>ak` and `<leader>ah`. `<leader>ak` asks without leaving the 
 line or the selection as `@path#L10-20` (relative to the working directory, which is Claude's),
 asks for the question in Neovim's own input and submits both. `<leader>ah` (Git's, inside a
 review) sends the change under the cursor as a diff, with its file, function and the review's
-label, since the old side of a review is no file Claude can read. Both go through `claude.send`:
+label, since the old side of a review is no file Claude can read; `<leader>aV` (Git's too) points
+it at the branch's `git diff`. They all go through `claude.send`:
 a running, connected Claude gets the text at once; otherwise one opens without focus and the text
 is written once it connects (and the plugin's own `connection_wait_delay`), because text typed
 before Claude's prompt is ready is lost; after 15 s it gives up and says so.

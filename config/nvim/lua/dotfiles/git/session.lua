@@ -4,6 +4,10 @@ local function lifecycle()
   return require("codediff.ui.lifecycle")
 end
 
+local function snapshot(tab)
+  return require("codediff").get_session(tab)
+end
+
 local function explorer(tab)
   local panel = lifecycle().get_panel(tab)
   return panel and panel.name == "explorer" and panel.view and panel or nil
@@ -51,7 +55,7 @@ function M.select(tab, file)
       end
     end
   end
-  view.on_file_select(file)
+  require("codediff").select_file(file.path, { group = file.group, tabpage = tab })
 end
 
 function M.revisions(tab)
@@ -65,29 +69,27 @@ function M.revisions(tab)
 end
 
 function M.side(buf, tab)
-  tab = tab or vim.api.nvim_get_current_tabpage()
-  local session = lifecycle().get_session(tab)
+  local session = snapshot(tab)
   if not session then
     return nil
   end
-  local original, modified = lifecycle().get_buffers(tab)
-  local name = buf == original and "original" or buf == modified and "modified" or nil
+  local name = buf == session.original.bufnr and "original"
+    or buf == session.modified.bufnr and "modified"
+    or nil
   return name
-    and {
-      root = session.git_root,
-      path = session[name] and session[name].relative,
-      revision = session[name .. "_revision"],
-    }
+    and { root = session.git_root, path = session[name].path, revision = session[name].revision }
 end
 
 function M.windows(tab)
-  return lifecycle().get_windows(tab)
+  local session = snapshot(tab)
+  if session then
+    return session.original.winid, session.modified.winid
+  end
 end
 
 function M.hunks(tab)
-  local session = lifecycle().get_session(tab)
-  local result = session and session.stored_diff_result
-  return result and result.changes or {}
+  local session = snapshot(tab)
+  return session and session.changes or {}
 end
 
 function M.line(tab, from, to, lnum)

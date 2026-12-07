@@ -33,17 +33,18 @@ through `gh`: Enter is a codediff review, while `C-e` and `C-o` are Snacks' own 
 way to write to a pull request from here. codediff.nvim downloads its prebuilt diff library in
 its lazy.nvim `build` step, so `macos/nvim/install.sh` fetches it with the plugins.
 
-We use codediff through its options, its `:CodeDiff` command, its `User` events, `:tabclose` (it
-cleans up on `TabClosed`) and, where that saves code, its own modules. A module is not a promised
-interface, so only three files call one: `dotfiles/git/session.lua` reads a review's state (its file
-list, the selected file, the revisions and repository it shows, the side under the cursor, its
-windows, the hunks of the file on screen and the line on the other side), selects a file and redraws
-the list, `explorer.lua` draws a row with codediff's default one, and `reviewed.lua` calls the pull
-request fetch. Each has a case in `tests/git.lua` that opens a real review: a codediff update that
-moves one fails the tests, not a review. `setup()` sets the tab variable `review` on `CodeDiffOpen`
-and clears it on `CodeDiffClose`; that is how the wrap toggle, the pickers and `<leader>bd` know a
-review. The same events turn the aligned view on and, when the last review closes, back as it was;
-`<leader>uC` and `<leader>um` only warn meanwhile, since turning those on would misalign the sides.
+We use codediff through its options, its `:CodeDiff` command, its `User` events, its public Lua
+API (`require("codediff")`: `get_session`, `select_file`, `jump_to`), `:tabclose` (it cleans up on
+`TabClosed`) and, where the API has nothing, its own modules. A module is not a promised
+interface, so only three files call one: `dotfiles/git/session.lua` reads what the API lacks (the
+file list as drawn, with its line counts and the files read hidden, the selected file, the panel's
+revisions, the line on the other side), moves the list's cursor and redraws or filters the list,
+`explorer.lua` draws a row with codediff's default one, and `reviewed.lua` calls the pull request
+fetch. Each has a case in `tests/git.lua` that opens a real review: a codediff update that moves one
+fails the tests, not a review. `setup()` sets the tab variable `review` on `CodeDiffOpen` and clears
+it on `CodeDiffClose`; that is how the wrap toggle, the pickers and `<leader>bd` know a review. The
+same events turn the aligned view on and, when the last review closes, back as it was; `<leader>uC`
+and `<leader>um` only warn meanwhile, since turning those on would misalign the sides.
 `CodeDiffOpen` also closes any other review, so the tab before a review stays the editing tab. A key
 names its review in words (`this file vs main`, `PR #7 since abc1234`) through `review.expect`
 before it runs `:CodeDiff`, which the revisions alone cannot say; a typed `:CodeDiff` is labelled
@@ -91,20 +92,22 @@ that is no proof of reading. It counts files, not a position, because `]f` does 
 the order it is drawn, and a position would lie. The files come from codediff's own list, so the
 tally is the same in the tree and the list and counts files in collapsed folders. The list dims and
 checks a file read, and shows `✗N` beside one whose open buffer has N errors (`explorer.file_row`,
-codediff's own row with marks added); a file never opened has no diagnostics, so no mark is not
-proof of none. A file read stays read when the review opens again, as long as both sides are the
-same content: `dotfiles/git/read.lua` keeps, per repository, the blobs of the two sides of each file
-read (the last five per file), in memory only: one person reads many pull requests a day, and a file
-on disk only grew, so the marks end with Neovim. Within a session `<leader>gV` after an edit shows
-only the files whose diff changed since you read them. Each side has a bar: what it is (`fork point
-of origin/main @ abc1234`, `working tree`, `staged`, a commit), the function or class around the
-cursor (treesitter, so only on a side with a filetype: the real one) and which hunk the cursor is
-in. Unchanged code is folded on both sides (codediff's `compact`, `<leader>gz` unfolds) into one
-`··· N unchanged lines ···` line, so a long file reads as its hunks, and the bar gives back the
-function a fold hides. codediff opens a fold on both sides only for its `z` keys; a move that opens
-one through `'foldopen'` (`l`, a search, a mark) opened one side, which shifted it against the other
-by the whole fold, so `dotfiles/git/folds.lua` opens the other side's on `CursorMoved`, with its
-cursor on the matching line so it does not scroll away. codediff's own `z` keys put the other side's
+codediff's own row with marks added); outside a review against the working tree a file never
+opened has no diagnostics, so no mark is not proof of none. A file read stays read when the review
+opens again, as long as both sides are the same content: `dotfiles/git/read.lua` keeps, per
+repository, the blobs of the two sides of each file read (the last five per file), in memory only:
+one person reads many pull requests a day, and a file on disk only grew, so the marks end with
+Neovim. Within a session `<leader>gV` after an edit shows only the files whose diff changed since
+you read them. Each side has a bar: what it is (`fork point of origin/main @ abc1234`,
+`working tree`, `staged`, a commit), the function or class around the cursor (treesitter, so only on
+a side with a filetype: the real one) and which hunk the cursor is in. Unchanged code is folded on
+both sides (codediff's `compact`, `<leader>gz` unfolds) into one `··· N unchanged lines ···` line,
+so a long file reads as its hunks, and the bar gives back the function a fold hides. codediff opens
+a fold on both sides only for its `z` keys; a move that opens one through `'foldopen'` (`l`, a
+search, a mark) opened one side, which shifted it against the other by the whole fold, so
+`dotfiles/git/folds.lua` opens the other side's on `CursorMoved`, with its cursor on the matching
+line so it does not scroll away. codediff now opens that fold too, but puts the other cursor back
+where it was, which still scrolled that side away. codediff's own `z` keys put the other side's
 cursor back where it was, so opening the top fold scrolled that side away to keep it in view; when
 one side scrolls alone, `WinScrolled` puts its cursor on the matching line and `:syncbind` lines the
 sides up again. The tab line totals the review: lines added and removed, a five-cell bar and the
@@ -113,15 +116,30 @@ anchored with `/`), and hides each next file as you leave it; hidden files still
 the review gives the filter back. `<leader>gH` lists every hunk of the review (`git diff` over the
 review's revisions, only for the files listed) with git's function line and a diff preview; Enter
 selects the file and puts the cursor on the hunk's first changed line, on the old side for a hunk
-that only removes. `+` / `-` gutter signs and the line numbers' colour mark the changed rows beside
-the background, which the Dracula greens and reds alone make hard to tell apart. `<leader>gw`
-ignores whitespace changes; codediff reads the option when it renders a file, so it applies from the
-next file you open, not to the one on screen.
+that only removes (codediff's `jump_to`, which lands once the file renders, then `zv` and `zz`).
+`+` / `-` gutter signs and the line numbers' colour mark the changed rows beside the background,
+which the Dracula greens and reds alone make hard to tell apart. `<leader>gw` ignores whitespace
+changes; codediff reads the option when it renders a file, so it applies from the next file you
+open, not to the one on screen.
 
 `<leader>gV` opens on the local base at once and fetches the base branch behind it; when the fetch
 moves the fork point (the branch holds commits the stale base did not), a notice says so and
 `<leader>gV` again reviews against it. When the fork point stays, a newer base changes nothing in
-the review, so it says nothing.
+the review, so it says nothing. Pressed in its own review, `<leader>gV` switches to the commits
+only (`origin/main...HEAD`: the fork point against HEAD's commit id, what the pull request will
+hold, the new side's bar says `HEAD @ abc1234`), and pressed there, back to the work not
+committed; one key, since the two are the same question asked twice. It passes `-C` with the
+file's repository: in a review the current buffer is codediff's, and codediff then read the
+working directory's repository, another one when Neovim was started elsewhere. `<leader>aV` asks
+Claude about the branch: the prompt names the base, the fork point and the `git diff` that shows
+the changes (with `HEAD` in the commits only review), so Claude reads them with its own tools,
+and a blank question asks for a review. A review against the working tree (`gV`, `gD`) loads the
+listed files not open yet (`dotfiles/git/preload.lua`, one per loop, at most 60, out of the buffer
+list), so their servers check them and the list's `✗N` covers the whole branch, not only the
+files you opened; they go when the review closes, or when one of commits replaces it in the same
+tab, which codediff does without `CodeDiffClose`, unless you opened or changed one. Both sides
+number lines from the top (`relativenumber` off, kept off by `<leader>uL`): a line is cited by its
+number, and relative ones differ on the two sides.
 
 A pull request is read in passes. `<leader>gn` is `gP` filtered to the ones that ask for your
 review. In a review, `]u` counts the file on screen as read and selects the next file not read in

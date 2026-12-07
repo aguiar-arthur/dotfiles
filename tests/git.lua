@@ -880,6 +880,9 @@ T.case("git: folds, scope, totals, hiding and the hunk picker", function()
     opened.items[2].preview.ft,
   }, { 2, "diff" })
   opened.confirm({ close = function() end }, opened.items[1])
+  vim.wait(5000, function()
+    return session.current(tab).path == "b" and vim.api.nvim_win_get_cursor(0)[1] == 1
+  end)
   T.eq(
     "git: and Enter opens the file at the hunk",
     { session.current(tab).path, vim.api.nvim_win_get_cursor(0)[1] },
@@ -954,6 +957,96 @@ T.case("git: Space a h never sends a file of secrets", function()
   )
   review.close_all()
   settle()
+end)
+
+T.case("git: Space g V, again for its commits, and Space a V", function()
+  reset()
+  local dir = vim.fn.resolve(T.dir())
+  local git = git_repo(dir)
+  write(dir, { a = "a" })
+  git("add", ".")
+  git("commit", "-qm", "one")
+  git("update-ref", "refs/remotes/origin/main", "HEAD")
+  local fork = git("rev-parse", "HEAD")
+  write(dir, { a = "a2" })
+  git("commit", "-qam", "two")
+  local head = git("rev-parse", "HEAD")
+  write(dir, { b = "b" })
+  vim.cmd.edit(dir .. "/a")
+  local function gV(label)
+    local before = vim.api.nvim_get_current_tabpage()
+    compare.origin()
+    vim.wait(5000, function()
+      local tab = vim.api.nvim_get_current_tabpage()
+      return tab ~= before and review.label(tab) == label and #session.files(tab) > 0
+    end)
+    local tab = vim.api.nvim_get_current_tabpage()
+    local paths = vim.tbl_map(function(file)
+      return file.path
+    end, session.files(tab))
+    table.sort(paths)
+    return tab, paths
+  end
+  local tab, paths = gV("origin/main...")
+  T.eq("git: Space g V reviews the branch with the work not committed", paths, { "a", "b" })
+  local loaded = vim.fn.bufnr(dir .. "/b")
+  vim.wait(2000, function()
+    loaded = vim.fn.bufnr(dir .. "/b")
+    return loaded > 0 and vim.api.nvim_buf_is_loaded(loaded)
+  end)
+  T.eq(
+    "git: and loads the files not open, out of the buffer list, for their errors",
+    { loaded > 0 and vim.api.nvim_buf_is_loaded(loaded), loaded > 0 and vim.bo[loaded].buflisted },
+    { true, false }
+  )
+  local original, modified = session.windows(tab)
+  require("dotfiles.toggles").apply(modified)
+  T.eq(
+    "git: both sides number lines from the top, also after Space u L",
+    { vim.wo[original].relativenumber, vim.wo[modified].relativenumber },
+    { false, false }
+  )
+  local committed
+  committed, paths = gV("origin/main...HEAD")
+  T.eq("git: Space g V again shows only the commits", paths, { "a" })
+  vim.wait(2000, function()
+    return not vim.api.nvim_buf_is_valid(loaded)
+  end)
+  T.eq(
+    "git: the files it loaded go when a review of commits replaces it",
+    vim.api.nvim_buf_is_valid(loaded),
+    false
+  )
+  local _, new_side = session.windows(committed)
+  local want = " new HEAD @ " .. head:sub(1, 7) .. "  hunk 1/1"
+  local function new_bar()
+    local options = { winid = new_side, use_winbar = true, maxwidth = 200 }
+    return vim.api.nvim_eval_statusline(vim.wo[new_side].winbar, options).str
+  end
+  vim.wait(5000, function()
+    return new_bar() == want
+  end)
+  T.eq("git: whose new side is HEAD", new_bar(), want)
+  local _, back = gV("origin/main...")
+  T.eq("git: and once more the work not committed", back, { "a", "b" })
+  local git_c = "git -C " .. vim.fn.shellescape(dir)
+  T.eq("git: Space a V points Claude at the branch's diff", {
+    compare.prompt({ base = "origin/main", dir = dir }, ""),
+    compare.prompt({ base = "origin/main", dir = dir, committed = true }, "Is it safe?"),
+  }, {
+    ("About this branch against origin/main (fork point %s): `%s diff %s` shows its changes, uncommitted work included.\n%s"):format(
+      fork:sub(1, 7),
+      git_c,
+      fork:sub(1, 12),
+      "Review it: point out bugs, risky changes and missing tests, each with its file and line."
+    ),
+    ("About this branch against origin/main (fork point %s): `%s diff %s HEAD` shows its changes, committed only.\nIs it safe?"):format(
+      fork:sub(1, 7),
+      git_c,
+      fork:sub(1, 12)
+    ),
+  })
+  reset()
 end)
 
 T.case("git: Space g V fetches its base", function()
@@ -1434,8 +1527,8 @@ end)
 T.case("git: the review base branch", function()
   vim.cmd("enew")
   local base
-  T.stub(vim.cmd, "CodeDiff", function(arg)
-    base = arg
+  T.stub(vim.cmd, "CodeDiff", function(...)
+    base = select(select("#", ...), ...)
   end)
   local function repo(branch, keep_head)
     local dir = T.dir()

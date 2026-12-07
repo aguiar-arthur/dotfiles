@@ -26,13 +26,13 @@ function M.apply(win)
     return
   end
   vim.b[buf].toggles_generation = M.generation
-  if
-    not vim.wo[win].diff
-    and not require("dotfiles.tabs").review(vim.api.nvim_win_get_tabpage(win))
-  then
+  local review = require("dotfiles.tabs").review(vim.api.nvim_win_get_tabpage(win))
+  if not vim.wo[win].diff and not review then
     set_local(win, "wrap", M.values.wrap)
   end
-  set_local(win, "relativenumber", M.values.relativenumber)
+  if not review then
+    set_local(win, "relativenumber", M.values.relativenumber)
+  end
   set_prose(win, buf)
 end
 

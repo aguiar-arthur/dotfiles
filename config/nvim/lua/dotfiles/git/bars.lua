@@ -91,9 +91,11 @@ function M.render()
   local buf = vim.api.nvim_win_get_buf(win)
   local side = session.side(buf, tab) or {}
   local text = describe(side, buf)
-  local base = which == "original" and review.label(tab):match("^(.-)%.%.%.$")
-  if base and side.revision then
+  local base, target = review.label(tab):match("^(.-)%.%.%.(.*)$")
+  if base and side.revision and which == "original" then
     text = "fork point of " .. base .. " @ " .. text
+  elseif target and target ~= "" and side.revision then
+    text = target .. " @ " .. text
   end
   local scope = M.scope(win)
   if scope then
@@ -112,6 +114,7 @@ function M.set(tab)
     if vim.api.nvim_win_is_valid(win) then
       vim.wo[win].winbar = M.bar
       vim.wo[win].foldtext = M.foldtext
+      vim.wo[win].relativenumber = false
     end
   end
 end
