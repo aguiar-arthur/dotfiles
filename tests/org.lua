@@ -20,4 +20,36 @@ T.case("code blocks", function()
   T.eq("org: a block never closed, none", { org.block(buf, 7) }, {})
 end)
 
+T.case("block jumps", function()
+  local org = require("dotfiles.org")
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_set_current_buf(buf)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
+    "* Heading",
+    "#+begin_src bash",
+    "echo a",
+    "#+end_src",
+    "  #+BEGIN_QUOTE",
+    "said",
+    "#+end_quote",
+    "#+begin_example",
+    "x",
+    "#+end_example",
+  })
+  local function row()
+    return vim.api.nvim_win_get_cursor(0)[1]
+  end
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  org.jump_block(true)
+  T.eq("org: ]k goes to the next block's begin line", row(), 2)
+  org.jump_block(true)
+  T.eq("org: also an indented, upper-case one", row(), 5)
+  org.jump_block(false)
+  T.eq("org: [k goes back", row(), 2)
+  org.jump_block(true, 2)
+  T.eq("org: a count skips blocks", row(), 8)
+  org.jump_block(true)
+  T.eq("org: past the last block it stays", row(), 8)
+end)
+
 T.done()

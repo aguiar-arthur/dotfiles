@@ -12,6 +12,8 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 - `<leader>na` agenda, `<leader>nc` capture (orgmode's global keys are off; these call its
   actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
 - Inside an Org file orgmode's keys use `,` as their prefix (`mappings.prefix`); `g?` lists them.
+- `]k` / `[k` go to the next / previous `#+begin_` line (`dotfiles/org.lua`, with a count, no
+  wrap); orgmode moves only between headlines.
 - Completion of tags, TODO keywords and links is orgmode's blink.cmp source, beside the defaults.
 - Colors are Dracula's (`org` in `dotfiles/theme.lua`): one color per headline level, TODO red, DONE
   green; orgmode defines its groups as `default`, so ours win.

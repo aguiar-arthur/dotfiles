@@ -24,6 +24,24 @@ return {
         desc = "Find org file",
       },
       {
+        "]k",
+        function()
+          require("dotfiles.org").jump_block(true)
+        end,
+        mode = { "n", "x", "o" },
+        ft = "org",
+        desc = "Next block",
+      },
+      {
+        "[k",
+        function()
+          require("dotfiles.org").jump_block(false)
+        end,
+        mode = { "n", "x", "o" },
+        ft = "org",
+        desc = "Previous block",
+      },
+      {
         "<leader>ng",
         function()
           Snacks.picker.grep({ cwd = dir(), glob = "*.org" })

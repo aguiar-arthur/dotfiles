@@ -204,21 +204,22 @@ Notes and tasks are `.org` files in `~/org` (change it with `org.dir` in
 [`local.lua`](#per-machine-settings)), handled by nvim-orgmode. `Space n c` captures a TODO into
 `~/org/refile.org`, `Space n a` opens the agenda, `Space n f` / `Space n g` find and search the
 files. In an Org file `,` starts orgmode's keys (`,t` tags, `,r` refile, `cit` cycles TODO) and `g?`
-lists them all. `,be` runs the code block under the cursor (or the selection) with
-[sniprun](https://github.com/michaelb/sniprun) and shows its output below it (Bash, Python, Clojure,
-Ruby, JavaScript, Rust and more, with the program installed; Lua runs inside Neovim); `,bc` clears
-it.
+lists them all. `]k` / `[k` go to the next / previous block. `,be` runs the code block under the
+cursor (or the selection) with [sniprun](https://github.com/michaelb/sniprun) and shows its output
+below it (Bash, Python, Clojure, Ruby, JavaScript, Rust and more, with the program installed; Lua
+runs inside Neovim); `,bc` clears it.
 
 `,p` (or `:OrgPresent`) presents the file as slides with
 [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim), from the one under the
 cursor: each top-level `*` headline is a slide, with its title on a band with a shadow, code on a
 shaded panel and pictures shown in Ghostty, in your color scheme's colors. `#+TITLE`, `#+AUTHOR` and
 `#+DATE` make a cover, a `#+PAUSE` line reveals a slide in steps, and a `:NOTES:` drawer holds
-speaker notes (`N`). `n` / `p` move, `5G` jumps, `o` picks a slide by its title, `,be` runs the
-block under the cursor and shows its output in its panel (`,bc` clears it), `e` edits the slide, `?`
-lists the keys and `q` ends it; the footer shows the time, the progress and `3 / 12`. It draws
-everything inside Neovim, so it looks the same in any terminal; make the font bigger with `Cmd +`.
-Writing a deck, runners and colors: `:help org-present`.
+speaker notes (`N`). `n` / `p` move, `5G` jumps, `o` picks a slide by its title, `Tab` / `Shift-Tab`
+go from block to block, `,be` runs the block under the cursor and shows its output in its panel
+(`,bc` clears it), `e` edits the slide, `?` lists the keys and `q` ends it; the footer shows the
+time, the progress and `3 / 12`. It draws everything inside Neovim, so it looks the same in any
+terminal; make the font bigger with `Cmd +`. Writing a deck, runners and colors: `:help
+org-present`.
 
 ## Shell, prompt and terminal
 

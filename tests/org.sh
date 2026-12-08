@@ -23,6 +23,10 @@ test_org_run() {
   printf '* Code\n#+begin_src bash\necho from-sniprun\n#+end_src\n\n#+begin_src lua\nprint(vim.fn.has("nvim") .. "-from-neovim")\n#+end_src\n' >"$PROJ/run.org"
   start_nvim "$PROJ" run.org
   probe "org files load orgmode" 'vim.bo.filetype' org 15
+  keys g g ] k
+  probe "]k goes to the next block" 'vim.fn.line(".")' 2
+  keys ] k
+  probe "and the next" 'vim.fn.line(".")' 6
   keys :3 Enter , b e
   probe ",be shows the block's output below it" 'vim.iter(vim.api.nvim_buf_get_extmarks(0, -1, 0, -1, { details = true })):any(function(m) return vim.inspect(m[4].virt_lines or {}):find("from%-sniprun") ~= nil end) and 1 or 0' 1 20
   keys :7 Enter , b e

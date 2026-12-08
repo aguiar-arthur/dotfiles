@@ -29,6 +29,14 @@ function M.block(buf, row)
   end
 end
 
+function M.jump_block(forward, count)
+  for _ = 1, count or vim.v.count1 do
+    if vim.fn.search([[\c^\s*#+begin_]], forward and "W" or "bW") == 0 then
+      return
+    end
+  end
+end
+
 function M.run_block()
   local first, last = M.block(0, vim.api.nvim_win_get_cursor(0)[1])
   if not first or last - first < 2 then
