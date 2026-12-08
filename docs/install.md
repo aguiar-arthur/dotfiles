@@ -86,11 +86,14 @@ from `deny.json` stays in the settings until removed there by hand.
   lose in an editor: check them with `python3` and `unicode_escape`. The iTerm2 profile keeps
   `Draw Powerline Glyphs` (or the caps stop short of a cell made taller by `Vertical Spacing`) and
   `Only The Default BG Color Uses Transparency` (or the middle is tinted and the caps are not).
-  iTerm2 paints what is left of a window below its last whole row in the bar's color, so a tall
-  rest makes the tmux bar look twice its height, and tmux cannot change it: `Vertical Spacing`
-  1.05 gives rows of 19 pt, which fill a full-screen window of 900 pt to 5 pt.
-  `tmux display -p '#{client_height} #{client_cell_height}'` shows the result, and another screen
-  size may need another value.
+  iTerm2 leaves what does not fit a whole cell at the right and bottom edges, so the right pill
+  of a bar sits further from the edge than the left one and a tall rest makes the tmux bar look
+  twice its height; tmux and Neovim cannot change it. The window's margins are global iTerm2
+  preferences, not the profile's, so `link.sh` writes them: with cells of 8 × 19 pt (`Vertical
+  Spacing` 1.05), side margins of 12 pt leave 177 columns of a full-screen 1440 × 900 pt window
+  with nothing left over, and top and bottom ones of 3 pt leave 47 rows and 1 pt. `tmux display -p
+  '#{client_width} #{client_cell_width} #{client_height} #{client_cell_height}'` shows the
+  result, and another screen size may need other values.
 - `C-h/j/k/l` move between panes, except in a pane running Neovim (found with `ps` on the
   pane's tty), where tmux hands the key to Neovim. vim-tmux-navigator, on Neovim's side, moves
   between its windows and, at the edge, runs `tmux select-pane`, so one key crosses both. Without

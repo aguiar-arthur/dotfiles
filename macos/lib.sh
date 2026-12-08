@@ -83,12 +83,12 @@ link() {
 }
 
 pref() {
-  local domain="$1" key="$2" value="$3"
+  local domain="$1" key="$2" value="$3" type="${4:-string}"
   local current
   if current="$(defaults read "$domain" "$key" 2>/dev/null)" && [ "$current" = "$value" ]; then
     say ok "$domain $key"
   else
-    defaults write "$domain" "$key" -string "$value"
+    defaults write "$domain" "$key" "-$type" "$value"
     say set "$domain $key"
   fi
 }

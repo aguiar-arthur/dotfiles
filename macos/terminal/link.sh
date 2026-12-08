@@ -11,6 +11,8 @@ END="# <<< dotfiles <<<"
 iterm_preferences() {
   pref com.googlecode.iterm2 "Default Bookmark Guid" \
     "$(sed -n 's/.*"Guid": "\(.*\)".*/\1/p' "$DOT/config/iterm2/dracula.json" | head -n 1)"
+  pref com.googlecode.iterm2 TerminalMargin 12 int
+  pref com.googlecode.iterm2 TerminalVMargin 3 int
 }
 
 zshrc() {
