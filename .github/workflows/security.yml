@@ -32,4 +32,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: zizmor
-        run: pipx run zizmor==1.32.0 .github/workflows
+        run: pipx run zizmor==1.33.1 .github/workflows

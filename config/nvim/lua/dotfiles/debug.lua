@@ -21,7 +21,7 @@ function M.eval_selection()
   require("dap-view").hover(table.concat(lines, "\n"))
 end
 
-function M.python_adapter(callback)
+local function python_adapter(callback)
   local adapter = vim.fn.exepath("debugpy-adapter")
   if adapter == "" then
     vim.notify("debugpy is not installed: :MasonInstall debugpy", vim.log.levels.ERROR)
@@ -32,7 +32,7 @@ end
 
 function M.setup()
   local dap = require("dap")
-  dap.adapters.python = M.python_adapter
+  dap.adapters.python = python_adapter
   require("dap-view").setup({
     auto_toggle = "open",
     winbar = { default_section = "scopes" },

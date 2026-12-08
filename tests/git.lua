@@ -1390,6 +1390,18 @@ T.case("git: what we read of codediff's own modules", function()
   vim.cmd("silent! tabonly")
 end)
 
+T.case("git: a remote's web address", function()
+  local web_url = require("dotfiles.git.view").web_url
+  for _, remote in ipairs({
+    "git@github.com:o/r.git",
+    "ssh://git@github.com:22/o/r.git",
+    "https://user@github.com/o/r.git",
+    "https://github.com/o/r",
+  }) do
+    T.eq("git: " .. remote .. " on the web", web_url(remote), "https://github.com/o/r")
+  end
+end)
+
 T.case("git: the next file not seen and a complete review", function()
   reset()
   local explorer = require("dotfiles.git.explorer")

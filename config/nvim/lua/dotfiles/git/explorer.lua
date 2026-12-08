@@ -4,7 +4,7 @@ local session = require("dotfiles.git.session")
 local M = {}
 
 local reviews = {}
-local completed = function() end
+local completed = function(_) end
 
 local function state(tab)
   reviews[tab] = reviews[tab] or { seen = {}, hidden = {} }

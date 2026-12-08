@@ -53,11 +53,13 @@ function M.guard(buf)
   end
 end
 
-local function away(buf)
+local function active(buf)
   local ok, terminal = pcall(require, "claudecode.terminal")
-  return ok
-    and terminal.get_active_terminal_bufnr() == buf
-    and vim.api.nvim_get_current_buf() ~= buf
+  return ok and terminal.get_active_terminal_bufnr() == buf
+end
+
+local function away(buf)
+  return (vim.b[buf].dotfiles_claude or active(buf)) and vim.api.nvim_get_current_buf() ~= buf
 end
 
 function M.hide_for_session()
@@ -154,6 +156,17 @@ function M.watch()
       if message and not message:match("^4;") and away(ev.buf) then
         vim.notify(message, vim.log.levels.INFO, { title = "Claude" })
       end
+    end,
+  })
+  vim.api.nvim_create_autocmd("TermOpen", {
+    group = group,
+    callback = function(ev)
+      vim.schedule(function()
+        if vim.api.nvim_buf_is_valid(ev.buf) and active(ev.buf) then
+          -- why: claudecode stops naming a Claude as active once its job ends, before TermClose
+          vim.b[ev.buf].dotfiles_claude = true
+        end
+      end)
     end,
   })
   vim.api.nvim_create_autocmd("TermClose", {

@@ -139,7 +139,12 @@ function M.setup()
       for _, win in ipairs(vim.api.nvim_list_wins()) do
         local buf = vim.api.nvim_win_get_buf(win)
         if vim.bo[buf].filetype == "snacks_dashboard" and M.floating(win) then
-          vim.keymap.set("n", "q", "<cmd>bd<CR>", { buffer = buf, silent = true, nowait = true })
+          vim.keymap.set(
+            "n",
+            "q",
+            "<cmd>bd<CR>",
+            { buffer = buf, silent = true, nowait = true, desc = "Close the dashboard" }
+          )
         end
       end
     end,

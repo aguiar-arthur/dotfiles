@@ -14,6 +14,15 @@ function M.toggle_whitespace()
   )
 end
 
+function M.web_url(remote)
+  local url = remote
+    :gsub("^git@([^:]+):", "https://%1/")
+    :gsub("^ssh://[^@/]+@([^/:]+)[:%d]*/", "https://%1/")
+    :gsub("^https://[^@/]+@", "https://")
+    :gsub("%.git$", "")
+  return url
+end
+
 function M.browse()
   local side = session.side(vim.api.nvim_get_current_buf())
   local commit = side and side.revision and side.revision:match("^%x+$")
@@ -30,8 +39,7 @@ function M.browse()
     first, last = math.min(vim.fn.line("v"), last), math.max(vim.fn.line("v"), last)
     vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false)
   end
-  local gitbrowse = require("snacks.gitbrowse")
-  vim.ui.open(gitbrowse.get_url(gitbrowse.get_repo(remote), {
+  vim.ui.open(require("snacks.gitbrowse").get_url(M.web_url(remote), {
     commit = commit,
     file = side.path,
     line_start = first,
