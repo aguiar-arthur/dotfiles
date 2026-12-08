@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/screenshot.png" width="900" alt="Neovim with the file tree and the start screen's clock, in Dracula">
+  <img src="docs/img/tree.png" width="900" alt="Neovim in Ghostty with the file tree beside the start screen's clock, in Dracula">
 </p>
 
 ```sh
@@ -31,11 +31,15 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 | **Secure by default** | gitleaks, zizmor and ShellCheck on every push, actions pinned to a commit |
 | **Never restyles other people's code** | format on save only where the project declares a style |
 | **LaTeX** | `,ll` builds into `build/`, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
-| **Org mode** | notes, TODOs and an agenda in plain `.org` files, capture from anywhere with `Space n c` |
+| **Org mode** | notes, TODOs and an agenda in plain `.org` files, capture from anywhere with `Space n c`, and any file presented as slides with code that runs |
 | **Clojure in one key** | `,cj` starts the REPL and connects; results appear next to the code |
 | **Built for AI assistants** | `AGENTS.md` and one doc per context, so an agent changes it without breaking it |
 | **Idempotent, part by part** | run it again and it only does what is missing; install only Neovim on a borrowed Mac |
 | **Small on purpose** | about 40 plugins, each well tested and maintained, pinned in a lockfile you can roll back |
+
+| A branch review, side by side | Pickers with a preview | Org files as slides, code that runs |
+|---|---|---|
+| ![A branch review: the changed files, and the old and new versions side by side](docs/img/review.png) | ![The file picker with a preview of the file under the cursor](docs/img/picker.png) | ![An Org file presented as slides, with Lua and bash blocks run on the slide](docs/img/slides.png) |
 
 ## What you get
 
