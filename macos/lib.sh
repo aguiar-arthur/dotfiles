@@ -66,31 +66,19 @@ prune_backups() {
 }
 
 link() {
-  local src="$DOT/$1" dst="$2" backup="${3:-$2}"
+  local src="$DOT/$1" dst="$2"
   if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
     say ok "$dst"
     return
   fi
   mkdir -p "$(dirname "$dst")"
   if [ -e "$dst" ] || [ -L "$dst" ]; then
-    mkdir -p "$(dirname "$backup")"
-    mv "$dst" "$backup.bak.$(date +%Y%m%d%H%M%S)"
+    mv "$dst" "$dst.bak.$(date +%Y%m%d%H%M%S)"
     say backup "$dst"
-    prune_backups "$backup"
+    prune_backups "$dst"
   fi
   ln -s "$src" "$dst"
   say link "$dst -> $src"
-}
-
-pref() {
-  local domain="$1" key="$2" value="$3" type="${4:-string}"
-  local current
-  if current="$(defaults read "$domain" "$key" 2>/dev/null)" && [ "$current" = "$value" ]; then
-    say ok "$domain $key"
-  else
-    defaults write "$domain" "$key" "-$type" "$value"
-    say set "$domain $key"
-  fi
 }
 
 claude_deny() {

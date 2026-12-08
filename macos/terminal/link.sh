@@ -8,13 +8,6 @@ ZSHRC="$HOME/.zshrc"
 BEGIN="# >>> dotfiles >>>"
 END="# <<< dotfiles <<<"
 
-iterm_preferences() {
-  pref com.googlecode.iterm2 "Default Bookmark Guid" \
-    "$(sed -n 's/.*"Guid": "\(.*\)".*/\1/p' "$DOT/config/iterm2/dracula.json" | head -n 1)"
-  pref com.googlecode.iterm2 TerminalMargin 12 int
-  pref com.googlecode.iterm2 TerminalVMargin 3 int
-}
-
 zshrc() {
   touch "$ZSHRC"
   local base wanted
@@ -31,10 +24,8 @@ zshrc() {
 }
 
 link config/starship/starship.toml "$HOME/.config/starship.toml"
-ITERM="$HOME/Library/Application Support/iTerm2"
-link config/iterm2/dracula.json "$ITERM/DynamicProfiles/dotfiles-dracula.json" "$ITERM/dotfiles-dracula.json"
+link config/ghostty/config.ghostty "$HOME/.config/ghostty/config.ghostty"
 link config/git/config "$HOME/.config/git/config"
 link config/git/ignore "$HOME/.config/git/ignore"
 zshrc
-iterm_preferences
 echo "Done."

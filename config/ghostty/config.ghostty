@@ -1,0 +1,21 @@
+theme = Dracula
+font-family = JetBrainsMono Nerd Font Mono
+font-size = 13
+adjust-cell-height = 5%
+
+window-width = 140
+window-height = 40
+window-padding-x = 12
+window-padding-y = 3
+window-padding-balance = true
+window-padding-color = extend
+
+background-opacity = 0.78
+background-blur = 24
+
+cursor-style = bar
+cursor-style-blink = false
+shell-integration-features = no-cursor
+
+macos-option-as-alt = left
+scrollback-limit-lines = 100000
