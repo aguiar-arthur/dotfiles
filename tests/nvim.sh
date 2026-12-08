@@ -182,6 +182,7 @@ quick() {
   lua_check "Space u toggles, also beside a codediff review" toggles.lua
   lua_check "]e, the TeX, Clojure and Markdown keys, the preview, gq and the gr keys" keys.lua
   lua_check "treesitter highlight and indent per file type" treesitter.lua
+  lua_check "the look: statusline, tab line, icons, the symbol bar" look.lua
   lua_check "yank highlight, focus reload, last line, q, new folders, resize, quit beside the tree" autocmds.lua
   if [ "$before" = "$(lock_hash)" ]; then
     pass "starting nvim leaves lazy-lock.json alone"

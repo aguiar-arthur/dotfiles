@@ -76,7 +76,7 @@ function M.fetch(number, dir, slug, callback)
   M.target(number, slug, root, function(github)
     github = github or {}
     local options = { remote = remote(root, slug), base = github.baseRefName }
-    require("codediff.core.pull_request").fetch(
+    session.fetch_pr(
       number,
       root,
       options,

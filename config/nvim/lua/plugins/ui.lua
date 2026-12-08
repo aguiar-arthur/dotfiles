@@ -16,58 +16,55 @@ return {
     "nvim-mini/mini.statusline",
     event = "VeryLazy",
     init = function()
-      vim.api.nvim_create_autocmd("FileType", {
-        group = vim.api.nvim_create_augroup("user_statusline_dashboard", { clear = true }),
-        pattern = "snacks_dashboard",
-        callback = function(ev)
-          vim.b[ev.buf].ministatusline_disable = true
-        end,
-      })
+      require("dotfiles.statusline").hide_on_dashboard()
     end,
     opts = function()
-      local statusline = require("mini.statusline")
+      return { content = { active = require("dotfiles.statusline").active } }
+    end,
+    config = function(_, opts)
+      require("mini.statusline").setup(opts)
+      require("dotfiles.statusline").setup()
+    end,
+  },
 
-      local function lsp_clients()
-        local names = {}
-        for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
-          names[#names + 1] = c.name
-        end
-        return #names > 0 and ("LSP: " .. table.concat(names, ",")) or ""
-      end
+  {
+    "Bekaboo/dropbar.nvim",
+    event = { "BufReadPost", "BufNewFile" },
+    opts = function()
+      return { bar = { enable = require("dotfiles.windows").wants_bar } }
+    end,
+  },
 
+  {
+    "sphamba/smear-cursor.nvim",
+    event = "VeryLazy",
+    opts = function()
       return {
-        content = {
-          active = function()
-            local mode, mode_hl = statusline.section_mode({ trunc_width = 120 })
-            return statusline.combine_groups({
-              { hl = mode_hl, strings = { mode } },
-              {
-                hl = "MiniStatuslineDevinfo",
-                strings = {
-                  statusline.section_git({ trunc_width = 40 }),
-                  statusline.section_diff({ trunc_width = 75 }),
-                  statusline.section_diagnostics({ trunc_width = 75 }),
-                },
-              },
-              "%<",
-              "%=",
-              {
-                hl = "MiniStatuslineFileinfo",
-                strings = {
-                  vim.trim(vim.ui.progress_status()),
-                  lsp_clients(),
-                  statusline.section_fileinfo({ trunc_width = 120 }),
-                },
-              },
-              {
-                hl = mode_hl,
-                strings = {
-                  statusline.section_searchcount({ trunc_width = 75 }),
-                  statusline.section_location({ trunc_width = 75 }),
-                },
-              },
-            })
-          end,
+        enabled = require("config.settings").smear_cursor,
+        time_interval = 7,
+        trailing_stiffness = 0.15,
+        trailing_exponent = 1.5,
+        trailing_stiffness_insert_mode = 0.15,
+        max_length = 40,
+        damping = 0.95,
+        damping_insert_mode = 0.95,
+        distance_stop_animating = 0.1,
+      }
+    end,
+  },
+
+  {
+    "HiPhish/rainbow-delimiters.nvim",
+    event = { "BufReadPre", "BufNewFile" },
+    init = function()
+      vim.g.rainbow_delimiters = {
+        highlight = {
+          "RainbowDelimiterViolet",
+          "RainbowDelimiterCyan",
+          "RainbowDelimiterGreen",
+          "RainbowDelimiterOrange",
+          "RainbowDelimiterYellow",
+          "RainbowDelimiterRed",
         },
       }
     end,

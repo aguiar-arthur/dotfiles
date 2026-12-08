@@ -1,3 +1,5 @@
+local icons = require("dotfiles.icons")
+
 return {
   {
     "saghen/blink.cmp",
@@ -19,12 +21,24 @@ return {
       },
       completion = {
         list = { selection = { preselect = false, auto_insert = true } },
+        menu = {
+          border = "rounded",
+          draw = {
+            treesitter = { "lsp" },
+            columns = { { "kind_icon" }, { "label", "label_description", gap = 1 }, { "kind" } },
+            components = {
+              kind_icon = { text = icons.kind, highlight = icons.kind_icon_hl },
+              kind = { highlight = icons.kind_hl },
+            },
+          },
+        },
         documentation = {
           auto_show = true,
           auto_show_delay_ms = 250,
+          window = { border = "rounded" },
         },
       },
-      signature = { enabled = true },
+      signature = { enabled = true, window = { border = "rounded" } },
       sources = {
         default = { "lsp", "path", "snippets", "buffer" },
         per_filetype = {

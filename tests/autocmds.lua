@@ -61,13 +61,14 @@ T.case("resize", function()
 end)
 
 T.case("cursorline and winbar", function()
+  local windows = require("dotfiles.windows")
   vim.cmd("only | edit " .. root .. "/a.txt")
   local first = vim.api.nvim_get_current_win()
   vim.cmd("vsplit")
   local second = vim.api.nvim_get_current_win()
   T.eq("the active window has the cursorline", vim.wo[second].cursorline, true)
   T.eq("an inactive window loses the cursorline", vim.wo[first].cursorline, false)
-  T.eq("a file window shows its path in the winbar", vim.wo[second].winbar, " %f%m")
+  T.eq("a file window shows its path in the winbar", vim.wo[second].winbar, windows.file_bar())
   local float = vim.api.nvim_open_win(vim.api.nvim_create_buf(false, true), true, {
     relative = "editor",
     row = 1,

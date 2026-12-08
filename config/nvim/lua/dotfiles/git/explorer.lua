@@ -159,7 +159,7 @@ local function errors(tab, path)
 end
 
 function M.file_row(ctx)
-  local row = require("codediff.ui.explorer.formatters").file(ctx)
+  local row = session.file_row(ctx)
   local tab = vim.api.nvim_get_current_tabpage()
   if not reviews[tab] then
     tab = require("dotfiles.git.review").all()[1]

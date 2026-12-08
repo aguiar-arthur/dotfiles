@@ -2,10 +2,7 @@ local review = require("dotfiles.git.review")
 
 local M = {}
 
-local function file_win(win)
-  return vim.api.nvim_win_get_config(win).relative == ""
-    and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
-end
+local file_win = require("dotfiles.windows").file_window
 
 function M.edit_win(review_tab)
   local before = vim.api.nvim_list_tabpages()[vim.api.nvim_tabpage_get_number(review_tab) - 1]
@@ -51,6 +48,16 @@ function M.pick_win(picker, item)
     vim.api.nvim_set_current_win(win)
   end
   return win
+end
+
+function M.confirm(picker, item, action)
+  local win = M.pick_win(picker, item)
+  require("snacks.picker.actions").jump(picker, item, action)
+  if win then
+    vim.schedule(function()
+      require("dotfiles.toggles").apply(win)
+    end)
+  end
 end
 
 return M

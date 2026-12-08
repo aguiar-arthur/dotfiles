@@ -7,7 +7,7 @@ g.mapleader = " "
 g.maplocalleader = ","
 
 local ui2_ok, ui2_err = pcall(function()
-  require("vim._core.ui2").enable()
+  require("vim._core.ui2").enable({ msg = { targets = "msg" } })
 end)
 if not ui2_ok then
   vim.schedule(function()
@@ -30,6 +30,7 @@ o.conceallevel = 2
 o.smoothscroll = true
 o.showmode = false
 o.laststatus = 3
+o.cmdheight = 0
 o.winborder = "rounded"
 o.list = true
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }

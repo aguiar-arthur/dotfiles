@@ -6,15 +6,7 @@ return {
     italic_comment = true,
 
     overrides = function(colors)
-      return {
-        NormalNC = { bg = colors.menu },
-        SnacksIndent = { fg = "#343746" },
-        SnacksIndentScope = { fg = colors.purple },
-        DiffAdd = { bg = "#2f4f42" },
-        DiffDelete = { bg = "#4f323c", fg = "#6c4652" },
-        DiffChange = { bg = "#34414e" },
-        DiffText = { bg = "#466372", bold = true },
-      }
+      return require("dotfiles.theme").overrides(colors)
     end,
   },
   config = function(_, opts)

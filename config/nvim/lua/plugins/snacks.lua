@@ -52,9 +52,9 @@ return {
       },
     },
     explorer = { enabled = true },
-    indent = { enabled = true },
+    indent = { enabled = true, chunk = { enabled = true } },
     input = { enabled = true },
-    notifier = { enabled = true, timeout = 3000 },
+    notifier = { enabled = true, timeout = 3000, margin = { top = 1, right = 2, bottom = 0 } },
     picker = {
       enabled = true,
       layout = { layout = { backdrop = 60 } },
@@ -126,6 +126,17 @@ return {
         Snacks.toggle.diagnostics():map("<leader>ud")
         Snacks.toggle.indent():map("<leader>ug")
         Snacks.toggle.scroll():map("<leader>uS")
+        Snacks.toggle.zen():map("<leader>uz")
+        Snacks.toggle.dim():map("<leader>uD")
+        Snacks.toggle({
+          name = "Cursor trail",
+          get = function()
+            return package.loaded["smear_cursor"] ~= nil and require("smear_cursor").enabled
+          end,
+          set = function(state)
+            require("smear_cursor").enabled = state
+          end,
+        }):map("<leader>uM")
         vim.keymap.set("n", "<leader>un", function()
           Snacks.notifier.hide()
         end, { desc = "Dismiss notifications" })

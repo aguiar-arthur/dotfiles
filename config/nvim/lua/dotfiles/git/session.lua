@@ -125,4 +125,12 @@ function M.hide(tab, paths)
   end
 end
 
+function M.file_row(ctx)
+  return require("codediff.ui.explorer.formatters").file(ctx)
+end
+
+function M.fetch_pr(number, root, options, callback)
+  require("codediff.core.pull_request").fetch(number, root, options, callback)
+end
+
 return M

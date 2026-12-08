@@ -66,7 +66,7 @@ function M.hide_for_session()
     if
       buf
       and vim.api.nvim_win_get_buf(win) == buf
-      and vim.api.nvim_win_get_config(win).relative == ""
+      and not require("dotfiles.windows").floating(win)
     then
       pcall(vim.api.nvim_win_hide, win)
     end

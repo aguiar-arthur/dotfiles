@@ -45,7 +45,7 @@ test_review() {
   probe "a picked file opens in the tab before the review too" 'vim.fn.tabpagenr("$") * 10 + vim.fn.tabpagenr()' 21 10
   probe "and shows it there" 'vim.fn.expand("%:t")' side.txt 5
   probe "that tab wraps" 'vim.wo.wrap and 1 or 0' 1 5
-  probe "the review keeps its diff" '#vim.fn.tabpagebuflist(2)' 3 5
+  probe "the review keeps its diff" '#vim.tbl_filter(function(w) return vim.api.nvim_win_get_config(w).relative == "" end, vim.api.nvim_tabpage_list_wins(vim.api.nvim_list_tabpages()[2]))' 3 5
   keys g t
   send ':lua Snacks.picker.pick({ items = { { file = vim.fn.getcwd() .. "/other.txt", text = "other" } }, format = "text", auto_confirm = true })<CR>'
   probe "a pick with one result opens in the tab before the review" 'vim.fn.expand("%:t") .. vim.fn.tabpagenr()' other.txt1 10

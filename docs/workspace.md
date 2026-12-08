@@ -7,7 +7,9 @@ objects, completion and snippets, sharing code, and Claude Code. Its relationshi
 ## How it works
 
 Snacks is the one plugin for pickers, the file tree, terminals, notifications and the dashboard:
-a new need there uses it before a new plugin.
+a new need there uses it before a new plugin. In the tree and pickers a file's git status colors
+its name as gitsigns colors its marks (a modified file cyan), set in `dotfiles/theme.lua`:
+Snacks' default paints it in the warning's yellow, which read as a problem.
 
 mini.pairs closes brackets and quotes in a file, not on the `:` line, where it got in the way of
 ranges and patterns. Text objects (mini.ai) work in every language with a treesitter parser; the
@@ -24,7 +26,9 @@ Completion: `<Tab>` is left alone in normal mode so `<C-i>` still walks the jump
 in insert mode it jumps to the next snippet field first, then moves in the menu. `<C-j>` /
 `<C-k>` only move between windows, also in pickers. On the `:` line `<Tab>` completes and
 `<CR>` runs the line as it reads. Snippets are friendly-snippets through blink.cmp's own engine
-(`vim.snippet`).
+(`vim.snippet`). The menu draws each item's kind with mini.icons' icon and color
+(`dotfiles/icons.lua`), the same icons as the file tree and pickers; the icon's highlight has a
+priority above the cursorline's, or the selected item would lose its color.
 
 `<leader>t` has three separate terminals (float, bottom, right). Inside a terminal every key goes
 to the program; a quick double `Esc` or `C-\ C-n` returns to Neovim. `<C-/>` hides one of the

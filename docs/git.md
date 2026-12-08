@@ -33,22 +33,22 @@ through `gh`: Enter is a codediff review, while `C-e` and `C-o` are Snacks' own 
 way to write to a pull request from here. codediff.nvim downloads its prebuilt diff library in
 its lazy.nvim `build` step, so `macos/nvim/install.sh` fetches it with the plugins.
 
-We use codediff through its options, its `:CodeDiff` command, its `User` events, its public Lua
-API (`require("codediff")`: `get_session`, `select_file`, `jump_to`), `:tabclose` (it cleans up on
-`TabClosed`) and, where the API has nothing, its own modules. A module is not a promised
-interface, so only three files call one: `dotfiles/git/session.lua` reads what the API lacks (the
-file list as drawn, with its line counts and the files read hidden, the selected file, the panel's
-revisions, the line on the other side), moves the list's cursor and redraws or filters the list,
-`explorer.lua` draws a row with codediff's default one, and `reviewed.lua` calls the pull request
-fetch. Each has a case in `tests/git.lua` that opens a real review: a codediff update that moves one
-fails the tests, not a review. `setup()` sets the tab variable `review` on `CodeDiffOpen` and clears
-it on `CodeDiffClose`; that is how the wrap toggle, the pickers and `<leader>bd` know a review. The
-same events turn the aligned view on and, when the last review closes, back as it was; `<leader>uC`
-and `<leader>um` only warn meanwhile, since turning those on would misalign the sides.
-`CodeDiffOpen` also closes any other review, so the tab before a review stays the editing tab. A key
-names its review in words (`this file vs main`, `PR #7 since abc1234`) through `review.expect`
-before it runs `:CodeDiff`, which the revisions alone cannot say; a typed `:CodeDiff` is labelled
-from the `:` history, and a typed `:CodeDiff pr <N>` is a pull request review like Enter in `gP`.
+We use codediff through its options, its `:CodeDiff` command, its `User` events, its public Lua API
+(`require("codediff")`: `get_session`, `select_file`, `jump_to`), `:tabclose` (it cleans up on
+`TabClosed`) and, where the API has nothing, its own modules. A module is not a promised interface,
+so only `dotfiles/git/session.lua` calls one: it reads what the API lacks (the file list as drawn,
+with its line counts and the files read hidden, the selected file, the panel's revisions, the line
+on the other side), moves the list's cursor, redraws or filters the list, draws a row with
+codediff's default one for `explorer.lua` and calls the pull request fetch for `reviewed.lua`. Each
+use has a case in `tests/git.lua` that opens a real review: a codediff update that moves one fails
+the tests, not a review. `setup()` sets the tab variable `review` on `CodeDiffOpen` and clears it on
+`CodeDiffClose`; that is how the wrap toggle, the pickers and `<leader>bd` know a review. The same
+events turn the aligned view on and, when the last review closes, back as it was; `<leader>uC` and
+`<leader>um` only warn meanwhile, since turning those on would misalign the sides. `CodeDiffOpen`
+also closes any other review, so the tab before a review stays the editing tab. A key names its
+review in words (`this file vs main`, `PR #7 since abc1234`) through `review.expect` before it runs
+`:CodeDiff`, which the revisions alone cannot say; a typed `:CodeDiff` is labelled from the `:`
+history, and a typed `:CodeDiff pr <N>` is a pull request review like Enter in `gP`.
 
 A review keeps its own tab and files go to the tab before it, the way codediff's `gf` already works:
 the pickers' `confirm` (`jump.pick_win`) points `picker.main` at that tab's focused file window, or
@@ -221,8 +221,8 @@ refs are local and survive a force-push.
 
 ## Changing it
 
-- **A git key**: gitsigns keys go in `on_attach` (buffer-local), picker keys in the Snacks spec of
-  `plugins/git.lua`, `:CodeDiff` keys and the keys inside a review in codediff's spec.
+- **A git key**: gitsigns keys go in `git/signs.lua` (buffer-local), picker keys in the Snacks
+  spec of `plugins/git.lua`, `:CodeDiff` keys and the keys inside a review in codediff's spec.
 - **A new git subject**: a new file in `dotfiles/git/`; this module may grow (see `AGENTS.md`).
 - **Review behaviour**: logic goes in the file of `dotfiles/git/` that holds its subject, with a
   case in `tests/git.lua`. Prefer codediff's options, command and events; a codediff module is fine

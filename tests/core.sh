@@ -24,7 +24,7 @@ test_look() {
 
 test_windows() {
   start_nvim "$PROJ" look.lua
-  probe "a file window shows its path in the winbar" 'vim.wo.winbar' " %f%m" 10
+  probe "a file window shows its symbol path in the winbar" 'vim.wo.winbar' "%{%v:lua.dropbar()%}" 10
   keys C-w v
   probe "C-w v: two windows" "$(tiles)" 2 5
   probe "only the current window has the cursorline" '#vim.tbl_filter(function(w) return vim.wo[w].cursorline end, vim.api.nvim_tabpage_list_wins(0))' 1 5

@@ -155,8 +155,10 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
   does not see what you select in a file of secrets (`.env`, keys), and is denied reading them.
   Log in once in the terminal first (`claude`, then `/login`).
 - **Toggles and look**: `Space u` toggles spelling, wrap, diagnostics, format on save and more,
-  each for every window. Dracula, a status line with the servers' progress, and no "Press ENTER"
-  prompts (Neovim's `ui2`).
+  each for every window. Dracula, a status line with the servers' progress, tabs as pills, the
+  path and the function under the cursor above each file (click a part to jump), a short trail
+  when the cursor jumps (`Space u M` turns it off), a focus mode (`Space u z`), and no "Press
+  ENTER" prompts (Neovim's `ui2`).
 
 One behaviour to know:
 
@@ -300,7 +302,7 @@ works: [docs/tests.md](docs/tests.md).
 over `lua/config/settings.lua`, for example:
 
 ```lua
-return { wrap = false, spelllang = { "en_us" }, notes = { dir = "~/Documents/notes" } }
+return { wrap = false, smear_cursor = false, notes = { dir = "~/Documents/notes" } }
 ```
 
 For a single project, a `.nvim.lua` at its root ([docs/core.md](docs/core.md#per-project-settings)).
