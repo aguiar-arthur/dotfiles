@@ -1,6 +1,6 @@
 local M = {}
 
-M.prose = { "tex", "markdown", "text", "gitcommit", "plaintex" }
+M.prose = { "tex", "markdown", "org", "text", "gitcommit", "plaintex" }
 
 M.generation = 0
 
@@ -36,7 +36,7 @@ function M.apply(win)
   set_prose(win, buf)
 end
 
-function M.apply_all()
+local function apply_all()
   M.generation = M.generation + 1
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     M.apply(win)
@@ -77,7 +77,7 @@ function M.option(name, option, on, off, blocked)
   end, function(state)
     M.values[option] = state and on or off
     vim.go[option] = M.values[option]
-    M.apply_all()
+    apply_all()
   end, blocked)
 end
 
@@ -100,7 +100,7 @@ function M.map()
     return vim.g.prose_spell ~= false
   end, function(state)
     vim.g.prose_spell = state
-    M.apply_all()
+    apply_all()
   end):map("<leader>us")
   M.option("Wrap (all windows)", "wrap", true, false, review_blocks_wrap):map("<leader>uw")
   M.option("Relative number (all windows)", "relativenumber", true, false):map("<leader>uL")

@@ -1,6 +1,6 @@
 local M = {}
 
-local steps = { "mason", "parsers", "spell" }
+local steps = { "mason", "parsers", "org", "spell" }
 
 local function say(text)
   io.stdout:write(text .. "\n")

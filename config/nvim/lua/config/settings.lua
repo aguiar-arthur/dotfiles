@@ -4,7 +4,7 @@ local M = {
   smear_cursor = true,
   format_on_save = true,
   spelllang = { "en_us", "pt_br" },
-  notes = { dir = "~/notes", daily = "daily" },
+  org = { dir = "~/org", present_width = 120 },
   mason_servers = {
     "lua_ls",
     "basedpyright",

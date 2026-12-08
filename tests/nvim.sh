@@ -19,7 +19,7 @@ quick | full | fresh) ;;
   ;;
 esac
 
-for part in lib core workspace code git markdown tex tmux; do
+for part in lib core workspace code git markdown org tex tmux; do
   . "$DOT/tests/$part.sh"
 done
 
@@ -96,25 +96,29 @@ zsh_prompt_gap() {
 link_backup() {
   local dir out=""
   dir="$(mktemp -d)"
-  mkdir -p "$dir/Profiles"
   echo old >"$dir/plain"
-  echo old >"$dir/Profiles/profile.json"
   (
     . "$DOT/macos/lib.sh"
     link config/git/ignore "$dir/plain"
-    link config/iterm2/dracula.json "$dir/Profiles/profile.json" "$dir/profile.json"
   ) >/dev/null
-  [ -L "$dir/plain" ] && [ -L "$dir/Profiles/profile.json" ] || out="$out
+  [ -L "$dir/plain" ] || out="$out
 a file in the way was not replaced by the link"
   compgen -G "$dir/plain.bak.*" >/dev/null || out="$out
 a backup does not sit beside its file"
-  compgen -G "$dir/profile.json.bak.*" >/dev/null && ! compgen -G "$dir/Profiles/*.bak.*" >/dev/null || out="$out
-the iTerm2 profile's backup stays in the folder iTerm2 loads every file of"
   rm -rf "$dir"
   [ -z "$out" ] || {
     echo "${out#$'\n'}"
     return 1
   }
+}
+
+ghostty_config() {
+  local app=/Applications/Ghostty.app/Contents/MacOS/ghostty
+  if [ -x "$app" ]; then
+    check "ghostty: the config is valid" "$app" +validate-config --config-file="$DOT/config/ghostty/config.ghostty"
+  else
+    skip "ghostty: the config is valid" "Ghostty not installed"
+  fi
 }
 
 claude_deny_merge() {
@@ -182,6 +186,7 @@ quick() {
   lua_check "Space u toggles, also beside a codediff review" toggles.lua
   lua_check "]e, the TeX, Clojure and Markdown keys, the preview, gq and the gr keys" keys.lua
   lua_check "treesitter highlight and indent per file type" treesitter.lua
+  lua_check "org: the code block under the cursor" org.lua
   lua_check "the look: statusline, tab line, icons, the symbol bar" look.lua
   lua_check "yank highlight, focus reload, last line, q, new folders, resize, quit beside the tree" autocmds.lua
   if [ "$before" = "$(lock_hash)" ]; then
@@ -201,7 +206,8 @@ quick() {
   check "zsh: emacs keys, even with EDITOR=nvim inherited from a parent shell" env EDITOR=nvim VISUAL=nvim zsh -f -i -c "source '$DOT/config/zsh/dotfiles.zsh'; [[ \$(bindkey -lL main) == 'bindkey -A emacs main' ]]"
   check "zsh: Tab completes git in a shell, a script skips compinit" zsh_completion
   check "zsh: command_origin and path_report tell Homebrew from the system" zsh_helpers
-  check "link.sh: a file in the way becomes a backup, the iTerm2 profile's outside DynamicProfiles" link_backup
+  check "link.sh: a file in the way becomes a backup beside it" link_backup
+  ghostty_config
   tool "link.sh: Claude Code is denied reading secrets, the rest of its settings kept" python3 claude_deny_merge
   tool "zsh: ls, ll and lt run eza in a shell, a script keeps ls" eza zsh_eza
   tool "zsh: Ctrl-r, Ctrl-t and Alt-c run fzf in a shell, a script keeps zsh's keys" fzf zsh_fzf
@@ -248,7 +254,9 @@ full() {
   test_lazygit
   test_review_debug
   test_markdown
-  test_notes
+  test_org
+  test_org_run
+  test_org_present
   test_tex
   if [ "$before" = "$(lock_hash)" ]; then
     pass "the whole run leaves lazy-lock.json alone"

@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Programs
-        run: brew install neovim ripgrep fd tree-sitter-cli node stylua shfmt rumdl pandoc eza
+        run: brew install neovim ripgrep fd tree-sitter-cli node rust stylua shfmt rumdl pandoc eza
       - name: Link Neovim
         run: macos/nvim/link.sh
       - name: Plugins

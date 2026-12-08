@@ -476,24 +476,6 @@ T.case("moving lines", function()
   )
 end)
 
-T.case("notes through a link", function()
-  local real = vim.uv.fs_realpath(T.dir())
-  local link = vim.fn.tempname()
-  vim.uv.fs_symlink(real, link)
-  T.stub(require("config.settings").notes, "dir", link)
-  local obsidian = vim.iter(T.config("plugins/markdown.lua")):find(function(spec)
-    return spec[1] == "obsidian-nvim/obsidian.nvim"
-  end)
-  local patterns = obsidian.event[1].pattern
-  patterns = type(patterns) == "table" and patterns or { patterns }
-  T.eq("notes: obsidian loads for a note opened through the link", patterns[1], link .. "/*")
-  T.eq(
-    "notes: obsidian loads for a note named by the folder's real path (cd ~/notes && nvim a.md)",
-    vim.tbl_contains(patterns, real .. "/*"),
-    true
-  )
-end)
-
 T.case("visual keys leave select mode alone", function()
   local function modes(lhs)
     return { vim.fn.maparg(lhs, "x") ~= "", vim.fn.maparg(lhs, "s") ~= "" }

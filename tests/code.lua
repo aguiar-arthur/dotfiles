@@ -28,30 +28,6 @@ T.case("python path", function()
   )
 end)
 
-T.case("marksman stays out of notes", function()
-  local marksman = dofile(vim.fn.stdpath("config") .. "/after/lsp/marksman.lua")
-  local settings = require("config.settings")
-  local real_notes = T.dir({ ["a.md"] = { "# A" } })
-  local link = vim.fn.tempname()
-  vim.uv.fs_symlink(real_notes, link)
-  T.stub(settings.notes, "dir", link)
-  local function started(file)
-    local root = "not started"
-    vim.cmd("edit " .. file)
-    marksman.root_dir(vim.api.nvim_get_current_buf(), function(dir)
-      root = dir
-    end)
-    vim.cmd("enew!")
-    return root ~= "not started"
-  end
-  T.eq("marksman: a note, through a notes folder that is a link", started(link .. "/a.md"), false)
-  T.eq("marksman: a note opened by its real path", started(real_notes .. "/a.md"), false)
-  T.eq("marksman: a new note there", started(link .. "/new.md"), false)
-  T.eq("marksman: any other Markdown file", started(T.dir({ ["b.md"] = {} }) .. "/b.md"), true)
-  T.stub(settings.notes, "dir", "/nonexistent/notes")
-  T.eq("marksman: without a notes folder", started(T.dir({ ["c.md"] = {} }) .. "/c.md"), true)
-end)
-
 T.case("clojure-lsp", function()
   local clojure_lsp = dofile(vim.fn.stdpath("config") .. "/after/lsp/clojure_lsp.lua")
   local clojure = T.dir({ ["deps.edn"] = {}, ["src/a.clj"] = { "(ns a)" } })

@@ -1,5 +1,4 @@
 test_markdown() {
-  rm -rf "$T/home/notes"
   printf -- '- [ ] task\n\nSee [[other]] here.\n' >"$PROJ/note.md"
   printf '# Other\n' >"$PROJ/other.md"
   : >"$PROJ/.marksman.toml"
@@ -13,7 +12,6 @@ test_markdown() {
   probe "<leader>uc re-applies the conceal level to render-markdown" 'require("render-markdown.state").config.win_options.conceallevel.rendered' 0
   keys Space u c
   probe "<leader>uc restores it" 'require("render-markdown.state").config.win_options.conceallevel.rendered' 2
-  probe "a Markdown file leaves ~/notes alone" 'vim.fn.isdirectory(vim.fn.expand("~/notes"))' 0
   if have rumdl; then
     probe "rumdl attaches to Markdown" "$(clients rumdl)" 1 30
   else
@@ -27,18 +25,5 @@ test_markdown() {
   else
     skip "marksman attaches to Markdown" "not installed by Mason"
   fi
-  stop_nvim
-}
-
-test_notes() {
-  printf 'local f = "%s"\nrequire("config.settings").notes.dir = f\n' "$T/notes" >"$T/notes.lua"
-  start_nvim "$PROJ" start.txt
-  send ":luafile $T/notes.lua<CR>"
-  keys Space n d
-  probe "<leader>nd opens today's daily note" 'vim.fn.expand("%:p")' "$T/notes/daily/$(date +%F).md" 15
-  probe "obsidian-ls attaches to a note" '#vim.lsp.get_clients({ name = "obsidian-ls", bufnr = 0 })' 1 30
-  probe "marksman stays out of notes" '#vim.lsp.get_clients({ name = "marksman", bufnr = 0 })' 0
-  keys o '- [ ] task' Escape Enter
-  probe "Enter ticks a checkbox in a note" 'vim.fn.getline(".")' '- [x] task'
   stop_nvim
 }

@@ -92,7 +92,7 @@ return {
         { "<leader>gm", group = "merge conflict (review)" },
         { "<leader>gv", group = "compare" },
         { "<leader>l", group = "lsp", mode = { "n", "x" } },
-        { "<leader>n", group = "notes" },
+        { "<leader>n", group = "org" },
         { "<leader>o", group = "open/toggle" },
         { "<leader>S", group = "session" },
         {

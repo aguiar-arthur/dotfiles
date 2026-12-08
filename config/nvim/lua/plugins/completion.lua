@@ -44,9 +44,11 @@ return {
         per_filetype = {
           lua = { inherit_defaults = true, "lazydev" },
           clojure = { inherit_defaults = true, "omni" },
+          org = { inherit_defaults = true, "orgmode" },
         },
         providers = {
           lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
+          orgmode = { name = "Orgmode", module = "orgmode.org.autocompletion.blink" },
         },
       },
       cmdline = {
