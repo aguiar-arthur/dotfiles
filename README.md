@@ -1,7 +1,7 @@
 <h1 align="center">dotfiles</h1>
 
 <p align="center">
-  <b>One command turns a fresh Mac into a Neovim IDE for code, LaTeX, notes and code review,
+  <b>One command turns a fresh Mac into a Neovim IDE for code, LaTeX, Org notes and code review,
   tested like a product.</b>
 </p>
 
@@ -31,7 +31,7 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 | **Secure by default** | gitleaks, zizmor and ShellCheck on every push, actions pinned to a commit |
 | **Never restyles other people's code** | format on save only where the project declares a style |
 | **LaTeX** | `,ll` builds into `build/`, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
-| **Notes without an app** | plain Markdown, `[[links]]`, backlinks and daily notes, no Obsidian account |
+| **Org mode** | notes, TODOs and an agenda in plain `.org` files, capture from anywhere with `Space n c` |
 | **Clojure in one key** | `,cj` starts the REPL and connects; results appear next to the code |
 | **Built for AI assistants** | `AGENTS.md` and one doc per context, so an agent changes it without breaking it |
 | **Idempotent, part by part** | run it again and it only does what is missing; install only Neovim on a borrowed Mac |
@@ -40,14 +40,14 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 ## What you get
 
 - **Neovim**: the editor for everything: code in 11 languages with their servers, run, test and
-  debug, git and reviews, LaTeX, Markdown and notes, Claude Code.
-- **Starship** prompt, **zsh**, **tmux** and an **iTerm2** profile, all in Dracula with
+  debug, git and reviews, LaTeX, Markdown, Org, Claude Code.
+- **Starship** prompt, **zsh**, **tmux** and **Ghostty**, all in Dracula with
   JetBrains Mono Nerd Font.
 
 Below: [install](#install), then [Neovim](#using-neovim), [LaTeX](#latex),
-[Markdown and notes](#markdown-and-notes) and the [shell and terminal](#shell-prompt-and-terminal),
+[Markdown](#markdown), [Org](#org) and the [shell and terminal](#shell-prompt-and-terminal),
 then [troubleshooting](#troubleshooting), [update](#update), [check](#check) and [test](#test).
-How each part works inside, and why, is in
+How each part works inside is in
 [docs/](docs), one file per context (listed in [AGENTS.md](AGENTS.md#context-map)), which is
 also what an AI assistant reads before changing it.
 
@@ -76,9 +76,8 @@ On a Mac with macOS and an internet connection; nothing else is needed beforehan
    `Failed: <parts>`; fix the errors printed above and run it (or just that part) again. Running
    it again only does what is missing.
 
-3. **Quit iTerm2 (Cmd+Q) and open it again.** The new window uses the "Dotfiles (Dracula)"
-   profile with JetBrains Mono Nerd Font, Homebrew on `PATH` and the Starship prompt. If the
-   profile did not become the default, run `macos/terminal/link.sh` with iTerm2 closed.
+3. **Open Ghostty.** It reads `~/.config/ghostty/config.ghostty`: Dracula, JetBrains Mono Nerd
+   Font, Homebrew on `PATH` and the Starship prompt.
 
 4. **Open Neovim** (`nvim`) and run `:checkhealth` (see [Check](#check)).
 
@@ -90,8 +89,8 @@ Neovim, terminal, tmux and apps install on their own, so a machine gets only wha
 
 | Part | Command | Installs and links |
 |---|---|---|
-| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, lazygit, gh, Clojure and its tools, MacTeX (no GUI), latexindent, Claude Code; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
-| Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, iTerm2, JetBrains Mono Nerd Font; `~/.config/starship.toml`, the iTerm2 profile, `~/.config/git/`, the `~/.zshrc` block |
+| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, ImageMagick, lazygit, gh, Clojure and its tools, MacTeX (no GUI), latexindent, Claude Code; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
+| Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, Ghostty, JetBrains Mono Nerd Font; `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/git/`, the `~/.zshrc` block |
 | tmux | `macos/tmux/install.sh` | tmux, lazygit; `~/.config/tmux/tmux.conf`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
 | Apps | `macos/apps/install.sh` | uv, ruby, mole, gitleaks, GrandPerspective |
 
@@ -105,7 +104,7 @@ to add) and a Nerd Font in the terminal for the icons. Running another part late
 ### What the `link.sh` files do
 
 Each part's `link.sh` links its files into this repository, keeps what was there as
-`<name>.bak.<timestamp>` (the iTerm2 profile's outside the folder iTerm2 loads), and adds one marked
+`<name>.bak.<timestamp>`, and adds one marked
 block to `~/.zshrc`; the rest of `~/.zshrc` stays yours. The Neovim one also adds rules to
 `~/.claude/settings.json` that deny Claude Code reading secrets, keeping your other settings. It
 runs on its own after a `git pull`. Details: [docs/install.md](docs/install.md).
@@ -192,17 +191,34 @@ another engine, put `% !TEX program = lualatex` on the first line. A `latexmkrc`
 wins over the linked `~/.latexmkrc`. Spelling is in English and Portuguese: `]s` / `[s` move
 between misspelled words, `z=` suggests, `zg` accepts a word everywhere.
 
-## Markdown and notes
+## Markdown
 
 `,p` builds an HTML preview with pandoc and opens it in the browser; every save rebuilds it.
 `Space u m` turns the rendered view (headings, tables, checkboxes) on or off. rumdl underlines
 problems as you type and reformats on save only in projects with a `.rumdl.toml` or
 `.markdownlint.*`.
 
-Notes are plain `.md` files in `~/notes` (change it with `notes.dir` in
-[`local.lua`](#per-machine-settings)), handled by obsidian.nvim; no Obsidian app or account is
-needed. `Space n n` creates a note, `Space n d` opens today's, `[[` links to another as you type
-and `Space n b` lists the notes that link here.
+## Org
+
+Notes and tasks are `.org` files in `~/org` (change it with `org.dir` in
+[`local.lua`](#per-machine-settings)), handled by nvim-orgmode. `Space n c` captures a TODO into
+`~/org/refile.org`, `Space n a` opens the agenda, `Space n f` / `Space n g` find and search the
+files. In an Org file `,` starts orgmode's keys (`,t` tags, `,r` refile, `cit` cycles TODO) and `g?`
+lists them all. `,be` runs the code block under the cursor (or the selection) with
+[sniprun](https://github.com/michaelb/sniprun) and shows its output below it (Bash, Python, Clojure,
+Ruby, JavaScript, Rust and more, with the program installed; Lua runs inside Neovim); `,bc` clears
+it.
+
+`,p` (or `:OrgPresent`) presents the file as slides with
+[org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim), from the one under the
+cursor: each top-level `*` headline is a slide, with its title on a band with a shadow, code on a
+shaded panel and pictures shown in Ghostty, in your color scheme's colors. `#+TITLE`, `#+AUTHOR` and
+`#+DATE` make a cover, a `#+PAUSE` line reveals a slide in steps, and a `:NOTES:` drawer holds
+speaker notes (`N`). `n` / `p` move, `5G` jumps, `o` picks a slide by its title, `,be` runs the
+block under the cursor and shows its output in its panel (`,bc` clears it), `e` edits the slide, `?`
+lists the keys and `q` ends it; the footer shows the time, the progress and `3 / 12`. It draws
+everything inside Neovim, so it looks the same in any terminal; make the font bigger with `Cmd +`.
+Writing a deck, runners and colors: `:help org-present`.
 
 ## Shell, prompt and terminal
 
@@ -222,8 +238,9 @@ and `Space n b` lists the notes that link here.
   [whichkey-tmux](https://github.com/aguiar-arthur/whichkey-tmux) showing the keys after the
   prefix. It works without the Neovim config; only leaving a Neovim pane with `Ctrl-h/j/k/l`
   needs it.
-- **iTerm2**: the "Dotfiles (Dracula)" profile with JetBrains Mono Nerd Font, which the icons
-  need. **latexmk** and **rumdl** have their own config in `config/` too.
+- **Ghostty**: Dracula, JetBrains Mono Nerd Font (which the icons need), a light blur, the left
+  Option as Alt; `config/ghostty/config.ghostty`. **latexmk** and **rumdl** have their own config
+  in `config/` too.
 
 ## Troubleshooting
 
@@ -235,7 +252,7 @@ and `Space n b` lists the notes that link here.
 | A plugin update broke something | `git restore config/nvim/lazy-lock.json`, then `:Lazy restore` |
 | A Neovim update warns `ui2 is off` | delete the `ui2` lines in `config/nvim/lua/config/options.lua` |
 | Icons show as boxes | the terminal needs a Nerd Font (the terminal part installs one) |
-| iTerm2 did not switch to the Dracula profile | quit iTerm2, run `macos/terminal/link.sh`, open it again |
+| Ghostty ignores the config | a non-empty `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` wins: delete it |
 | `:checkhealth snacks` errors in `nvim --headless` | not real; check in a real Neovim window |
 
 ## On a machine that is not yours
@@ -302,7 +319,7 @@ works: [docs/tests.md](docs/tests.md).
 over `lua/config/settings.lua`, for example:
 
 ```lua
-return { wrap = false, smear_cursor = false, notes = { dir = "~/Documents/notes" } }
+return { wrap = false, smear_cursor = false, org = { dir = "~/Documents/org" } }
 ```
 
 For a single project, a `.nvim.lua` at its root ([docs/core.md](docs/core.md#per-project-settings)).

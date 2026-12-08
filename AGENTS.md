@@ -1,13 +1,13 @@
 # AGENTS.md
 
-Personal dotfiles for macOS: Neovim, Starship, tmux and an iTerm2 profile, plus two standalone
+Personal dotfiles for macOS: Neovim, Starship, tmux and Ghostty, plus two standalone
 Windows scripts to debug a PC's health. Keep them small: this is one person's setup, not a
 product.
 
 ## Context map
 
-Each context has one doc in `docs/` with how it works and why, pitfalls that already cost time,
-its tests, and recipes for common changes. Read the doc of the context a task touches before the
+Each context has one doc in `docs/` with what it is and how it works, its pitfalls as rules, its
+tests, and recipes for common changes. Read the doc of the context a task touches before the
 code; most tasks need one or two. The README is the user's guide, not needed to change code.
 
 | Context | Doc | Owns |
@@ -17,8 +17,9 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python, Clojure |
 | Git | [docs/git.md](docs/git.md) | gitsigns, codediff review, lazygit, git pickers, jumps from a review |
 | LaTeX | [docs/latex.md](docs/latex.md) | vimtex, texlab, latexmkrc, the PDF viewer |
-| Markdown | [docs/markdown.md](docs/markdown.md) | render-markdown, `,p` preview, rumdl rules, notes (obsidian.nvim), marksman |
-| Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, iTerm2 |
+| Markdown | [docs/markdown.md](docs/markdown.md) | render-markdown, `,p` preview, rumdl rules, marksman |
+| Org | [docs/org.md](docs/org.md) | nvim-orgmode: agenda, capture, the Org folder, its parser, `,be` code blocks, `,p` slides |
+| Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty |
 | Tests | [docs/tests.md](docs/tests.md) | `tests/`, where a new check goes, checking by hand |
 | Windows | [docs/windows.md](docs/windows.md) | `windows/check-health.ps1` (read-only verdict), `windows/collect-diagnostics.ps1` (raw data, dump analysis, optional repair) |
 
@@ -28,8 +29,8 @@ its table also needs the downstream docs.
 ## Working on a task
 
 1. Read the context's doc; its "Changing it" section has the steps for the usual changes.
-2. Change the code and its check in `tests/` together; the doc only when a reason, a pitfall or a
-   step of "Changing it" changes.
+2. Change the code and its check in `tests/` together; the doc only when how it works, a pitfall or
+   a step of "Changing it" changes.
 3. Run `tests/nvim.sh` (quick); run `full` when the doc's checks name a `full:` test you
    touched. Say plainly what you could not check (GUI, real language servers, LaTeX).
 
@@ -38,7 +39,7 @@ its table also needs the downstream docs.
 ```text
 config/nvim/   Neovim >= 0.12: one spec per concern in lua/plugins/, our helpers in
                lua/dotfiles/, per-server settings in after/lsp/
-config/        zsh, starship, tmux, rumdl, iterm2, lazygit, git, latex: one folder per program
+config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex: one folder per program
 macos/         install.sh runs the parts (nvim, terminal, tmux, apps); each has a Brewfile,
                install.sh and link.sh; lib.sh is what they share
 tests/         nvim.sh (quick, full, fresh) and its checks
@@ -52,7 +53,7 @@ windows/       check-health.ps1, collect-diagnostics.ps1: standalone, never inst
   machine where the rest must stay untouched, so no script takes an argument. Scripts are
   idempotent, and every network step has a timeout or a failure path.
 - **No comments that say what**, in any file. Names and `desc` / `:wk` labels say what; a reason
-  worth keeping goes in its context's doc. A line that would look wrong without its reason may
+  goes in the commit message. A line that would look wrong without its reason may
   get one whole-line `-- why: …` (`# why: …`) comment above it, never trailing, never longer
   than a line. Exceptions: `#!` lines and text the code writes or matches.
 - **macOS only**, no branches for other systems, except `windows/`.
@@ -73,6 +74,10 @@ windows/       check-health.ps1, collect-diagnostics.ps1: standalone, never inst
   `archived`, `fork`), and drop a plugin that stops meeting the rule. Code of our own is only for
   what no plugin does, and it gets a check in `tests/` in the same change (a bug fixed gets a
   check that fails without the fix); plugin defaults and plain settings need none.
+- **Plugins of our own** (github.com/aguiar-arthur, such as org-present.nvim) are exempt from
+  the star rule. Each lives in its own repository with its own tests and is pinned in
+  `lazy-lock.json` like any other; a change to one is made and released there, then updated here.
+  Their glue (keys, options, colors) stays in `lua/plugins/` and `theme.lua`.
 - **Modules.** `lua/plugins/` only declares (repository, trigger, options, keys that call
   functions) and has no subfolders. Logic of our own goes in `lua/dotfiles/`: one file, or a
   folder of one file per subject once it needs two, whose `init.lua` only wires. Loading a
@@ -82,8 +87,9 @@ windows/       check-health.ps1, collect-diagnostics.ps1: standalone, never inst
   `:Lazy sync` just to check something, they rewrite the committed `lazy-lock.json`.
 - **Docs.** The README is the user's guide: header, install, "First day" (its only key table),
   one short section per module, troubleshooting. A `docs/<context>.md` holds only what the code
-  and tests cannot say: how it works, why, pitfalls, which tests check it, how to change it. No
-  lists of files, keys or checks, and no history (git has it): state the rule and its reason. A
+  and tests cannot say: what it is, how it works, pitfalls, which tests check it, how to change
+  it. State each rule plainly: no story of why it is so, no history or log of what was tried (git
+  has it), no lists of files, keys or checks. A
   fact two contexts share is a row in `docs/map.md`, nowhere else. A new context gets a doc and a
   row in the map only when it fits no existing one.
 

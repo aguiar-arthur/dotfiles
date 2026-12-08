@@ -122,10 +122,8 @@ needs internet), with the SFC lines of `CBS.log`.
 ## Pitfalls
 
 - `Documents` is the folder Windows reports (`[Environment]::GetFolderPath('MyDocuments')`), not
-  `%USERPROFILE%\Documents`: with OneDrive backing it up, the Documents a user opens is
-  `OneDrive\Documents`, and the report landed in a folder they never saw.
-- `Read-Host` returns nothing, or fails, without a console (a remote session, a management tool);
-  the repair question then counts as `n`, since the loop that asks again never ended, and
+  `%USERPROFILE%\Documents`, which OneDrive moves.
+- Without a console `Read-Host` returns nothing or fails: the repair question counts as `n` and
   `70_repair_skipped.txt` says why.
 - A `try` / `catch` sees neither a native command that fails (it only sets `$LASTEXITCODE`,
   read by `Save-Exit`) nor a cmdlet error under `$ErrorActionPreference = 'Continue'`, so
@@ -146,9 +144,8 @@ needs internet), with the SFC lines of `CBS.log`.
   `Failed updates` counts only the rest and lists the Store ones as `INFO`.
 - Fast Startup keeps the kernel across a shutdown, so uptime and driver state only reset on
   Restart; the check says so.
-- WMI (`Win32_Service`, `Win32_SystemDriver`) leaves out services whose file is gone, so the
-  missing-file check reads `HKLM\SYSTEM\CurrentControlSet\Services` itself; it first missed a
-  `PRI-Driver` that failed to start 260 times.
+- WMI (`Win32_Service`, `Win32_SystemDriver`) leaves out services whose file is gone: the
+  missing-file check reads `HKLM\SYSTEM\CurrentControlSet\Services` itself.
 - Event properties are positional and differ per event: in Kernel-PnP 219 the driver is
   property 4, in Code Integrity 3033 the blocked file is 1 and the process 3. Check with
   `$ev.Properties` before reading a new one.
@@ -163,7 +160,7 @@ needs internet), with the SFC lines of `CBS.log`.
   Storage Sense or Disk Cleanup deleted it.
 - Registry checks that find files missing are warnings, not proof: an uninstalled program often
   leaves a Run or uninstall entry behind, which is harmless clutter.
-- No comments here either, so usage lives in this doc, not in a `<# #>` help block.
+- Usage lives in this doc, not in a `<# #>` help block.
 
 ## Checks
 

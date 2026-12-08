@@ -1,0 +1,62 @@
+# Org
+
+Notes, tasks, the agenda and slides in Org files with nvim-orgmode. Its relationships are in
+[map](map.md).
+
+## How it works
+
+nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` under
+`settings.org.dir` (`~/org`) is an agenda file; a capture with no other target goes to
+`refile.org` there; the first capture asks to create it.
+
+- `<leader>na` agenda, `<leader>nc` capture (orgmode's global keys are off; these call its
+  actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
+- Inside an Org file orgmode's keys use `,` as their prefix (`mappings.prefix`); `g?` lists them.
+- Completion of tags, TODO keywords and links is orgmode's blink.cmp source, beside the defaults.
+- Colors are Dracula's (`org` in `dotfiles/theme.lua`): one color per headline level, TODO red, DONE
+  green; orgmode defines its groups as `default`, so ours win.
+- `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
+- Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
+  under the cursor (`dotfiles/org.lua` sends its body as a range), or the selection; the output
+  shows as virtual lines below it, never written to the file. `,bc` clears it. sniprun's binary is
+  compiled with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The interpreters
+  are the ones on `PATH` (`python3`, not the project's venv), except Lua, which runs inside
+  Neovim (`Lua_nvim`: `vim.*` works, globals stay between blocks).
+- `,p` presents the file with [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim),
+  a plugin of our own (see AGENTS) with its own repository and tests; what it draws, its keys,
+  options, runners, events and colors are in its `:help org-present`, loaded with any Org file. Here
+  it is set to `org.present_width` columns, its run and clear keys are `,be` / `,bc` (so inside a
+  presentation they use its runners, not sniprun), and `theme.lua` sets its `OrgPresent*` groups to
+  Dracula, which win over the colors it derives from the theme.
+- orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
+  with the C compiler and waits for it.
+
+## Pitfalls
+
+- A second `org` parser on the runtime path (from nvim-treesitter) conflicts with orgmode's: keep
+  `org` out of `settings.parsers`.
+- sniprun's build needs `cargo` when the plugin is installed; one installed without it has no
+  binary until `:Lazy build sniprun`.
+- `Snacks.image` reads a picture's size with ImageMagick (`magick`, in the Brewfile), even for a
+  PNG; without it a slide's picture never shows.
+- The presentation snapshots the file when it starts: edits made meanwhile show on the next `,p`.
+- Turning treesitter off (`<leader>uT`) leaves Org without highlighting; orgmode has no syntax
+  fallback.
+
+## Checks
+
+`tests/org.lua` (the block under the cursor), `tests/install.lua` (the `org` step runs); full:
+`test_org`, `test_org_run` and `test_org_present` (the presentation through this config's keys and
+colors) in `tests/org.sh`. The plugin's own tests run in its repository.
+
+## Changing it
+
+- **The folder**: `org = { dir = … }` in `local.lua`.
+- **A language for `,be`**: its interpreter on `PATH`; sniprun options go in its spec in
+  `plugins/org.lua`.
+- **The slides' width**: `org = { present_width = … }` in `local.lua`, passed to the plugin's
+  `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
+- **The plugin itself**: change it in its repository, release, then `:Lazy update org-present.nvim`
+  and commit the lockfile.
+- **An orgmode option**: `opts` in `plugins/org.lua`; capture templates are
+  `org_capture_templates`.
