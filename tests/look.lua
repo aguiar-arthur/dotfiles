@@ -124,7 +124,8 @@ T.case("the symbol bar", function()
   T.eq("winbar: dropbar is loaded with a file", package.loaded["dropbar"] ~= nil, true)
   T.eq("winbar: a file window gets the symbol path", vim.wo[win].winbar, "%{%v:lua.dropbar()%}")
   vim.api.nvim_win_set_cursor(win, { 2, 2 })
-  local drawn = vim.wait(3000, function()
+  -- why: the bar takes 1.5 s here after the file opens, more on a CI runner with lua_ls loading
+  local drawn = vim.wait(10000, function()
     vim.cmd("redraw")
     local bar = draw(vim.wo[win].winbar, { winid = win, use_winbar = true }).str
     return bar:find("a.lua", 1, true) ~= nil and bar:find("greet", 1, true) ~= nil
