@@ -12,7 +12,6 @@ test_tex() {
 \tableofcontents
 \chapter{Introdução}
 Segundo \citeonline{knuth84}, o \TeX{} é bom.
-Eles vai para casa com uma palavr errada.
 \section{Segunda parte}
 Texto.
 \bibliographystyle{abntex2-alf}

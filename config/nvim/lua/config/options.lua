@@ -85,8 +85,6 @@ vim.schedule(function()
   o.clipboard = "unnamedplus"
 end)
 
-g.tex_flavor = "latex"
-
 vim.filetype.add({
   extension = { mdc = "markdown" },
   pattern = { [".*%.json%.[^/]+"] = "json" },

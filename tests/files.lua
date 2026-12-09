@@ -143,6 +143,28 @@ T.case("no format on save", function()
   T.eq("Space u f turns format on save off", formats({ ["stylua.toml"] = {} }, "b.lua"), false)
 end)
 
+T.case("latexindent", function()
+  if vim.fn.executable("latexindent") == 0 then
+    T.skip("latexindent's project settings", "latexindent not installed")
+    return
+  end
+  local root = T.dir({
+    [".latexindent.yaml"] = { 'defaultIndent: "  "' },
+    ["a.tex"] = { "\\begin{itemize}", "\\item a", "\\end{itemize}" },
+  })
+  local cwd = vim.fn.getcwd()
+  vim.cmd.cd(root)
+  vim.cmd("edit " .. root .. "/a.tex")
+  require("conform").format({ timeout_ms = 20000 })
+  vim.cmd.cd(cwd)
+  T.eq(
+    "LaTeX follows .latexindent.yaml",
+    vim.api.nvim_buf_get_lines(0, 1, 2, false),
+    { "  \\item a" }
+  )
+  T.eq("LaTeX formatting leaves no indent.log", vim.uv.fs_stat(root .. "/indent.log") == nil, true)
+end)
+
 T.case("the references list", function()
   local picker = T.config("plugins/snacks.lua").opts.picker
   T.eq("references always open the list", picker.sources.lsp_references.auto_confirm, false)

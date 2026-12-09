@@ -28,6 +28,8 @@ return {
       tex = { "latexindent" },
     },
     formatters = {
+      -- why: latexindent leaves indent.log behind and skips .latexindent.yaml by default
+      latexindent = { prepend_args = { "-g", "/dev/null", "-l" } },
       prettier = {
         command = function()
           local path = vim.fn.exepath("prettier")

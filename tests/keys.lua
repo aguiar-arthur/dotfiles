@@ -60,7 +60,20 @@ T.case("Space c s", function()
 end)
 
 T.case("TeX keys", function()
+  local labelled = {}
+  T.stub(require("which-key"), "add", function(spec)
+    for _, item in ipairs(spec) do
+      labelled[item[1]:gsub("<localleader>", ",")] = true
+    end
+  end)
   vim.cmd("edit " .. root .. "/a.tex")
+  local unnamed = {}
+  for _, map in ipairs(vim.api.nvim_buf_get_keymap(0, "n")) do
+    if map.lhs:match("^,l") and not map.desc and not labelled[map.lhs] then
+      unnamed[#unnamed + 1] = map.lhs
+    end
+  end
+  T.eq("TeX: every ,l key has a name", unnamed, {})
   T.eq("TeX: ,lw counts words", vim.fn.maparg(",lw", "n", false, true).desc, "Count words")
   T.eq("TeX: lines are not hard-wrapped", vim.bo.textwidth, 0)
 end)

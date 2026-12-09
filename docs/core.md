@@ -70,7 +70,7 @@ terminal deletes the buffer without Snacks' `TermClose` notice.
 ### Spelling
 
 `en_us` and `pt_br` in prose file types. `zg` writes to the versioned `spell/en.utf-8.add`,
-compiled at startup when newer. `.tex` is LaTeX (`g:tex_flavor`).
+compiled at startup when newer.
 
 ### Per-project settings
 

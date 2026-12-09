@@ -5,11 +5,6 @@ return {
     init = function()
       local g = vim.g
 
-      g.vimtex_view_method = "general"
-      g.vimtex_view_general_viewer = "open"
-      g.vimtex_view_general_options = "@pdf"
-
-      g.vimtex_compiler_method = "latexmk"
       g.vimtex_compiler_latexmk = { out_dir = "build" }
 
       g.vimtex_fold_enabled = 1
@@ -35,21 +30,7 @@ return {
         show_help = 0,
         mode = 2,
       }
-      g.vimtex_syntax_conceal = {
-        accents = 1,
-        ligatures = 1,
-        cites = 1,
-        fancy = 1,
-        spacing = 0,
-        greek = 1,
-        math_bounds = 0,
-        math_delimiters = 1,
-        math_fracs = 1,
-        math_super_sub = 1,
-        math_symbols = 1,
-        sections = 0,
-        styles = 1,
-      }
+      g.vimtex_syntax_conceal = { spacing = 0, math_bounds = 0 }
 
       g.vimtex_imaps_enabled = 0
       g.vimtex_mappings_disable = { i = { "]]" } }
