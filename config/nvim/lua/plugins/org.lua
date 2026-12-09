@@ -2,6 +2,12 @@ local function dir()
   return vim.fn.expand(require("config.settings").org.dir)
 end
 
+local function in_folder(pick)
+  return function()
+    require("dotfiles.org").in_folder(dir(), pick)
+  end
+end
+
 local function action(name)
   return function()
     require("orgmode").action(name)
@@ -18,9 +24,9 @@ return {
       { "<leader>nc", action("capture.prompt"), desc = "Org capture" },
       {
         "<leader>nf",
-        function()
-          Snacks.picker.files({ cwd = dir(), ft = "org" })
-        end,
+        in_folder(function(cwd)
+          Snacks.picker.files({ cwd = cwd, ft = "org" })
+        end),
         desc = "Find org file",
       },
       {
@@ -43,9 +49,9 @@ return {
       },
       {
         "<leader>ng",
-        function()
-          Snacks.picker.grep({ cwd = dir(), glob = "*.org" })
-        end,
+        in_folder(function(cwd)
+          Snacks.picker.grep({ cwd = cwd, glob = "*.org" })
+        end),
         desc = "Grep org files",
       },
     },
@@ -103,7 +109,6 @@ return {
     opts = {
       display = { "VirtualLine" },
       selected_interpreters = { "Lua_nvim" },
-      borders = "rounded",
     },
   },
 }

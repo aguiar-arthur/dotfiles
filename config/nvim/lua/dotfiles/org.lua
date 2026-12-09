@@ -37,13 +37,23 @@ function M.jump_block(forward, count)
   end
 end
 
+function M.in_folder(path, pick)
+  if vim.fn.isdirectory(path) == 0 then
+    vim.notify("No Org folder yet: " .. path .. " (Space n c creates it)", vim.log.levels.WARN)
+    return
+  end
+  pick(path)
+end
+
 function M.run_block()
-  local first, last = M.block(0, vim.api.nvim_win_get_cursor(0)[1])
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  local first, last = M.block(0, row)
   if not first or last - first < 2 then
     vim.notify("No code block under the cursor", vim.log.levels.WARN)
     return
   end
-  vim.cmd(("%d,%dSnipRun"):format(first + 1, last - 1))
+  -- why: sniprun drops the body's first line when the cursor is on #+begin but the range is not
+  require("sniprun.api").run_range(row == first and first or first + 1, last - 1)
 end
 
 return M

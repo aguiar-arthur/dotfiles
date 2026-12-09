@@ -19,24 +19,30 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   green; orgmode defines its groups as `default`, so ours win.
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
 - Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
-  under the cursor (`dotfiles/org.lua` sends its body as a range), or the selection; the output
-  shows as virtual lines below it, never written to the file. `,bc` clears it. sniprun's binary is
-  compiled with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The interpreters
-  are the ones on `PATH` (`python3`, not the project's venv), except Lua, which runs inside
-  Neovim (`Lua_nvim`: `vim.*` works, globals stay between blocks).
+  under the cursor (`dotfiles/org.lua` hands its body to sniprun's `run_range`), or the selection;
+  the output shows as virtual lines below it, never written to the file. `,bc` clears it. sniprun's
+  binary is compiled with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The
+  interpreters are the ones on `PATH` (`python3`, not the project's venv), except Lua, which runs
+  inside Neovim (`Lua_nvim`: `vim.*` works, globals stay between blocks).
 - `,p` presents the file with [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim),
   a plugin of our own (see AGENTS) with its own repository and tests; what it draws, its keys,
   options, runners, events and colors are in its `:help org-present`, loaded with any Org file. Here
   it is set to `org.present_width` columns, its run and clear keys are `,be` / `,bc` (so inside a
-  presentation they use its runners, not sniprun), and `theme.lua` sets its `OrgPresent*` groups to
-  Dracula, which win over the colors it derives from the theme. `org.present_title_font` (the
-  terminal's JetBrains Mono, from the terminal part's Brewfile) draws titles and headings large, as
-  pictures made by `magick`; without that file, or where pictures do not show, they stay text.
+  presentation they use its runners, not sniprun), and `theme.lua` sets the `OrgPresent*` groups
+  whose Dracula color differs from the one it derives from the theme; ours win.
+  `org.present_title_font` (the terminal's JetBrains Mono, from the terminal part's Brewfile) draws
+  titles and headings large, as pictures made by `magick`; without that file, or where pictures do
+  not show, they stay text.
 - orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
   with the C compiler and waits for it.
 
 ## Pitfalls
 
+- `:SnipRun` over several lines ignores its range and runs the last visual selection, and a closed
+  fold widens a one-line range into several: run a block through `sniprun.api.run_range`.
+- With the cursor on `#+begin_src`, sniprun expects the range to start on that line; otherwise it
+  drops the body's first line.
+- sniprun's errors only reach `~/Library/Caches/sniprun/sniprun.log`.
 - A second `org` parser on the runtime path (from nvim-treesitter) conflicts with orgmode's: keep
   `org` out of `settings.parsers`.
 - sniprun's build needs `cargo` when the plugin is installed; one installed without it has no
@@ -49,9 +55,10 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 
 ## Checks
 
-`tests/org.lua` (the block under the cursor), `tests/install.lua` (the `org` step runs); full:
-`test_org`, `test_org_run` and `test_org_present` (the presentation through this config's keys and
-colors) in `tests/org.sh`. The plugin's own tests run in its repository.
+`tests/org.lua` (the block under the cursor, what `,be` sends, a missing folder),
+`tests/install.lua` (the `org` step runs); full: `test_org`, `test_org_run` and `test_org_present`
+(the presentation through this config's keys and colors) in `tests/org.sh`. The plugin's own tests
+run in its repository.
 
 ## Changing it
 

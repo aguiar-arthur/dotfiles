@@ -20,6 +20,42 @@ T.case("code blocks", function()
   T.eq("org: a block never closed, none", { org.block(buf, 7) }, {})
 end)
 
+T.case("running a block", function()
+  local sent
+  T.stub(package.loaded, "sniprun.api", {
+    run_range = function(from, to)
+      sent = { from, to }
+    end,
+  })
+  vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(false, true))
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "#+begin_src bash", "a=1", "echo $a", "#+end_src" })
+  vim.api.nvim_win_set_cursor(0, { 3, 0 })
+  require("dotfiles.org").run_block()
+  T.eq("org: ,be sends every line of the body to sniprun", sent, { 2, 3 })
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  require("dotfiles.org").run_block()
+  T.eq("org: on the begin line the range starts there", sent, { 1, 3 })
+end)
+
+T.case("the Org folder", function()
+  local org = require("dotfiles.org")
+  local picked, warned = {}, nil
+  T.stub(vim, "notify", function(message)
+    warned = message
+  end)
+  local function pick(path)
+    picked[#picked + 1] = path
+  end
+  local here = T.dir({})
+  org.in_folder(here .. "/missing", pick)
+  T.eq("org: with no folder yet it picks nothing and says how", {
+    #picked,
+    warned and warned:find("Space n c", 1, true) ~= nil,
+  }, { 0, true })
+  org.in_folder(here, pick)
+  T.eq("org: with the folder it picks there", picked, { here })
+end)
+
 T.case("block jumps", function()
   local org = require("dotfiles.org")
   local buf = vim.api.nvim_create_buf(false, true)
