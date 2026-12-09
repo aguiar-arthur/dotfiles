@@ -19,7 +19,7 @@
 
 | The file tree and the start screen | Pickers with a preview | Org files as slides, code that runs |
 |---|---|---|
-| ![The file tree beside the start screen's clock](docs/img/tree.png) | ![The file picker with a preview of the file under the cursor](docs/img/picker.png) | ![An Org file presented as slides, with Lua and bash blocks run on the slide](docs/img/slides.png) |
+| ![The file tree beside the start screen's clock](docs/img/tree.png) | ![The file picker with a preview of the file under the cursor](docs/img/picker.png) | ![An Org file presented as slides, with a large title and Lua and bash blocks run on the slide](docs/img/slides.png) |
 
 ```sh
 git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles/macos/install.sh
@@ -215,15 +215,17 @@ runs inside Neovim); `,bc` clears it.
 
 `,p` (or `:OrgPresent`) presents the file as slides with
 [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim), from the one under the
-cursor: each top-level `*` headline is a slide, with its title on a band with a shadow, code on a
-shaded panel and pictures shown in Ghostty, in your color scheme's colors. `#+TITLE`, `#+AUTHOR` and
-`#+DATE` make a cover, a `#+PAUSE` line reveals a slide in steps, and a `:NOTES:` drawer holds
-speaker notes (`N`). `n` / `p` move, `5G` jumps, `o` picks a slide by its title, `Tab` / `Shift-Tab`
+cursor: each top-level `*` headline is a slide, with code on a shaded panel and pictures centered,
+in your color scheme's colors. In Ghostty its title is drawn three rows tall and its `**` headings
+two, in JetBrains Mono (`org.present_title_font`); elsewhere the title sits on a band with a
+shadow. `#+TITLE`, `#+AUTHOR` and `#+DATE` make a cover, larger still in Ghostty, a `#+PAUSE` line
+reveals a slide in steps, and a `:NOTES:` drawer holds speaker notes (`N`). `n` / `p` move, `5G`
+jumps, `o` picks a slide by its title, `Tab` / `Shift-Tab`
 go from block to block, `,be` runs the block under the cursor and shows its output in its panel
 (`,bc` clears it), `e` edits the slide, `?` lists the keys and `q` ends it; the footer shows the
-time, the progress and `3 / 12`. It draws everything inside Neovim, so it looks the same in any
-terminal; make the font bigger with `Cmd +`. Writing a deck, runners and colors: `:help
-org-present`.
+time, the progress and `3 / 12`. Over SSH or in a terminal without pictures, titles and pictures
+fall back to text and the rest looks the same; make the font bigger with `Cmd +`. Writing a deck,
+runners and colors: `:help org-present`.
 
 ## Shell, prompt and terminal
 
