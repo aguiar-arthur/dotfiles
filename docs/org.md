@@ -29,7 +29,9 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   options, runners, events and colors are in its `:help org-present`, loaded with any Org file. Here
   it is set to `org.present_width` columns, its run and clear keys are `,be` / `,bc` (so inside a
   presentation they use its runners, not sniprun), and `theme.lua` sets its `OrgPresent*` groups to
-  Dracula, which win over the colors it derives from the theme.
+  Dracula, which win over the colors it derives from the theme. `org.present_title_font` (the
+  terminal's JetBrains Mono, from the terminal part's Brewfile) draws titles and headings large, as
+  pictures made by `magick`; without that file, or where pictures do not show, they stay text.
 - orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
   with the C compiler and waits for it.
 
@@ -58,6 +60,8 @@ colors) in `tests/org.sh`. The plugin's own tests run in its repository.
   `plugins/org.lua`.
 - **The slides' width**: `org = { present_width = … }` in `local.lua`, passed to the plugin's
   `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
+- **Large titles**: `org = { present_title_font = … }` in `local.lua`, a font file; `""` keeps
+  titles as text.
 - **The plugin itself**: change it in its repository, release, then `:Lazy update org-present.nvim`
   and commit the lockfile.
 - **An orgmode option**: `opts` in `plugins/org.lua`; capture templates are

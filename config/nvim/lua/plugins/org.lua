@@ -78,6 +78,7 @@ return {
     opts = function()
       return {
         width = require("config.settings").org.present_width,
+        title_font = require("config.settings").org.present_title_font,
         keys = { run = { "<localleader>be" }, clear = { "<localleader>bc" } },
       }
     end,
