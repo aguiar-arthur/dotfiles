@@ -54,23 +54,6 @@ return {
   },
 
   {
-    "HiPhish/rainbow-delimiters.nvim",
-    event = { "BufReadPre", "BufNewFile" },
-    init = function()
-      vim.g.rainbow_delimiters = {
-        highlight = {
-          "RainbowDelimiterViolet",
-          "RainbowDelimiterCyan",
-          "RainbowDelimiterGreen",
-          "RainbowDelimiterOrange",
-          "RainbowDelimiterYellow",
-          "RainbowDelimiterRed",
-        },
-      }
-    end,
-  },
-
-  {
     "nvim-treesitter/nvim-treesitter-context",
     event = { "BufReadPost", "BufNewFile" },
     opts = { max_lines = 3, multiline_threshold = 1, mode = "cursor" },

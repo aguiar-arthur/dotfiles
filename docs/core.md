@@ -48,10 +48,10 @@ only `settings.treesitter_indent`. Folds come from treesitter (`foldexpr`).
 - **Tab line** (`dotfiles/tabline.lua`): the current tab is a purple pill with its file's icon; a
   review is pink text on the editor's color (see [git](git.md) for its label).
 - **Colors** (`dotfiles/theme.lua`): one float style (purple border and title on the menu
-  background), git status in the colors of gitsigns' marks, a Dracula color per bracket depth
-  (rainbow-delimiters), references underlined, inlay hints gray italics, notifications framed in
-  their level's color, diff colors as tinted backgrounds. Inactive windows are darker (`NormalNC`)
-  and only the active one has a cursorline. Signs and virtual text share `dotfiles/icons.lua`.
+  background), git status in the colors of gitsigns' marks, references underlined, inlay hints
+  gray italics, notifications framed in their level's color, diff colors as tinted backgrounds.
+  Inactive windows are darker (`NormalNC`) and only the active one has a cursorline. Signs and
+  virtual text share `dotfiles/icons.lua`.
 - **Motion**: Snacks smooth scroll at 100 ms; smear-cursor's trail (`settings.smear_cursor`,
   `<leader>uM`); `<leader>uz` zen, `<leader>uD` dim.
 - **Dashboard**: Snacks, shown again after the last file closes. Its logo is `dashboard/clock.sh`
