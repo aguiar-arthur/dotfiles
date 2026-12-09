@@ -14,8 +14,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/tree.png" width="900" alt="Neovim in Ghostty with the file tree beside the start screen's clock, in Dracula">
+  <img src="docs/img/review.png" width="900" alt="A branch review in Neovim: the changed files, and the old and new versions side by side, in Dracula">
 </p>
+
+| The file tree and the start screen | Pickers with a preview | Org files as slides, code that runs |
+|---|---|---|
+| ![The file tree beside the start screen's clock](docs/img/tree.png) | ![The file picker with a preview of the file under the cursor](docs/img/picker.png) | ![An Org file presented as slides, with Lua and bash blocks run on the slide](docs/img/slides.png) |
 
 ```sh
 git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles/macos/install.sh
@@ -36,10 +40,6 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 | **Built for AI assistants** | `AGENTS.md` and one doc per context, so an agent changes it without breaking it |
 | **Idempotent, part by part** | run it again and it only does what is missing; install only Neovim on a borrowed Mac |
 | **Small on purpose** | about 40 plugins, each well tested and maintained, pinned in a lockfile you can roll back |
-
-| A branch review, side by side | Pickers with a preview | Org files as slides, code that runs |
-|---|---|---|
-| ![A branch review: the changed files, and the old and new versions side by side](docs/img/review.png) | ![The file picker with a preview of the file under the cursor](docs/img/picker.png) | ![An Org file presented as slides, with Lua and bash blocks run on the slide](docs/img/slides.png) |
 
 ## What you get
 
