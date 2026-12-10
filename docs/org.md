@@ -27,9 +27,10 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 - `,p` presents the file with [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim),
   a plugin of our own (see AGENTS) with its own repository and tests; what it draws, its keys,
   options, runners, events and colors are in its `:help org-present`, loaded with any Org file. Here
-  it is set to `org.present_width` columns, its run and clear keys are `,be` / `,bc` (so inside a
-  presentation they use its runners, not sniprun), and `theme.lua` sets the `OrgPresent*` groups
-  whose Dracula color differs from the one it derives from the theme; ours win.
+  it is set to `org.present_width` columns with `org.present_margin` rows free above and below, its
+  run and clear keys are `,be` / `,bc` (so inside a presentation they use its runners, not sniprun),
+  and `theme.lua` sets the `OrgPresent*` groups whose Dracula color differs from the one it derives
+  from the theme; ours win.
   `org.present_title_font` (the terminal's JetBrains Mono, from the terminal part's Brewfile) draws
   titles and headings large, as pictures made by `magick`; without that file, or where pictures do
   not show, they stay text.
@@ -65,8 +66,8 @@ run in its repository.
 - **The folder**: `org = { dir = … }` in `local.lua`.
 - **A language for `,be`**: its interpreter on `PATH`; sniprun options go in its spec in
   `plugins/org.lua`.
-- **The slides' width**: `org = { present_width = … }` in `local.lua`, passed to the plugin's
-  `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
+- **The slides' size**: `org = { present_width = …, present_margin = … }` in `local.lua`, passed
+  to the plugin's `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
 - **Large titles**: `org = { present_title_font = … }` in `local.lua`, a font file; `""` keeps
   titles as text.
 - **The plugin itself**: change it in its repository, release, then `:Lazy update org-present.nvim`

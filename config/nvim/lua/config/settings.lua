@@ -6,7 +6,8 @@ local M = {
   spelllang = { "en_us", "pt_br" },
   org = {
     dir = "~/org",
-    present_width = 120,
+    present_width = 140,
+    present_margin = 2,
     present_title_font = "~/Library/Fonts/JetBrainsMonoNerdFont-Bold.ttf",
   },
   mason_servers = {
