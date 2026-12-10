@@ -1,13 +1,13 @@
 # Code
 
-Language servers, formatting, and the `,` keys that run, test and debug a file; Python and
-Clojure in detail. Its relationships are in [map](map.md).
+Language servers, formatting, the `,` keys that run, test and debug a file, and the project's
+own command; Python and Clojure in detail. Its relationships are in [map](map.md).
 
 ## Language
 
 - **Mason server**: a server in `settings.mason_servers`, installed by Mason and the only kind
   `mason-lspconfig` enables.
-- **system server**: a server in `settings.system_servers` (rumdl, clojure-lsp), enabled only
+- **system server**: a server in `settings.system_servers` (rumdl, clojure-lsp, jdtls), enabled only
   when its binary is on `PATH`.
 - **style marker**: a project file that declares a formatter's style (`stylua.toml`,
   `[tool.ruff]`, …); without one, nothing formats on save.
@@ -22,11 +22,12 @@ Clojure in detail. Its relationships are in [map](map.md).
 - Mason installs `settings.mason_servers` and `settings.mason_tools` (shellcheck, debugpy); only
   those servers are enabled (`automatic_enable = mason_servers`). Nothing installs at startup:
   after adding one, run `macos/nvim/install.sh` (`dotfiles/install/` installs what is missing).
-- rumdl and clojure-lsp (`macos/nvim/Brewfile`) are enabled when their binary exists. stylua,
+- rumdl, clojure-lsp and jdtls (`macos/nvim/Brewfile`) are enabled when their binary exists. stylua,
   shfmt and prettier also come from that Brewfile.
 - blink.cmp, a dependency of nvim-lspconfig, adds its completion capabilities to every server.
-- JavaScript and TypeScript have no server, formatter, runner, tests or debugger; the
-  `javascript` parser is for `<script>` in HTML, `ruby` for files `,r` runs.
+- JavaScript, TypeScript, Java, C, C++ and Rust have a server and a parser, with no formatter
+  marker, tests or debugger of ours; `<leader>lf` formats through the server. The `ruby` parser is
+  for files `,r` runs.
 - `LspAttach` (`lsp.attach`) maps `gd`, `grr` / `gri` / `grt` to Snacks pickers and the
   `<leader>l` menu (Neovim's `grn` / `gra` / `grx` stay). A picker key warns when no server on the
   buffer offers the method. It clears `formatexpr` (so `gq` wraps prose) and maps `,o` (organize
@@ -85,6 +86,14 @@ first use; a missing tool says so.
   `dotfiles/icons.lua`. The adapter is Mason's `debugpy-adapter`, looked up when a session
   starts.
 
+### The project's command
+
+`<leader>m` (`dotfiles/project.lua`) runs one command at a time in the project's folder, the
+nearest with a build file or `.git`. The command is the one typed with `<leader>mc` this session,
+else `vim.g.project_command`, else a guess from the build file. Output goes to the quickfix list,
+which opens only on failure. It runs in its own process group, which `<leader>mq` and leaving
+Neovim kill. The `Entering directory` line it adds is how the list resolves relative paths.
+
 ### Clojure
 
 clojure-lsp gives navigation, rename, diagnostics and formatting. Conjure evaluates in a REPL
@@ -97,11 +106,26 @@ visual, operator): in tmux Tab and Ctrl-i are one key.
 when `.nrepl-port` appears. A running REPL is only connected; a dead one's `.nrepl-port` is
 removed and a new REPL replaces its terminal. Versions are at the top of
 `dotfiles/lang/clojure.lua`.
+`,ct` shows or hides that terminal and leaves the cursor where it is; `,cq` stops it,
+disconnects Conjure and removes the port file. Both only reach a REPL Neovim started.
+
+The debugger is cider-nrepl's, through Conjure: `,dd` starts it, a form with `#break` or `#dbg`
+stops when evaluated, and the other `,d` keys answer it.
+
+With `deps.edn` the nREPL's `:main-opts` live in a `:cider/nrepl` alias, passed last to `-M`, so
+the project's own aliases cannot run something else.
 With `deps.edn` the REPL gets the `:dev` and `:test` aliases the file defines (keys of `:aliases`
 that open a map, read from the text); `vim.g.clojure_aliases = ":dev:cljs"` in `.nvim.lua`
 replaces the guess.
 
+`'` quotes a form, so it gets no pair in Clojure.
+
 blink.cmp's `omni` source calls Conjure's omnifunc, so completion includes what the REPL knows.
+
+Conjure has no event for test results, so `dotfiles/lang/clojure_tests.lua` reads
+`clojure.test`'s report from the log buffer and marks each failure as a diagnostic: a `FAIL` on the
+line it names, an `ERROR` on the first stack frame outside Clojure and cider. A run replaces every
+mark, `,tc` only its own test's.
 
 clojure-lsp starts in every Clojure project without asking, and runs the project's own tool to
 find the classpath (`lein classpath`, `clojure -Spath`, `npx shadow-cljs classpath`,
@@ -116,6 +140,7 @@ find the classpath (`lein classpath`, `clojure -Spath`, `npx shadow-cljs classpa
 - A formatter added to conform needs a `style_markers` entry. The repository's own `.rumdl.toml`
   and `.editorconfig` (`[*.{sh,bash}]`) make its files format on save.
 - `LspAttach` keys must not replace a file type's `,` key (paredit's `,o`).
+- The Clojure debugger's step into (`,di`) reads the called function from the saved file.
 - Neovim sets `formatexpr` to the server's; `lsp.attach` clears it.
 - Two servers on one filetype must agree on the position encoding; the extra one is pinned in
   its `after/lsp/` file (ruff to UTF-16).

@@ -53,8 +53,9 @@ Where a new check goes:
 - Wait for a signal (`wait_for`, `expect_screen`), not a `sleep`, except where Neovim shows
   nothing to wait for. The test config pins lazygit to English. Each full test builds its own
   repository (`review_repo`) and runs alone.
-- tmux keys need an attached client (`script -q /dev/null tmux attach`) and `send-keys -K`; send
-  a key that opens a popup in the background.
+- tmux keys need an attached client (`script -q /dev/null tmux attach`) and `send-keys -K`. `-K`
+  goes past a popup and acts on the wrong client: where a popup is involved, type into the
+  terminal's input instead (`tmux_keys`).
 - With a terminal focused, set Lua state with `lua_do`, not `send ':lua …'`.
 - ui2's windows and smear-cursor's trail are floats in the current tab: count only
   `relative == ""` windows, as `tiles` does.

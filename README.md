@@ -43,7 +43,7 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 
 ## What you get
 
-- **Neovim**: the editor for everything: code in 11 languages with their servers, run, test and
+- **Neovim**: the editor for everything: code in 17 languages with their servers, run, test and
   debug, git and reviews, LaTeX, Markdown, Org, Claude Code.
 - **Starship** prompt, **zsh**, **tmux** and **Ghostty**, all in Dracula with
   JetBrains Mono Nerd Font.
@@ -93,7 +93,7 @@ Neovim, terminal, tmux and apps install on their own, so a machine gets only wha
 
 | Part | Command | Installs and links |
 |---|---|---|
-| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, ImageMagick, lazygit, gh, Clojure and its tools, MacTeX (no GUI), latexindent, Claude Code; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
+| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, ImageMagick, lazygit, gh, Clojure and its tools, the Java server, MacTeX (no GUI), latexindent, Claude Code; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
 | Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, Ghostty, JetBrains Mono Nerd Font; `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/git/`, the `~/.zshrc` block |
 | tmux | `macos/tmux/install.sh` | tmux, lazygit; `~/.config/tmux/tmux.conf`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
 | Apps | `macos/apps/install.sh` | uv, ruby, mole, gitleaks, GrandPerspective |
@@ -132,6 +132,7 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
 | `gra` / `grn` | code action / rename |
 | `Space g g` | lazygit |
 | `,r` | run the file (Python, Lua, shell, zsh, JavaScript, C, C++, Java, Ruby, Rust) |
+| `Space m m` | run the project's tests or build; errors go to a list (`]q` / `[q`) |
 
 ### What is in it
 
@@ -140,8 +141,11 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
   also by syntax; completion with blink.cmp (`Tab` walks a snippet's fields, `Enter` accepts).
 - **Windows and terminals**: floating, bottom and side terminals that keep their history, and one
   session per folder, restored on start.
-- **Code**: servers for Lua, Python, HTML, CSS, JSON, YAML, TOML, Bash, Markdown, LaTeX and
-  Clojure. `,r` runs the file, `,t` runs tests (Neotest), `,d` debugs with a watch panel.
+- **Code**: servers for Lua, Python, JavaScript, TypeScript, Java, C, C++, Rust, HTML, CSS, JSON,
+  YAML, TOML, Bash, Markdown, LaTeX and Clojure. `,r` runs the file, `,t` runs tests (Neotest),
+  `,d` debugs with a watch panel. `Space m m` runs the project's own tests or build (guessed from
+  its `Makefile`, `package.json`, `Cargo.toml`, …, or `vim.g.project_command` in its `.nvim.lua`),
+  `Space m c` changes the command and `Space m q` stops it.
 - **Git**: gitsigns in the margin, lazygit, and reviews in their own tab with the old and new
   versions side by side: your changes, a branch, a pull request, a commit, a file's or a line's
   history, nothing checked out. On your own file `gd`, `K` and edits work. `Space g n` lists the pull
@@ -176,6 +180,9 @@ One behaviour to know:
 Open a file of a `deps.edn`, `project.clj` or `bb.edn` (Babashka) project and press `,cj`: it
 starts an nREPL in a terminal below and connects as soon as it is up (or only connects when a
 REPL already runs). Results show next to the code; completion also offers what the REPL knows.
+`,ct` shows or hides the REPL's terminal and `,cq` stops it. To debug, press `,dd`, write `#break`
+before a form and evaluate it: `,di` / `,do` / `,dO` step, `,dc` continues, `,dl` shows the locals.
+A failing test run with `,tn`, `,ta` or `,tc` is marked on its line.
 `Tab` jumps between the two ends of a form, as `%` does (Ctrl-i no longer jumps forward in
 Clojure files). With `deps.edn`, the REPL includes your `:dev` and `:test` aliases; set
 `vim.g.clojure_aliases` in a project's `.nvim.lua` for others.

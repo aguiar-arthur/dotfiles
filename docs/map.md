@@ -21,6 +21,7 @@ Upstream offers, downstream consumes; a change upstream may break downstream.
 | Workspace | Git | `dotfiles.claude.send`, which `<leader>ah` calls with the hunk of a review and `<leader>aV` with the branch | `tests/git.lua` |
 | Workspace | Org | `Snacks.image` shows a slide's pictures where the terminal can; without it a slide shows a label | full: `test_org_present` |
 | Workspace | Code | blink.cmp's LSP capabilities reach servers started before the first insert | none (plugin wiring) |
+| Workspace | Code | `dotfiles.buffers.close_terminal`, which `,cq` calls to end the REPL without an error notice | full: `test_clojure` |
 | Workspace | Markdown | mini.pairs leaves the backtick alone; Markdown adds its own pair | `tests/keys.lua` |
 | Code | LaTeX, Markdown | each adds its servers (texlab; rumdl, marksman) and uses the formatting rules | full: `test_tex`, `test_markdown` |
 | Core settings | Install | Install installs whatever the settings list | `tests/install.lua`, `fresh` |

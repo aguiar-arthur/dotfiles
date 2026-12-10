@@ -247,6 +247,9 @@ full() {
   test_debug
   test_servers_per_language
   test_language_actions
+  test_lsp_use
+  test_format
+  test_project_command
   test_test_keys
   test_clojure
   test_review

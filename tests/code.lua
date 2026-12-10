@@ -120,6 +120,13 @@ T.case("Clojure jack-in", function()
   local function main_opts(deps)
     return jack_in.repl_command(T.dir({ ["deps.edn"] = deps }))[4]
   end
+  local command = jack_in.repl_command(T.dir({ ["deps.edn"] = {} }))
+  T.eq("clojure: the REPL's main is in its own alias, the last one", {
+    #command,
+    command[3]:find(":cider/nrepl {:extra-deps", 1, true) ~= nil,
+    command[3]:find(':main-opts ["-m" "nrepl.cmdline"', 1, true) ~= nil,
+    command[4],
+  }, { 4, true, true, "-M:cider/nrepl" })
   T.eq(
     "clojure: deps.edn's :dev and :test aliases join the REPL",
     main_opts({
@@ -128,19 +135,184 @@ T.case("Clojure jack-in", function()
       "           :build {:deps {}}",
       '           :dev {:extra-paths ["dev"]}}}',
     }),
-    "-M:dev:test"
+    "-M:dev:test:cider/nrepl"
   )
   T.eq(
     "clojure: a :dev outside :aliases is no alias",
     main_opts({ '{:deps {foo/bar {:mvn/version "1" :dev {}}}}' }),
-    "-M"
+    "-M:cider/nrepl"
   )
   T.stub(vim.g, "clojure_aliases", ":cljs")
   T.eq(
     "clojure: vim.g.clojure_aliases replaces them",
     main_opts({ "{:aliases {:dev {}}}" }),
-    "-M:cljs"
+    "-M:cljs:cider/nrepl"
   )
+end)
+
+T.case("the project's command", function()
+  local project = require("dotfiles.project")
+  local function guess(files)
+    return project.guess(T.dir(files))
+  end
+  T.eq("project: make test when the Makefile has it", {
+    guess({ Makefile = { "all:", "test:", "\techo" } }),
+    guess({ Makefile = { "all:", "\techo" } }),
+  }, { "make test", "make" })
+  T.eq("project: npm, cargo, lein and Babashka", {
+    guess({ ["package.json"] = { '{"scripts":{"test":"x"}}' } }),
+    guess({ ["Cargo.toml"] = {} }),
+    guess({ ["project.clj"] = {} }),
+    guess({ ["bb.edn"] = { "{:tasks {test {:task 1}}}" } }),
+  }, { "npm test", "cargo test", "lein test", "bb test" })
+  T.eq("project: clojure only with a :test alias that runs tests", {
+    guess({ ["deps.edn"] = { '{:aliases {:test {:main-opts ["-m" "r"]}}}' } }),
+    guess({ ["deps.edn"] = { '{:aliases {:test {:extra-paths ["test"]}}}' } }),
+  }, { "clojure -M:test", nil })
+  T.eq(
+    "project: pytest for a Python project",
+    vim.endswith(guess({ ["pyproject.toml"] = {} }), " -m pytest"),
+    true
+  )
+  T.eq("project: nothing to guess", guess({ ["a.txt"] = {} }), nil)
+
+  local dir = vim.fn.resolve(T.dir({ ["a.lua"] = { "1", "2" }, ["src/b.rs"] = { "1", "2", "3" } }))
+  local told = {}
+  T.stub(vim, "notify", function(msg)
+    told[#told + 1] = msg
+  end)
+  local function wait_for(pattern)
+    return vim.wait(5000, function()
+      return vim.iter(told):any(function(msg)
+        return msg:find(pattern, 1, true) ~= nil
+      end)
+    end)
+  end
+  local function entries()
+    return vim.tbl_map(
+      function(item)
+        return { vim.api.nvim_buf_get_name(item.bufnr), item.lnum, item.col }
+      end,
+      vim.tbl_filter(function(item)
+        return item.valid == 1 and item.lnum > 0
+      end, vim.fn.getqflist())
+    )
+  end
+  local windows = #vim.api.nvim_list_wins()
+  local from = vim.api.nvim_get_current_win()
+  project.start(dir, [[echo 'a.lua:2: boom'; echo '  --> src/b.rs:3:1' >&2; exit 3]])
+  wait_for("Failed (exit 3)")
+  T.eq("project: errors of stdout and stderr, found from the project's folder", entries(), {
+    { dir .. "/a.lua", 2, 0 },
+    { dir .. "/src/b.rs", 3, 1 },
+  })
+  T.eq("project: ]q starts at the first error", vim.fn.getqflist({ idx = 0 }).idx, 1)
+  T.eq(
+    "project: a failure opens the list and leaves the cursor",
+    { #vim.api.nvim_list_wins(), vim.api.nvim_get_current_win() },
+    { windows + 1, from }
+  )
+  project.start(dir, "true")
+  wait_for("Passed: true")
+  T.eq("project: a pass closes it", #vim.api.nvim_list_wins(), windows)
+
+  project.start(dir, "sleep 20 & echo $! > child; wait")
+  vim.wait(5000, function()
+    return vim.uv.fs_stat(dir .. "/child") ~= nil and #vim.fn.readfile(dir .. "/child") > 0
+  end)
+  local child = tonumber(vim.fn.readfile(dir .. "/child")[1])
+  told = {}
+  project.run()
+  T.eq("project: one at a time", told[1]:match("^Already running") ~= nil, true)
+  project.stop()
+  wait_for("Stopped:")
+  T.eq(
+    "project: stopping it stops what it started",
+    vim.wait(3000, function()
+      return vim.uv.kill(child, 0) ~= 0
+    end),
+    true
+  )
+  told = {}
+  project.stop()
+  T.eq("project: nothing left to stop", told, { "No project command is running" })
+end)
+
+T.case("Clojure: test failures beside the code", function()
+  local tests = require("dotfiles.lang.clojure_tests")
+  local root = vim.fn.resolve(T.dir({
+    ["test/demo/core_test.clj"] = {
+      "(ns demo.core-test)",
+      "(deftest adds",
+      " 1",
+      " 2",
+      " 3",
+      " 4",
+      " 5",
+      " 6",
+      " 7",
+    },
+    ["test/other/core_test.clj"] = { "(ns other.core-test)" },
+  }))
+  local log = {
+    "; run-ns-tests: demo.core-test",
+    "; ",
+    "; Testing demo.core-test",
+    "; ",
+    "; FAIL in (adds) (core_test.clj:6)",
+    "; sums",
+    "; expected: (= 3 (+ 1 1))",
+    ";   actual: (not (= 3 2))",
+    "; -  3",
+    "; +  2",
+    "; ",
+    "; ERROR in (boom) (Numbers.java:190)",
+    "; expected: (= 1 (/ 1 0))",
+    ";   actual: java.lang.ArithmeticException: Divide by zero",
+    ";  at clojure.lang.Numbers.divide (Numbers.java:190)",
+    ";     demo.core_test$fn__9177.invokeStatic (core_test.clj:9)",
+    ";     clojure.test$test_var$fn__9896.invoke (test.clj:717)",
+    "; ",
+    "; Ran 3 tests containing 3 assertions.",
+    "; 1 failures, 1 errors.",
+    "{:test 3, :fail 1}",
+  }
+  local function shown()
+    local found = vim.tbl_map(
+      function(each)
+        local name = vim.api.nvim_buf_get_name(each.bufnr):sub(#root + 2)
+        return { name, each.lnum + 1, each.message }
+      end,
+      vim.diagnostic.get(nil, { namespace = vim.api.nvim_get_namespaces().dotfiles_clojure_tests })
+    )
+    table.sort(found, function(a, b)
+      return a[2] < b[2]
+    end)
+    return found
+  end
+  tests.show(log, root)
+  local fail = {
+    "test/demo/core_test.clj",
+    6,
+    "sums\nexpected: (= 3 (+ 1 1))\nactual: (not (= 3 2))",
+  }
+  local boom = {
+    "test/demo/core_test.clj",
+    9,
+    "expected: (= 1 (/ 1 0))\nactual: java.lang.ArithmeticException: Divide by zero",
+  }
+  T.eq(
+    "clojure tests: a failure on its line, an error on the project's line",
+    shown(),
+    { fail, boom }
+  )
+  vim.list_extend(log, { "; run-current-test: adds", "; ", "nil" })
+  tests.show(log, root)
+  T.eq("clojure tests: one test passing clears only its own", shown(), { boom })
+  tests.show({ "; eval (root-form): 1", "1" }, root)
+  T.eq("clojure tests: a log with no test run keeps them", shown(), { boom })
+  tests.show({ "; run-all-tests", "; Ran 3 tests containing 3 assertions." }, root)
+  T.eq("clojure tests: a run that passes clears them all", shown(), {})
 end)
 
 T.case("LSP progress", function()
@@ -313,6 +485,35 @@ T.case("Clojure: waiting for the REPL", function()
   for _, job in ipairs(jobs) do
     vim.fn.jobstop(job)
   end
+end)
+
+T.case("Clojure: stopping a REPL that is still starting", function()
+  local clojure = require("dotfiles.lang.clojure")
+  T.stub(clojure, "poll", 10)
+  local told = {}
+  T.stub(vim, "notify", function(msg)
+    told[#told + 1] = msg
+  end)
+  local buf = vim.api.nvim_create_buf(false, true)
+  local job = vim.fn.jobstart({ "sleep", "5" })
+  vim.b[buf].terminal_job_id = job
+  T.stub(Snacks.terminal, "get", function() end)
+  T.stub(Snacks.terminal, "open", function()
+    return {
+      buf = buf,
+      buf_valid = function()
+        return true
+      end,
+    }
+  end)
+  T.stub(require("dotfiles.buffers"), "close_terminal", function()
+    vim.fn.jobstop(job)
+  end)
+  vim.cmd("edit " .. T.dir({ ["bb.edn"] = { "{}" } }) .. "/bb.edn")
+  clojure.jack_in()
+  clojure.stop_repl()
+  vim.wait(200)
+  T.eq("clojure: it stops quietly, with nothing about a REPL that died", told, { "REPL stopped" })
 end)
 
 T.case("Clojure: two ticks queued at once", function()

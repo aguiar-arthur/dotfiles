@@ -75,6 +75,7 @@ return {
         { "<leader>gm", group = "merge conflict (review)" },
         { "<leader>gv", group = "compare" },
         { "<leader>l", group = "lsp", mode = { "n", "x" } },
+        { "<leader>m", group = "project command" },
         { "<leader>n", group = "org" },
         { "<leader>o", group = "open/toggle" },
         { "<leader>S", group = "session" },

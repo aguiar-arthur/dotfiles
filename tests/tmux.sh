@@ -19,50 +19,56 @@ tmux_until() {
 
 tmux_keys() {
   local -a t=(tmux -L "dotfiles-tmux-keys-$$")
-  local left right client scratch file out=""
+  local left right file out=""
   active() { [ "$("${t[@]}" display -p -t main '#{pane_id}')" = "$1" ]; }
   runs_nvim() { [ "$("${t[@]}" display -p -t "$right" '#{pane_current_command}')" = nvim ]; }
   screen_shows() { "${t[@]}" capture-pane -p -t "$right" | grep -q "$1"; }
   clients() { [ "$("${t[@]}" list-clients | wc -l | tr -d ' ')" = "$1" ]; }
-  press() { perl -e 'alarm 3; exec @ARGV' "${t[@]}" send-keys -K -c "$@"; }
+  # why: send-keys -K goes past a popup, and tmux then acts on the wrong client
+  typed() { printf "$1" >&3; }
   "${t[@]}" -f "$DOT/config/tmux/tmux.conf" new-session -d -x 120 -y 30 -s main sh
   left="$("${t[@]}" display -p -t main '#{pane_id}')"
   file="$QUICK_STATE/nav.txt"
   printf 'navigation\n' >"$file"
   right="$("${t[@]}" split-window -h -P -F '#{pane_id}' -t main "env XDG_STATE_HOME='$QUICK_STATE' nvim -n -i NONE '$file'")"
-  script -q /dev/null env TERM=xterm-256color "${t[@]}" attach -t main >/dev/null 2>&1 < <(sleep 20) &
+  mkfifo "$QUICK_STATE/keys"
+  exec 3<>"$QUICK_STATE/keys"
+  script -q /dev/null env TERM=xterm-256color "${t[@]}" attach -t main >/dev/null 2>&1 3>&- < <(exec cat "$QUICK_STATE/keys" 3>&-) &
   tmux_until clients 1 || out="$out
 no client attached"
   tmux_until runs_nvim || out="$out
 Neovim did not start in the right pane"
-  client="$("${t[@]}" list-clients -F '#{client_name}')"
   "${t[@]}" select-pane -t "$left"
-  press "$client" C-l
+  typed '\014'
   tmux_until active "$right" || out="$out
 C-l in a shell does not move to the pane on the right"
   tmux_until screen_shows navigation || out="$out
 Neovim did not show the file"
-  press "$client" : v s p l i t Enter
+  typed ':vsplit\r'
   sleep 0.5
-  press "$client" C-h
+  typed '\010'
   sleep 0.5
   active "$right" || out="$out
 C-h in Neovim's right window left the pane instead of moving to its left window"
-  press "$client" C-h
+  typed '\010'
   tmux_until active "$left" || out="$out
 C-h in Neovim's leftmost window did not move to the tmux pane on the left"
-  press "$client" C-b t &
+  typed '\002t'
   tmux_until clients 2 || out="$out
 prefix t opens no scratch popup"
+  sleep 0.5
   [ "$("${t[@]}" show -t scratch -v status 2>&1)" = off ] || out="$out
 the scratch session shows a status bar"
-  scratch="$("${t[@]}" list-clients -t scratch -F '#{client_name}' 2>/dev/null)"
-  [ -n "$scratch" ] && press "$scratch" C-b t
+  typed '\002t'
   tmux_until clients 1 || out="$out
 prefix t in the popup does not close it"
+  [ "$("${t[@]}" list-clients -F '#{session_name}')" = main ] || out="$out
+closing the popup detached the client behind it"
   "${t[@]}" has-session -t scratch 2>/dev/null || out="$out
 closing the popup ended the scratch session"
   "${t[@]}" kill-server 2>/dev/null
+  exec 3>&-
+  rm -f "$QUICK_STATE/keys"
   [ -z "$out" ] || {
     echo "${out#$'\n'}"
     return 1

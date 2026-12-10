@@ -4,6 +4,9 @@ vim.keymap.set({ "n", "x", "o" }, "<Tab>", "%", {
   desc = "Jump to the matching bracket",
 })
 
+-- why: a quote opens a form here, not a string, and mini.pairs would close it
+vim.keymap.set("i", "'", "'", { buffer = 0 })
+
 local ok, wk = pcall(require, "which-key")
 if ok then
   wk.add({

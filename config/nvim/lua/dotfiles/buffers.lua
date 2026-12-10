@@ -8,7 +8,7 @@ local function shows(tab, buf)
   end)
 end
 
-local function close_terminal(buf)
+function M.close_terminal(buf)
   local term = vim.iter(Snacks.terminal.list()):find(function(t)
     return t.buf == buf
   end)
@@ -26,7 +26,7 @@ function M.close_buffer()
   if vim.bo[buf].filetype == "snacks_dashboard" then
     return
   elseif vim.bo[buf].buftype == "terminal" then
-    close_terminal(buf)
+    M.close_terminal(buf)
   elseif tabs.review() then
     tabs.close(vim.api.nvim_get_current_tabpage())
   elseif vim.iter(tabs.reviews()):any(function(tab)

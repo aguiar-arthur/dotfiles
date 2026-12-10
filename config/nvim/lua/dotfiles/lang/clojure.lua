@@ -20,21 +20,21 @@ function M.aliases(root)
   return found
 end
 
+local function repl_alias()
+  return table.concat({
+    "{:aliases {:cider/nrepl {",
+    (':extra-deps {nrepl/nrepl {:mvn/version "%s"} cider/cider-nrepl {:mvn/version "%s"}} '):format(
+      versions.nrepl,
+      versions.cider_nrepl
+    ),
+    ':main-opts ["-m" "nrepl.cmdline" "--middleware" "[cider.nrepl/cider-middleware]"]}}}',
+  })
+end
+
 function M.repl_command(root)
   if vim.uv.fs_stat(root .. "/deps.edn") then
-    return {
-      "clojure",
-      "-Sdeps",
-      ('{:deps {nrepl/nrepl {:mvn/version "%s"} cider/cider-nrepl {:mvn/version "%s"}}}'):format(
-        versions.nrepl,
-        versions.cider_nrepl
-      ),
-      "-M" .. M.aliases(root),
-      "-m",
-      "nrepl.cmdline",
-      "--middleware",
-      "[cider.nrepl/cider-middleware]",
-    }
+    -- why: the last alias' :main-opts win, so a :test alias cannot run its tests instead
+    return { "clojure", "-Sdeps", repl_alias(), "-M" .. M.aliases(root) .. ":cider/nrepl" }
   end
   if vim.uv.fs_stat(root .. "/project.clj") then
     return {
@@ -58,6 +58,11 @@ local function connect()
 end
 
 local starting = {}
+local terminals = {}
+
+local function project()
+  return vim.fs.root(0, { "deps.edn", "project.clj", "bb.edn" })
+end
 
 local function job_running(buf)
   local job = vim.api.nvim_buf_is_valid(buf) and vim.b[buf].terminal_job_id
@@ -67,13 +72,16 @@ end
 function M.connect_when_ready(port_file, buf)
   local timer = assert(vim.uv.new_timer())
   local waited = 0
-  starting[port_file] = true
+  starting[port_file] = timer
   timer:start(
     M.poll,
     M.poll,
     vim.schedule_wrap(function()
       if timer:is_closing() then
         return
+      end
+      if starting[port_file] ~= timer then
+        return timer:close()
       end
       waited = waited + M.poll
       if vim.uv.fs_stat(port_file) then
@@ -115,7 +123,7 @@ local function when_port_answers(port_file, callback)
 end
 
 function M.jack_in()
-  local root = vim.fs.root(0, { "deps.edn", "project.clj", "bb.edn" })
+  local root = project()
   local cmd = root and M.repl_command(root)
   if not cmd then
     vim.notify("No deps.edn, project.clj or bb.edn above this file", vim.log.levels.ERROR)
@@ -133,6 +141,7 @@ function M.jack_in()
       old:close()
     end
     local term = Snacks.terminal.open(cmd, opts)
+    terminals[root] = term
     vim.cmd.wincmd("p")
     vim.cmd.stopinsert()
     M.connect_when_ready(port_file, term.buf)
@@ -148,6 +157,51 @@ function M.jack_in()
       start()
     end
   end)
+end
+
+local function repl()
+  local root = project()
+  local term = root and terminals[root]
+  if term and term:buf_valid() then
+    return term, root
+  end
+  vim.notify("Neovim started no REPL for this project", vim.log.levels.WARN)
+end
+
+function M.toggle_repl()
+  local term = repl()
+  if not term then
+    return
+  end
+  local from = vim.api.nvim_get_current_win()
+  term:toggle()
+  if term:win_valid() and vim.api.nvim_win_is_valid(from) then
+    vim.api.nvim_set_current_win(from)
+    vim.cmd.stopinsert()
+  end
+end
+
+local function disconnect(port_file)
+  local ok, lines = pcall(vim.fn.readfile, port_file)
+  local state = package.loaded["conjure.client.clojure.nrepl.state"]
+  local conn = state and state.get("conn")
+  if ok and conn and tonumber(conn.port) == tonumber(lines[1]) then
+    require("conjure.client.clojure.nrepl.server").disconnect()
+  end
+end
+
+function M.stop_repl()
+  local term, root = repl()
+  if not term then
+    return
+  end
+  local port_file = root .. "/.nrepl-port"
+  starting[port_file] = nil
+  terminals[root] = nil
+  disconnect(port_file)
+  require("dotfiles.buffers").close_terminal(term.buf)
+  os.remove(port_file)
+  vim.notify("REPL stopped")
 end
 
 return M

@@ -899,6 +899,20 @@ T.case("git: folds, scope, totals, hiding and the hunk picker", function()
       { "r.lua", 15, "original", "local function parse()", "local v15 = 15" },
     }
   )
+  local alone = hunks.parse(table.concat({
+    "diff --git a/x.lua b/x.lua",
+    "--- a/x.lua",
+    "+++ b/x.lua",
+    "@@ -10,3 +10,3 @@ function M.get()",
+    " local x = 1",
+    "-  return a",
+    "+  return b",
+  }, "\n"))
+  T.eq(
+    "git: a first change keeps the function git names, not a line above it",
+    alone[1].scope,
+    "function M.get()"
+  )
   local near = hunks.parse(table.concat({
     "diff --git a/x.lua b/x.lua",
     "--- a/x.lua",
