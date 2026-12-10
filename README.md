@@ -150,8 +150,9 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
   list checks the files you read and remembers them until their diff changes (`Space g x` hides
   them), each side says what it is, the function you are in and which hunk, unchanged code folds
   away, and `Space g H` jumps to any hunk of the review. `Space g V` reviews your branch with the
-  work not committed, and the list marks files with errors even if you never opened them; again it
-  shows only the commits, what the pull request will hold.
+  work not committed: the tab counts the commits ahead, `●` marks the files not committed, and the
+  list marks files with errors even if you never opened them; again it shows only the commits, what
+  the pull request will hold.
 - **Claude Code**: a floating window that sees your files, selection and diagnostics and shows
   its edits as a diff to accept or reject. `Space a k` asks about the line or selection without
   leaving the code, `Space a h` about the hunk of a review, `Space a V` reviews your branch. It

@@ -1,3 +1,4 @@
+local pending = require("dotfiles.git.pending")
 local read = require("dotfiles.git.read")
 local session = require("dotfiles.git.session")
 
@@ -171,6 +172,9 @@ function M.file_row(ctx)
   local count_errors = errors(tab, ctx.path)
   if count_errors > 0 then
     marks[#marks + 1] = { text = "✗" .. count_errors .. " ", hl = "DiagnosticError" }
+  end
+  if pending.has(tab, ctx.path) then
+    marks[#marks + 1] = { text = "● ", hl = "DiagnosticWarn" }
   end
   if reviews[tab] and reviews[tab].seen[ctx.path] then
     row.left[2].segments[1].hl = "Comment"

@@ -90,27 +90,29 @@ function M.render()
   end
   local buf = vim.api.nvim_win_get_buf(win)
   local side = session.side(buf, tab) or {}
-  local text = describe(side, buf)
+  local text, detail = describe(side, buf), ""
   local base, target = review.label(tab):match("^(.-)%.%.%.(.*)$")
   if base and side.revision and which == "original" then
-    text = "fork point of " .. base .. " @ " .. text
+    text, detail = "fork point of " .. base, " @ " .. text
   elseif target and target ~= "" and side.revision then
-    text = target .. " @ " .. text
+    text, detail = target, " @ " .. text
   end
   local scope = M.scope(win)
   if scope then
-    text = text .. " · " .. scope
+    detail = detail .. " · " .. scope
   end
   local at = hunk(tab, win, which)
-  return (" %%#Comment#%s%%* %s%s"):format(
+  return (" %%#Comment#%s%%* %s%%<%s%s"):format(
     which == "original" and "old" or "new",
-    text:gsub("%%", "%%%%"),
+    (text:gsub("%%", "%%%%")),
+    (detail:gsub("%%", "%%%%")),
     at and "  %#Comment#hunk " .. at .. "%*" or ""
   )
 end
 
 function M.set(tab)
-  for _, win in ipairs({ session.windows(tab) }) do
+  -- why: a new or deleted file has one side only, and ipairs would stop at the nil one
+  for _, win in pairs({ session.windows(tab) }) do
     if vim.api.nvim_win_is_valid(win) then
       vim.wo[win].winbar = M.bar
       vim.wo[win].foldtext = M.foldtext

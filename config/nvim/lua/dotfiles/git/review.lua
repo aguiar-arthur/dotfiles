@@ -44,6 +44,21 @@ function M.label(tab)
   return ok and label or ""
 end
 
+function M.compared(tab)
+  local base, target = M.label(tab):match("^(%S+)%.%.%.(%S*)$")
+  if base and (target == "" or target == "HEAD") then
+    return base, target == "HEAD"
+  end
+end
+
+function M.title(tab)
+  local base, committed = M.compared(tab)
+  if base then
+    return (committed and "commits" or "branch") .. " ↔ " .. base
+  end
+  return "review: " .. M.label(tab)
+end
+
 function M.pr(tab)
   local ok, pr = pcall(vim.api.nvim_tabpage_get_var, tab, "review_pr")
   return ok and pr or nil

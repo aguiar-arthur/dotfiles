@@ -2,6 +2,7 @@ local aligned = require("dotfiles.git.aligned")
 local bars = require("dotfiles.git.bars")
 local explorer = require("dotfiles.git.explorer")
 local folds = require("dotfiles.git.folds")
+local pending = require("dotfiles.git.pending")
 local preload = require("dotfiles.git.preload")
 local review = require("dotfiles.git.review")
 local reviewed = require("dotfiles.git.reviewed")
@@ -22,7 +23,7 @@ function M.setup()
       return nil
     end
     local summary = explorer.summary(tab)
-    return "review: " .. review.label(tab) .. (summary and "  " .. summary or "")
+    return review.title(tab) .. pending.summary(tab) .. (summary and "  " .. summary or "")
   end)
   explorer.on_complete(function(tab)
     vim.cmd.redrawtabline()
@@ -41,6 +42,7 @@ function M.setup()
       bars.set(tab)
       explorer.restore(tab)
       preload.load(tab)
+      pending.refresh(tab)
       vim.schedule(function()
         review.close_others(tab)
       end)
@@ -57,6 +59,7 @@ function M.setup()
     callback = function(ev)
       explorer.select(ev.data.tabpage, ev.data.path)
       bars.set(ev.data.tabpage)
+      pending.refresh(ev.data.tabpage)
       vim.cmd.redrawtabline()
     end,
   })
@@ -92,8 +95,15 @@ function M.setup()
   })
   vim.api.nvim_create_autocmd("DiagnosticChanged", {
     group = group,
-    callback = function()
+    -- why: a buffer being deleted resets its diagnostics under textlock, where no list can redraw
+    callback = vim.schedule_wrap(function()
       vim.iter(review.all()):each(require("dotfiles.git.session").redraw)
+    end),
+  })
+  vim.api.nvim_create_autocmd({ "BufWritePost", "FocusGained", "TermLeave" }, {
+    group = group,
+    callback = function()
+      vim.iter(review.all()):each(pending.refresh)
     end,
   })
   vim.api.nvim_create_autocmd("User", {
@@ -102,6 +112,7 @@ function M.setup()
     callback = function(ev)
       review.unmark(ev.data.tabpage)
       explorer.clear(ev.data.tabpage)
+      pending.clear(ev.data.tabpage)
       aligned.refresh()
       vim.schedule(function()
         preload.release(ev.data.tabpage)

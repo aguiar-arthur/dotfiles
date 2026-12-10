@@ -5,7 +5,8 @@ test_review() {
   start_nvim "$repo" other.txt
   keys Space g V
   wait_for 'vim.fn.tabpagenr("$")' 2 20
-  probe "Space g V: the cursor starts in the file list" 'vim.bo.filetype' codediff-explorer 10
+  probe "Space g V: the cursor starts on the new side" 'vim.api.nvim_eval_statusline(vim.wo.winbar, { winid = 0, use_winbar = true, maxwidth = 200 }).str:find("^ new ") and 1 or 0' 1 10
+  keys C-h C-h
   probe "Space g V: the file list is 40 columns wide" 'vim.api.nvim_win_get_width(0)' 40 5
   keys C-l C-l gg
   wait_for 'vim.fn.expand("%:t")' r.lua 10
@@ -53,7 +54,7 @@ test_review() {
   keys g t
   send ':lua Snacks.picker.pick({ items = { { file = vim.fn.getcwd() .. "/r.lua", text = "r", pos = { 3, 0 } } }, format = "text", auto_confirm = true })<CR>'
   probe "a pick in the file the review shows stays in the review" 'vim.fn.line(".") .. vim.fn.expand("%:t") .. vim.fn.tabpagenr()' 3r.lua2 10
-  probe "the tab line names what the review compares" 'vim.api.nvim_eval_statusline(vim.o.tabline, { use_tabline = true }).str:find("review: origin/", 1, true) and 1 or 0' 1 5
+  probe "the tab line names what the review compares" 'vim.api.nvim_eval_statusline(vim.o.tabline, { use_tabline = true }).str:find("↔ origin/", 1, true) and 1 or 0' 1 5
   keys C-h C-h
   probe "gt goes back to the review's file list" 'vim.bo.filetype' codediff-explorer 5
   keys g T
@@ -62,7 +63,7 @@ test_review() {
   keys Space g D
   probe "Space g D reviews the edit" 'vim.fn.tabpagenr("$")' 2 20
   keys C-h C-h
-  probe "Space g D: the file list has the cursor" 'vim.bo.filetype' codediff-explorer 10
+  probe "Space g D: C-h reaches the file list" 'vim.bo.filetype' codediff-explorer 10
   keys q
   probe "q in the file list closes the review" 'vim.fn.tabpagenr("$")' 1 10
   send ':edit r.lua<CR>'
@@ -92,7 +93,7 @@ test_review() {
   probe "Enter in Space g v b compares with the branch" 'require("dotfiles.git.review").is(vim.api.nvim_list_tabpages()[2]) and 1 or 0' 1 20
   probe "and checks nothing out" 'vim.fn.system("git -C " .. vim.fn.getcwd() .. " symbolic-ref -q HEAD") ~= "" and 1 or 0' 1 5
   keys Space g V
-  probe "a second review replaces the first" 'vim.api.nvim_eval_statusline(vim.o.tabline, { use_tabline = true }).str:find("review: origin/", 1, true) and vim.fn.tabpagenr("$") or 0' 2 20
+  probe "a second review replaces the first" 'vim.api.nvim_eval_statusline(vim.o.tabline, { use_tabline = true }).str:find("↔ origin/", 1, true) and vim.fn.tabpagenr("$") or 0' 2 20
   keys Space g q
   wait_for 'vim.fn.tabpagenr("$")' 1 10
   send ':edit r.lua<CR>'

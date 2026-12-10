@@ -79,12 +79,18 @@ local function branch()
   }
 end
 
+local function moved(this)
+  local shown = session.revisions(vim.api.nvim_get_current_tabpage())
+  local fork = repo.run("-C", this.dir, "merge-base", this.base, "HEAD")
+  return shown ~= nil and fork ~= nil and shown.base ~= fork
+end
+
 function M.origin()
   local this = branch()
   if not this then
     return
   end
-  if this.working then
+  if this.working and not moved(this) then
     local fork = repo.run("-C", this.dir, "merge-base", this.base, "HEAD")
     local head = repo.run("-C", this.dir, "rev-parse", "HEAD")
     if fork and head then

@@ -320,7 +320,16 @@ T.case("git: the tab line", function()
   T.eq("git: a tab shows its file", line(), "a.py")
   review.expect("origin/main...")
   local review_tab = new_review()
-  T.eq("git: a review shows what it compares", line(), "a.py review: origin/main...")
+  T.eq("git: a review of your branch says so", line(), "a.py branch origin/main")
+  T.eq(
+    "git: and its commits only, apart",
+    { review.title(review_tab), vim.t[review_tab].review_label },
+    { "branch ↔ origin/main", "origin/main..." }
+  )
+  vim.api.nvim_tabpage_set_var(review_tab, "review_label", "origin/main...HEAD")
+  T.eq("git: with its own title", review.title(review_tab), "commits ↔ origin/main")
+  vim.api.nvim_tabpage_set_var(review_tab, "review_label", "file main...")
+  T.eq("git: any other label stays as it is", review.title(review_tab), "review: file main...")
   event("CodeDiffClose", review_tab)
   vim.cmd("tabclose")
   vim.fn.histadd("cmd", "CodeDiff main HEAD~2")
@@ -680,6 +689,14 @@ T.case("git: what a review of your branch shows", function()
     bar(modified),
     " new working tree  hunk 1/1"
   )
+  local narrow = { winid = original, use_winbar = true, maxwidth = 42 }
+  T.eq(
+    "git: a narrow side cuts the commit, not what the side is",
+    vim.api
+      .nvim_eval_statusline(vim.wo[original].winbar, narrow).str
+      :find("old fork point of origin/main", 1, true) ~= nil,
+    true
+  )
   local first = session.current(tab).path
   local second = first == "a" and "b" or "a"
   local function row(path)
@@ -707,6 +724,20 @@ T.case("git: what a review of your branch shows", function()
   end)
   T.eq("git: a file with errors shows how many", row(second):find("✗1", 1, true) ~= nil, true)
   vim.diagnostic.reset(ns, buf)
+
+  local gone = vim.api.nvim_create_buf(false, true)
+  vim.diagnostic.set(ns, gone, {
+    { lnum = 0, col = 0, message = "x", severity = vim.diagnostic.severity.ERROR },
+  })
+  vim.api.nvim_buf_attach(gone, false, {
+    on_detach = function()
+      vim.diagnostic.reset(ns, gone)
+    end,
+  })
+  vim.v.errmsg = ""
+  vim.api.nvim_buf_delete(gone, { force = true })
+  settle()
+  T.eq("git: diagnostics reset by a buffer being deleted raise nothing", vim.v.errmsg, "")
 
   review.close_all()
   settle()
@@ -868,6 +899,44 @@ T.case("git: folds, scope, totals, hiding and the hunk picker", function()
       { "r.lua", 15, "original", "local function parse()", "local v15 = 15" },
     }
   )
+  local near = hunks.parse(table.concat({
+    "diff --git a/x.lua b/x.lua",
+    "--- a/x.lua",
+    "+++ b/x.lua",
+    "@@ -1,5 +1,5 @@",
+    "-local a = 1",
+    "+local a = 2",
+    " ",
+    " function M.get()",
+    "-  return a",
+    "+  return b",
+    " end",
+  }, "\n"))
+  T.eq(
+    "git: two changes git joins in one block are two hunks, each in its function",
+    vim.tbl_map(function(hunk)
+      return { hunk.line, hunk.scope, hunk.lines }
+    end, near),
+    {
+      {
+        1,
+        "",
+        { "@@ -1,3 +1,3 @@ ", "-local a = 1", "+local a = 2", " ", " function M.get()" },
+      },
+      {
+        4,
+        "function M.get()",
+        {
+          "@@ -2,4 +2,4 @@ function M.get()",
+          " ",
+          " function M.get()",
+          "-  return a",
+          "+  return b",
+          " end",
+        },
+      },
+    }
+  )
   local opened
   T.stub(Snacks.picker, "pick", function(opts)
     opened = opts
@@ -923,6 +992,125 @@ T.case("git: folds, scope, totals, hiding and the hunk picker", function()
     "\\ No newline at end of file",
     "+b",
   }, "\n")), 1)
+end)
+
+T.case("git: a review of one new file", function()
+  reset()
+  local dir = T.dir()
+  local git = git_repo(dir)
+  git("commit", "-q", "--allow-empty", "-m", "one")
+  git("update-ref", "refs/remotes/origin/main", "HEAD")
+  write(dir, { new = "one" })
+  review.expect("origin/main...")
+  local tab = real_review(dir, "origin/main...")
+  local pending = require("dotfiles.git.pending")
+  local function side()
+    return vim.iter(vim.api.nvim_tabpage_list_wins(tab)):find(function(win)
+      return vim.fn.fnamemodify(vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win)), ":t")
+        == "new"
+    end)
+  end
+  vim.wait(5000, function()
+    return side() ~= nil and pending.summary(tab) ~= ""
+  end)
+  settle()
+  T.eq(
+    "git: its one side has the bar and absolute numbers",
+    { vim.wo[side()].winbar, vim.wo[side()].relativenumber },
+    { require("dotfiles.git.bars").bar, false }
+  )
+  T.eq("git: no commit ahead is not counted", pending.summary(tab), "  ●1")
+  review.close_all()
+  settle()
+end)
+
+T.case("git: new and deleted files in the hunk picker and for Claude", function()
+  reset()
+  local explorer = require("dotfiles.git.explorer")
+  local hunks = require("dotfiles.git.hunks")
+  local dir = T.dir()
+  local git = git_repo(dir)
+  write(dir, { gone = "bye" })
+  git("add", ".")
+  git("commit", "-qm", "one")
+  git("update-ref", "refs/remotes/origin/main", "HEAD")
+  vim.fn.delete(dir .. "/gone")
+  write(dir, { added = "plus" })
+  git("add", "-A")
+  git("commit", "-qm", "two")
+  write(dir, { loose = "fresh", [".env"] = "TOKEN=x" })
+  review.expect("origin/main...")
+  local tab = real_review(dir, "origin/main...")
+  local listed
+  vim.wait(5000, function()
+    return explorer.summary(tab):find("+3", 1, true) ~= nil
+  end)
+  T.eq(
+    "git: the tab line counts the lines of untracked files",
+    explorer.summary(tab):match("^%S+ %S+"),
+    "+3 −1"
+  )
+  hunks.list(tab, function(found)
+    listed = found
+  end)
+  vim.wait(5000, function()
+    return listed ~= nil
+  end)
+  T.eq(
+    "git: the hunk picker has the untracked files too",
+    vim.tbl_map(function(hunk)
+      return { hunk.path, hunk.line, hunk.first }
+    end, listed),
+    {
+      { ".env", 1, "TOKEN=x" },
+      { "added", 1, "plus" },
+      { "gone", 1, "bye" },
+      { "loose", 1, "fresh" },
+    }
+  )
+  local function open(path)
+    hunks.jump(
+      tab,
+      vim.iter(listed):find(function(hunk)
+        return hunk.path == path
+      end)
+    )
+    local win
+    vim.wait(5000, function()
+      win = vim.iter(vim.api.nvim_tabpage_list_wins(tab)):find(function(found)
+        local side = session.side(vim.api.nvim_win_get_buf(found), tab)
+        return side ~= nil and side.path == path
+      end)
+      return win ~= nil
+    end)
+    settle()
+    vim.api.nvim_set_current_win(win)
+    return win
+  end
+  local function sent(path)
+    return (hunks.prompt(tab, open(path)) or ""):match("```diff\n(.-)\n```")
+  end
+  T.eq(
+    "git: a new or deleted file is one hunk for Claude",
+    { sent("loose"), sent("added"), sent("gone") },
+    { "+fresh", "+plus", "-bye" }
+  )
+  local asked
+  T.stub(require("dotfiles.claude"), "send", function(prompt)
+    asked = prompt
+  end)
+  T.stub(vim.ui, "input", function(_, done)
+    done("why?")
+  end)
+  open(".env")
+  capture(hunks.ask)
+  T.eq(
+    "git: a new file of secrets stays here too",
+    { asked, warned },
+    { nil, "Not sent to Claude: .env looks like a file of secrets" }
+  )
+  review.close_all()
+  settle()
 end)
 
 T.case("git: Space a h never sends a file of secrets", function()
@@ -990,6 +1178,33 @@ T.case("git: Space g V, again for its commits, and Space a V", function()
   end
   local tab, paths = gV("origin/main...")
   T.eq("git: Space g V reviews the branch with the work not committed", paths, { "a", "b" })
+  local pending = require("dotfiles.git.pending")
+  vim.wait(5000, function()
+    return pending.summary(tab) ~= ""
+  end)
+  T.eq(
+    "git: and counts the commits ahead and the files not committed",
+    pending.summary(tab),
+    "  ↑1 ●1"
+  )
+  local function row(path)
+    local buf = require("codediff.ui.lifecycle").get_panel(tab).view.bufnr
+    return vim.iter(vim.api.nvim_buf_get_lines(buf, 0, -1, false)):find(function(line)
+      return line:find(" " .. path .. " ", 1, true) ~= nil
+    end) or ""
+  end
+  T.eq(
+    "git: the list dots only what is not committed",
+    { row("a"):find("●", 1, true) ~= nil, row("b"):find("●", 1, true) ~= nil },
+    { false, true }
+  )
+  write(dir, { a = "a3" })
+  vim.api.nvim_exec_autocmds("FocusGained", {})
+  vim.wait(5000, function()
+    return pending.has(tab, "a")
+  end)
+  T.eq("git: a later edit gets its dot", pending.summary(tab), "  ↑1 ●2")
+  write(dir, { a = "a2" })
   local loaded = vim.fn.bufnr(dir .. "/b")
   vim.wait(2000, function()
     loaded = vim.fn.bufnr(dir .. "/b")
@@ -1010,6 +1225,10 @@ T.case("git: Space g V, again for its commits, and Space a V", function()
   local committed
   committed, paths = gV("origin/main...HEAD")
   T.eq("git: Space g V again shows only the commits", paths, { "a" })
+  vim.wait(5000, function()
+    return pending.summary(committed) ~= ""
+  end)
+  T.eq("git: with no dot, only the commits ahead", pending.summary(committed), "  ↑1")
   vim.wait(2000, function()
     return not vim.api.nvim_buf_is_valid(loaded)
   end)
@@ -1030,6 +1249,15 @@ T.case("git: Space g V, again for its commits, and Space a V", function()
   T.eq("git: whose new side is HEAD", new_bar(), want)
   local _, back = gV("origin/main...")
   T.eq("git: and once more the work not committed", back, { "a", "b" })
+  git("update-ref", "refs/remotes/origin/main", "HEAD")
+  local old = vim.api.nvim_get_current_tabpage()
+  local rebased = gV("origin/main...")
+  T.eq(
+    "git: after the base moved, Space g V reviews the work against it again",
+    { rebased ~= old, session.revisions(rebased).base },
+    { true, head }
+  )
+  git("update-ref", "refs/remotes/origin/main", fork)
   local git_c = "git -C " .. vim.fn.shellescape(dir)
   T.eq("git: Space a V points Claude at the branch's diff", {
     compare.prompt({ base = "origin/main", dir = dir }, ""),

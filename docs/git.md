@@ -9,7 +9,7 @@ branch, a pull request, two revisions, a file's or a line's history. Its relatio
 - **hunk**: a changed block, marked by gitsigns in the status column.
 - **review**: a codediff tab (`:CodeDiff` in any form: `<leader>gD`, `gC`, `gV`, `gd`, `gh`,
   `gL`, Enter in `gP`, a `<leader>gv` key, Enter in the log picker). `review.is()` reads the tab
-  variable `review`; the tab line shows `review_label`.
+  variable `review`; the tab line shows `review.title`.
 - **real side**: the side of a review that is the working file. Only a review against the working
   tree has one (including `<base>...`); commits, staged changes and a pull request show two
   read-only copies with no filetype and no language server.
@@ -39,7 +39,9 @@ opens a real review.
 same events turn the aligned view on and off. `<leader>uC` / `<leader>um` only warn during a
 review. `CodeDiffOpen` closes any other review. A key labels its review through `review.expect`
 before `:CodeDiff`; a typed `:CodeDiff` is labelled from the `:` history, and `:CodeDiff pr <N>`
-is a pull request review.
+is a pull request review. The label is also state: `<base>...` is a branch with its work not
+committed and `<base>...HEAD` its commits (`review.compared`), titled `branch ↔ <base>` and
+`commits ↔ <base>`. Reviews with a file list open with the cursor on the new side.
 
 ### Tabs and picks
 
@@ -63,6 +65,9 @@ give `git_branches` a `confirm` (its own checks out).
 - The sides never wrap, nor the git pickers' diff preview (`git_layout`: list on top, diff below).
   Both sides number lines absolutely (`relativenumber` off, kept by `<leader>uL`).
 - `<leader>op` toggles the file list (buffer-local `toggle_explorer`).
+- A review of a branch counts in the tab line the commits ahead (`↑`) and the files not committed
+  (`●`), and dots the latter in the list (`git/pending.lua`: read again on open, on a file picked,
+  a write, `FocusGained` and `TermLeave`).
 - The file list is a tree (`i` flips it) and hides lockfiles, `*.min.*`, `*.snap`
   (`explorer.file_filter`); check a changed lockfile with `<leader>gg` or `git diff`.
 - Files read: a file counts once you leave it or press `]u`; the tab line shows the tally, added
@@ -77,7 +82,10 @@ give `git_branches` a `confirm` (its own checks out).
   other side's fold on `CursorMoved` with its cursor on the matching line, and on `WinScrolled`
   realigns the sides with `:syncbind`.
 - `<leader>gH` lists every hunk (`git diff` over the review's revisions, listed files only) with a
-  preview; Enter jumps with `jump_to`, then `zv` and `zz`.
+  preview; a block of git's with unchanged lines inside is one hunk per change, as codediff counts
+  them, and an untracked file is one hunk. Enter jumps with `jump_to`, then `zv` and `zz`.
+- A new or deleted file shows one side, with no changes for codediff: `Space a h` sends the whole
+  file (`session.single`), cut at 400 lines.
 - `+` / `-` gutter signs and colored line numbers mark changed rows. `<leader>gw` ignores
   whitespace from the next file rendered.
 
@@ -85,8 +93,9 @@ give `git_branches` a `confirm` (its own checks out).
 
 Opens on the local base at once and fetches the base branch; if the fork point moved, a notice
 says to press it again. Pressed in its own review it switches to the commits only
-(`origin/main...HEAD`, the new side's bar says `HEAD @ abc1234`), and back. It passes `-C` with the
-file's repository. A review against the working tree (`gV`, `gD`) loads the listed files not open
+(`origin/main...HEAD`, the new side's bar says `HEAD @ abc1234`), and back; when the review's base
+is no longer the fork point, it reviews the work against the new one instead. It passes `-C` with
+the file's repository. A review against the working tree (`gV`, `gD`) loads the listed files not open
 (`git/preload.lua`, one per loop, at most 60, unlisted) so `✗N` covers the branch; they are unloaded
 when the review closes or is replaced by a review of commits, unless opened or changed.
 `<leader>aV` asks Claude about the branch with the base, fork point and the `git diff` command.
@@ -110,6 +119,8 @@ you read onto the new fork point and compares with the new head.
   in the middle of a review.
 - Snacks' `gh_actions` and `gh_diff` fail on an empty list: `C-e` / `C-o` go through `pr.menu` and
   `pr.hunks`.
+- A buffer being deleted fires `DiagnosticChanged` under textlock: redraw on the next loop.
+- A new or deleted file has one side: walk `session.windows` with `pairs`, never `ipairs`.
 - `:diffthis` fires no `OptionSet`: `watch_diff` listens to `DiffUpdated` and `WinClosed`.
 - A picker with one result and `auto_confirm` never opens: `jump.pick_win` moves the focus itself
   when `not picker.shown`.

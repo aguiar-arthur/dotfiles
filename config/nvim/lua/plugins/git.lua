@@ -181,7 +181,8 @@ return {
       },
       explorer = {
         auto_open_on_cursor = true,
-        line_stats = { enabled = true },
+        initial_focus = "modified",
+        line_stats = { enabled = true, count_untracked = true },
         formatters = { file = git_action("explorer", "file_row") },
         view_mode = "tree",
         file_filter = {

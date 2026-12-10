@@ -80,6 +80,18 @@ function M.side(buf, tab)
     and { root = session.git_root, path = session[name].path, revision = session[name].revision }
 end
 
+function M.single(tab)
+  local session = snapshot(tab)
+  if not session then
+    return nil
+  end
+  local original = (session.original.path or "") ~= ""
+  local modified = (session.modified.path or "") ~= ""
+  if original ~= modified then
+    return original and "original" or "modified"
+  end
+end
+
 function M.windows(tab)
   local session = snapshot(tab)
   if session then
