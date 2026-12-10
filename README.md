@@ -218,7 +218,8 @@ runs inside Neovim); `,bc` clears it.
 cursor: each top-level `*` headline is a slide, with code on a shaded panel and pictures centered,
 in your color scheme's colors. In Ghostty its title is drawn three rows tall and its `**` headings
 two, in JetBrains Mono (`org.present_title_font`); elsewhere the title sits on a band with a
-shadow. `#+TITLE`, `#+AUTHOR` and `#+DATE` make a cover, larger still in Ghostty, a `#+PAUSE` line
+shadow. LaTeX math (`$…$`, `\[…\]`, `\begin{align}`) is drawn as it prints in Ghostty and as text
+elsewhere. `#+TITLE`, `#+AUTHOR` and `#+DATE` make a cover, larger still in Ghostty, a `#+PAUSE` line
 reveals a slide in steps, and a `:NOTES:` drawer holds speaker notes (`N`). `n` / `p` move, `5G`
 jumps, `o` picks a slide by its title, `Tab` / `Shift-Tab` go from block to block, `T` switches
 titles between large and text, `,be` runs the block under the cursor and shows its output in its
