@@ -39,6 +39,33 @@ function M.attach(buf)
   end)
 end
 
+local function install_missing()
+  local missing = M.missing(require("config.settings").parsers)
+  if #missing == 0 then
+    return
+  end
+  if vim.fn.executable("tree-sitter") == 1 then
+    require("nvim-treesitter").install(missing)
+  else
+    vim.notify("tree-sitter CLI not found: brew install tree-sitter-cli", vim.log.levels.WARN)
+  end
+end
+
+---Installs missing parsers once there is a screen, and highlights each file.
+function M.watch()
+  vim.api.nvim_create_autocmd("UIEnter", {
+    group = vim.api.nvim_create_augroup("user_treesitter_install", { clear = true }),
+    once = true,
+    callback = install_missing,
+  })
+  vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("user_treesitter", { clear = true }),
+    callback = function(ev)
+      M.attach(ev.buf)
+    end,
+  })
+end
+
 function M.set(state)
   vim.g.treesitter_highlight = state
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do

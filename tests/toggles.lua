@@ -170,4 +170,12 @@ T.case("the values come from setup", function()
   )
 end)
 
+T.case("every Space u toggle has its key", function()
+  require("dotfiles.toggles").map()
+  local missing = vim.tbl_filter(function(key)
+    return vim.fn.maparg("<leader>u" .. key, "n") == ""
+  end, vim.split("s w L c h C m x f F T d g S z D M n", " "))
+  T.eq("Space u has all of its toggles and the dismiss key", missing, {})
+end)
+
 T.done()

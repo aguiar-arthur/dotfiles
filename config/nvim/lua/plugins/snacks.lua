@@ -119,28 +119,6 @@ return {
     key("[r", words_jump(-1), "Previous reference"),
   },
   init = function()
-    vim.api.nvim_create_autocmd("User", {
-      pattern = "VeryLazy",
-      callback = function()
-        require("dotfiles.toggles").map()
-        Snacks.toggle.diagnostics():map("<leader>ud")
-        Snacks.toggle.indent():map("<leader>ug")
-        Snacks.toggle.scroll():map("<leader>uS")
-        Snacks.toggle.zen():map("<leader>uz")
-        Snacks.toggle.dim():map("<leader>uD")
-        Snacks.toggle({
-          name = "Cursor trail",
-          get = function()
-            return package.loaded["smear_cursor"] ~= nil and require("smear_cursor").enabled
-          end,
-          set = function(state)
-            require("smear_cursor").enabled = state
-          end,
-        }):map("<leader>uM")
-        vim.keymap.set("n", "<leader>un", function()
-          Snacks.notifier.hide()
-        end, { desc = "Dismiss notifications" })
-      end,
-    })
+    require("dotfiles.toggles").map_when_loaded()
   end,
 }

@@ -137,6 +137,32 @@ function M.map()
   end):map("<leader>uF")
   local treesitter = require("dotfiles.treesitter")
   global("Treesitter highlight (all buffers)", treesitter.enabled, treesitter.set):map("<leader>uT")
+  Snacks.toggle.diagnostics():map("<leader>ud")
+  Snacks.toggle.indent():map("<leader>ug")
+  Snacks.toggle.scroll():map("<leader>uS")
+  Snacks.toggle.zen():map("<leader>uz")
+  Snacks.toggle.dim():map("<leader>uD")
+  Snacks.toggle({
+    name = "Cursor trail",
+    get = function()
+      return package.loaded["smear_cursor"] ~= nil and require("smear_cursor").enabled
+    end,
+    set = function(state)
+      require("smear_cursor").enabled = state
+    end,
+  }):map("<leader>uM")
+  vim.keymap.set("n", "<leader>un", function()
+    Snacks.notifier.hide()
+  end, { desc = "Dismiss notifications" })
+end
+
+-- why: Snacks.toggle needs which-key to be there to label its keys
+function M.map_when_loaded()
+  vim.api.nvim_create_autocmd("User", {
+    group = vim.api.nvim_create_augroup("user_toggle_keys", { clear = true }),
+    pattern = "VeryLazy",
+    callback = M.map,
+  })
 end
 
 function M.setup()

@@ -2,7 +2,7 @@ if vim.bo.buftype ~= "" then
   return
 end
 
-require("dotfiles.markdown_preview").attach(0)
+require("dotfiles.markdown.preview").attach(0)
 
 -- why: the scroll animation lands on the wrong line when render-markdown redraws a table
 vim.b.snacks_scroll = false

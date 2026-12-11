@@ -31,4 +31,4 @@ repository's own Markdown: quick `rumdl`.
 
 - **A lint rule**: `config/rumdl/rumdl.toml`; then `rumdl check . --config
   config/rumdl/rumdl.toml` on the repository, which follows the same rules.
-- **Preview look**: the CSS at the top of `markdown_preview.lua`, Dracula colors in dark mode.
+- **Preview look**: the CSS at the top of `markdown/preview.lua`, Dracula colors in dark mode.
