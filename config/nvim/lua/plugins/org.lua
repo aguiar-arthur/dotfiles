@@ -120,5 +120,9 @@ return {
       display = { "VirtualLine" },
       selected_interpreters = { "Lua_nvim" },
     },
+    config = function(_, opts)
+      require("sniprun").setup(opts)
+      require("dotfiles.snip").setup()
+    end,
   },
 }

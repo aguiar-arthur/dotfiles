@@ -20,7 +20,9 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
 - Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
   under the cursor (`dotfiles/org.lua` hands its body to sniprun's `run_range`), or the selection;
-  the output shows as virtual lines below it, never written to the file. `,bc` clears it. sniprun's
+  the output shows as virtual lines below it, never written to the file. `,bc` clears it. While it
+  runs, `dotfiles/snip.lua` draws a turning mark there, and leaves a row of air above the result, by
+  wrapping sniprun's `notify` and `display_virt_line`. sniprun's
   binary is compiled with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The
   interpreters are the ones on `PATH` (`python3`, not the project's venv), except Lua, which runs
   inside Neovim (`Lua_nvim`: `vim.*` works, globals stay between blocks).

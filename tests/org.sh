@@ -20,7 +20,7 @@ test_org() {
 }
 
 test_org_run() {
-  printf '* Code\n#+begin_src bash\na=from\necho $a-sniprun\n#+end_src\n\n#+begin_src lua\nlocal n = vim.fn.has("nvim")\nprint(n .. "-from-neovim")\n#+end_src\n' >"$PROJ/run.org"
+  printf '* Code\n#+begin_src bash\na=from\necho $a-sniprun\n#+end_src\n\n#+begin_src lua\nlocal n = vim.fn.has("nvim")\nprint(n .. "-from-neovim")\n#+end_src\n\n#+begin_src bash\nsleep 3; echo slept-$((1+1))\n#+end_src\n' >"$PROJ/run.org"
   local shown='vim.inspect(vim.tbl_map(function(m) return m[4].virt_lines end, vim.api.nvim_buf_get_extmarks(0, -1, 0, -1, { details = true })))'
   start_nvim "$PROJ" run.org
   probe "org files load orgmode" 'vim.bo.filetype' org 15
@@ -31,10 +31,14 @@ test_org_run() {
   keys :3 Enter , b e
   probe ",be runs a block of several lines in a folded file, output below it" "$shown"':find("from%-sniprun") and 1 or 0' 1 20
   probe "and only that block" "$shown"':find("from%-neovim") and 1 or 0' 0 3
+  probe "with a row of air above it" 'vim.iter(vim.api.nvim_buf_get_extmarks(0, -1, 0, -1, { details = true })):any(function(m) local l = m[4].virt_lines return l ~= nil and l[1][1][1] == "" and l[2] ~= nil and l[2][1][1]:find("from%-sniprun") ~= nil end) and 1 or 0' 1
   keys :9 Enter , b e
   probe ",be runs a Lua block inside Neovim" "$shown"':find("1%-from%-neovim") and 1 or 0' 1 20
   keys , b c
   probe ",bc clears the results" "$shown"':find("from%-") and 1 or 0' 0 10
+  keys :13 Enter , b e
+  probe "a block that takes a while says it is running" "$shown"':find("running") and 1 or 0' 1 3
+  probe "and then shows what it printed" "$shown"':find("slept%-2") and not '"$shown"':find("running") and 1 or 0' 1 20
   stop_nvim
 }
 

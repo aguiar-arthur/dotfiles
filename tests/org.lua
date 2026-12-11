@@ -37,6 +37,42 @@ T.case("running a block", function()
   T.eq("org: on the begin line the range starts there", sent, { 1, 3 })
 end)
 
+T.case("a block running with sniprun", function()
+  local drawn
+  local sniprun = { notify = function() end }
+  local display = {
+    display_virt_line = function(_, _, message)
+      drawn = message
+    end,
+  }
+  T.stub(package.loaded, "sniprun", sniprun)
+  T.stub(package.loaded, "sniprun.display", display)
+  require("dotfiles.snip").setup()
+  vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(false, true))
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "#+begin_src bash", "sleep 9", "#+end_src" })
+  local ns = vim.api.nvim_create_namespace("sniprun")
+  local function shown()
+    return vim.tbl_map(function(mark)
+      return { mark[2], mark[4].virt_lines[2][1][1] }
+    end, vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { details = true }))
+  end
+  sniprun.notify("run", 2, 2)
+  local first = shown()
+  T.eq("org: a mark under the last line says it is running", {
+    #first,
+    first[1] and first[1][1],
+    first[1] and first[1][2]:find("running", 1, true) ~= nil,
+  }, { 1, 1, true })
+  vim.wait(250)
+  T.eq("org: and turns", shown()[1][2] ~= first[1][2], true)
+  display.display_virt_line(ns, 1, "out\n\n", "Ok")
+  T.eq("org: the result takes it away, under a row of air", { shown(), drawn }, { {}, "\nout" })
+  sniprun.notify("run", 2, 2)
+  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+  vim.wait(250)
+  T.eq("org: cleared, it stays cleared", shown(), {})
+end)
+
 T.case("the Org folder", function()
   local org = require("dotfiles.org")
   local picked, warned = {}, nil
