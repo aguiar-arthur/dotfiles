@@ -55,6 +55,8 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   binary until `:Lazy build sniprun`.
 - `Snacks.image` reads a picture's size with ImageMagick (`magick`, in the Brewfile), even for a
   PNG; without it a slide's picture never shows.
+- A slide's formulas need Ghostscript (`gs`, in the Brewfile) besides MacTeX: ImageMagick reads
+  LaTeX's PDF with it and does not install it.
 - The presentation snapshots the file when it starts: edits made meanwhile show on the next `,p`.
 - Turning treesitter off (`<leader>uT`) leaves Org without highlighting; orgmode has no syntax
   fallback.
