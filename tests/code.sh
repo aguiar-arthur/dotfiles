@@ -139,8 +139,12 @@ test_language_actions() {
   if mason ruff; then
     start_nvim "$PROJ/lang" imp.py
     probe "ruff attaches to Python" "$(clients ruff)" 1 60
-    keys ,o
-    probe "Python: ,o sorts the imports" 'vim.fn.getline(1)' 'import os' 20
+    # why: a server just attached may not answer yet, and the key then does nothing
+    for _ in 1 2 3; do
+      keys ,o
+      wait_for 'vim.fn.getline(1)' 'import os' 6 && break
+    done
+    probe "Python: ,o sorts the imports" 'vim.fn.getline(1)' 'import os' 5
     stop_nvim
   else
     skip "Python: ,o sorts the imports" "ruff not installed by Mason"
