@@ -50,7 +50,21 @@ function T.config(path)
   return dofile(vim.fn.stdpath("config") .. "/lua/" .. path)
 end
 
+-- why: quitting while a server starts can kill Neovim with SIGPIPE
+local function stop_servers()
+  local function running()
+    return vim.lsp.get_clients({ _uninitialized = true })
+  end
+  vim.iter(running()):each(function(client)
+    client:stop(true)
+  end)
+  vim.wait(5000, function()
+    return #running() == 0
+  end, 10)
+end
+
 function T.done()
+  stop_servers()
   if #T.failed > 0 then
     io.stderr:write(table.concat(T.failed, "\n") .. "\n")
     vim.cmd("cquit 1")
