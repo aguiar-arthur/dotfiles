@@ -40,7 +40,7 @@ own command; Python and Clojure in detail. Its relationships are in [map](map.md
   comes first in both.
 - clojure-lsp's call hierarchy replies leave `fromRanges` empty; `after/lsp/clojure_lsp.lua`
   wraps the client's `request` and moves the call site into `fromRanges` and `range` into
-  `selectionRange` when it is empty. Remove it (and its case in `tests/code.lua`) once
+  `selectionRange` when it is empty. Remove it (and its case in `tests/code_clojure.lua`) once
   `vim.lsp.buf.incoming_calls()` lists call sites without it.
 - `zipPlugin` stays enabled: clojure-lsp jumps into `zipfile://<jar>::<path>` sources.
 - Code lenses show for every server that sends them (`grx` runs one, `<leader>uC` hides them); a
@@ -154,7 +154,7 @@ find the classpath (`lein classpath`, `clojure -Spath`, `npx shadow-cljs classpa
 
 ## Checks
 
-`tests/code.lua`, `files.lua`, `keys.lua`, `install.lua`; full: `tests/code.sh` (servers per
+`tests/code*.lua`, `files.lua`, `keys.lua`, `install.lua`; full: `tests/code.sh` (servers per
 language, `,r`, `,t`, `,d`, `,cj`). `tests/nvim.sh` prints what each check covers.
 
 ## Changing it

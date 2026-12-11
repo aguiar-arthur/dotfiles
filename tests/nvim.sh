@@ -180,7 +180,9 @@ quick() {
   lua_check "filetypes, format on save and the references list" files.lua
   lua_check "core: startup loads only what it must, ui2 is still there, the dashboard q" core.lua
   lua_check "install: Mason lists, spell files, parsers" install.lua
-  lua_check "code: python, clojure, LSP progress, debugpy" code.lua
+  lua_check "code: the project's command and LSP progress" code.lua
+  lua_check "code: python in every tool, debugpy" code_python.lua
+  lua_check "code: clojure-lsp, the REPL, its tests" code_clojure.lua
   lua_check "workspace: the float style, Claude" workspace.lua
   lua_check "git: review tabs, Space b d and the tab line" git_tabs.lua
   lua_check "git: the two sides of a diff stay aligned" git_diff.lua
