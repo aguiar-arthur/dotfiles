@@ -274,7 +274,7 @@ if ($Deep) {
     "exit code: $code" | Add-Content $tmp -Encoding UTF8
     Write-Host '  running chkdsk /scan (read-only)...'
     $chk = Join-Path $out '62_chkdsk_scan.txt'
-    try { chkdsk C: /scan | Out-File $chk -Encoding UTF8; "exit code: $LASTEXITCODE" | Add-Content $chk -Encoding UTF8 } catch {}
+    try { chkdsk $env:SystemDrive /scan | Out-File $chk -Encoding UTF8; "exit code: $LASTEXITCODE" | Add-Content $chk -Encoding UTF8 } catch {}
 } else {
     'Skipped. Run again with -Deep to include sfc /verifyonly and chkdsk /scan.' | Out-File (Join-Path $out '61_sfc_skipped.txt') -Encoding UTF8
 }
