@@ -1,7 +1,7 @@
 local T = dofile(vim.env.DOT .. "/tests/lib.lua")
 
 T.case("code blocks", function()
-  local org = require("dotfiles.org")
+  local org = require("dotfiles.org.blocks")
   local buf = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
     "* Heading",
@@ -22,18 +22,17 @@ end)
 
 T.case("running a block", function()
   local sent
-  T.stub(package.loaded, "dotfiles.snip", {
-    run = function(from, to)
-      sent = { from, to }
-    end,
-  })
+  local org = require("dotfiles.org.run")
+  T.stub(org, "run", function(from, to)
+    sent = { from, to }
+  end)
   vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(false, true))
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { "#+begin_src bash", "a=1", "echo $a", "#+end_src" })
   vim.api.nvim_win_set_cursor(0, { 3, 0 })
-  require("dotfiles.org").run_block()
+  org.run_block()
   T.eq("org: ,be sends every line of the body to sniprun", sent, { 2, 3 })
   vim.api.nvim_win_set_cursor(0, { 1, 0 })
-  require("dotfiles.org").run_block()
+  org.run_block()
   T.eq("org: on the begin line the range starts there", sent, { 1, 3 })
 end)
 
@@ -58,7 +57,7 @@ T.case("a block running with sniprun", function()
   T.stub(vim, "notify", function(message)
     warned = message
   end)
-  local snip = require("dotfiles.snip")
+  local snip = require("dotfiles.org.run")
   snip.setup()
   vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(false, true))
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { "#+begin_src bash", "sleep 9", "#+end_src" })
@@ -103,7 +102,7 @@ T.case("a block running with sniprun", function()
 end)
 
 T.case("the Org folder", function()
-  local org = require("dotfiles.org")
+  local org = require("dotfiles.org.folder")
   local picked, warned = {}, nil
   T.stub(vim, "notify", function(message)
     warned = message
@@ -122,7 +121,7 @@ T.case("the Org folder", function()
 end)
 
 T.case("block jumps", function()
-  local org = require("dotfiles.org")
+  local org = require("dotfiles.org.blocks")
   local buf = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_set_current_buf(buf)
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, {

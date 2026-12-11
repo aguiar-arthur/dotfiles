@@ -104,6 +104,17 @@ function M.run_selection()
   M.run(math.min(from, to), math.max(from, to))
 end
 
+function M.run_block()
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  local first, last = require("dotfiles.org.blocks").block(0, row)
+  if not first or last - first < 2 then
+    vim.notify("No code block under the cursor", vim.log.levels.WARN)
+    return
+  end
+  -- why: sniprun drops the body's first line when the cursor is on #+begin but the range is not
+  M.run(row == first and first or first + 1, last - 1)
+end
+
 function M.setup()
   local api = require("sniprun.api")
   api.register_listener(answer)

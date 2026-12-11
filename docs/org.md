@@ -12,17 +12,17 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 - `<leader>na` agenda, `<leader>nc` capture (orgmode's global keys are off; these call its
   actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
 - Inside an Org file orgmode's keys use `,` as their prefix (`mappings.prefix`); `g?` lists them.
-- `]k` / `[k` go to the next / previous `#+begin_` line (`dotfiles/org.lua`, with a count, no
+- `]k` / `[k` go to the next / previous `#+begin_` line (`dotfiles/org/blocks.lua`, with a count, no
   wrap); orgmode moves only between headlines.
 - Completion of tags, TODO keywords and links is orgmode's blink.cmp source, beside the defaults.
 - Colors are Dracula's (`org` in `dotfiles/theme.lua`): one color per headline level, TODO red, DONE
   green; orgmode defines its groups as `default`, so ours win.
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
 - Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
-  under the cursor (`dotfiles/org.lua` hands its body to sniprun's `run_range`), or the selection;
+  under the cursor (`dotfiles/org/run.lua` hands its body to sniprun's `run_range`), or the selection;
   the output shows as virtual lines below it, never written to the file. `,bc` clears it, and stops
   a block still running. sniprun only hands the answer back (`display = { "Api" }`), and
-  `dotfiles/snip.lua` draws it, with a turning mark while it waits. sniprun's binary is compiled
+  `dotfiles/org/run.lua` draws it, with a turning mark while it waits. sniprun's binary is compiled
   with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The interpreters are the ones
   on `PATH` (`python3`, not the project's venv), except Lua, which runs inside Neovim (`Lua_nvim`:
   `vim.*` works, globals stay between blocks).
@@ -33,7 +33,7 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   run and clear keys are `,be` / `,bc` (so inside a presentation they use its runners, not sniprun),
   and `theme.lua` sets the `OrgPresent*` groups whose Dracula color differs from the one it derives
   from the theme; ours win.
-  smear-cursor draws a cursor of its own, so it is off while presenting (`dotfiles/org.lua`).
+  smear-cursor draws a cursor of its own, so it is off while presenting (`dotfiles/org/present.lua`).
   `org.present_title_font` (the terminal's JetBrains Mono, from the terminal part's Brewfile) draws
   titles and headings large, as pictures made by `magick`; without that file, or where pictures do
   not show, they stay text.

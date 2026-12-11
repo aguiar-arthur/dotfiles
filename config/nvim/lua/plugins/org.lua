@@ -4,7 +4,7 @@ end
 
 local function in_folder(pick)
   return function()
-    require("dotfiles.org").in_folder(dir(), pick)
+    require("dotfiles.org.folder").in_folder(dir(), pick)
   end
 end
 
@@ -32,7 +32,7 @@ return {
       {
         "]k",
         function()
-          require("dotfiles.org").jump_block(true)
+          require("dotfiles.org.blocks").jump_block(true)
         end,
         mode = { "n", "x", "o" },
         ft = "org",
@@ -41,7 +41,7 @@ return {
       {
         "[k",
         function()
-          require("dotfiles.org").jump_block(false)
+          require("dotfiles.org.blocks").jump_block(false)
         end,
         mode = { "n", "x", "o" },
         ft = "org",
@@ -72,13 +72,7 @@ return {
     ft = "org",
     cmd = "OrgPresent",
     init = function()
-      vim.api.nvim_create_autocmd("User", {
-        group = vim.api.nvim_create_augroup("user_present_smear", { clear = true }),
-        pattern = { "OrgPresentEnter", "OrgPresentLeave" },
-        callback = function(ev)
-          require("dotfiles.org").hold_smear(ev.match == "OrgPresentEnter")
-        end,
-      })
+      require("dotfiles.org").watch_presentations()
     end,
     keys = {
       {
@@ -108,7 +102,7 @@ return {
       {
         "<localleader>be",
         function()
-          require("dotfiles.org").run_block()
+          require("dotfiles.org.run").run_block()
         end,
         ft = "org",
         desc = "Run code block",
@@ -116,7 +110,7 @@ return {
       {
         "<localleader>be",
         function()
-          require("dotfiles.snip").run_selection()
+          require("dotfiles.org.run").run_selection()
         end,
         mode = "x",
         ft = "org",
@@ -130,7 +124,7 @@ return {
     },
     config = function(_, opts)
       require("sniprun").setup(opts)
-      require("dotfiles.snip").setup()
+      require("dotfiles.org").setup_run()
     end,
   },
 }
