@@ -20,12 +20,12 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
 - Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
   under the cursor (`dotfiles/org.lua` hands its body to sniprun's `run_range`), or the selection;
-  the output shows as virtual lines below it, never written to the file. `,bc` clears it. While it
-  runs, `dotfiles/snip.lua` draws a turning mark there, and leaves a row of air above the result, by
-  wrapping sniprun's `notify` and `display_virt_line`. sniprun's
-  binary is compiled with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The
-  interpreters are the ones on `PATH` (`python3`, not the project's venv), except Lua, which runs
-  inside Neovim (`Lua_nvim`: `vim.*` works, globals stay between blocks).
+  the output shows as virtual lines below it, never written to the file. `,bc` clears it, and stops
+  a block still running. sniprun only hands the answer back (`display = { "Api" }`), and
+  `dotfiles/snip.lua` draws it, with a turning mark while it waits. sniprun's binary is compiled
+  with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The interpreters are the ones
+  on `PATH` (`python3`, not the project's venv), except Lua, which runs inside Neovim (`Lua_nvim`:
+  `vim.*` works, globals stay between blocks).
 - `,p` presents the file with [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim),
   a plugin of our own (see AGENTS) with its own repository and tests; what it draws, its keys,
   options, runners, events and colors are in its `:help org-present`, loaded with any Org file. Here
@@ -44,6 +44,8 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 
 - `:SnipRun` over several lines ignores its range and runs the last visual selection, and a closed
   fold widens a one-line range into several: run a block through `sniprun.api.run_range`.
+- sniprun's `Api` answers carry only status and message: one block runs at a time, and stopping one
+  resets sniprun, or its late answer would be drawn as the next block's.
 - With the cursor on `#+begin_src`, sniprun expects the range to start on that line; otherwise it
   drops the body's first line.
 - sniprun's errors only reach `~/Library/Caches/sniprun/sniprun.log`.

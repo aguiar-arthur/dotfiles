@@ -22,8 +22,8 @@ end)
 
 T.case("running a block", function()
   local sent
-  T.stub(package.loaded, "sniprun.api", {
-    run_range = function(from, to)
+  T.stub(package.loaded, "dotfiles.snip", {
+    run = function(from, to)
       sent = { from, to }
     end,
   })
@@ -38,39 +38,68 @@ T.case("running a block", function()
 end)
 
 T.case("a block running with sniprun", function()
-  local drawn
-  local sniprun = { notify = function() end }
-  local display = {
-    display_virt_line = function(_, _, message)
-      drawn = message
+  local sent, answer, close, warned, resets = {}, nil, nil, nil, 0
+  T.stub(package.loaded, "sniprun", {
+    reset = function()
+      resets = resets + 1
     end,
-  }
-  T.stub(package.loaded, "sniprun", sniprun)
-  T.stub(package.loaded, "sniprun.display", display)
-  require("dotfiles.snip").setup()
+  })
+  T.stub(package.loaded, "sniprun.api", {
+    run_range = function(from, to)
+      sent[#sent + 1] = { from, to }
+    end,
+    register_listener = function(f)
+      answer = f
+    end,
+    register_closer = function(f)
+      close = f
+    end,
+  })
+  T.stub(vim, "notify", function(message)
+    warned = message
+  end)
+  local snip = require("dotfiles.snip")
+  snip.setup()
   vim.api.nvim_set_current_buf(vim.api.nvim_create_buf(false, true))
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { "#+begin_src bash", "sleep 9", "#+end_src" })
-  local ns = vim.api.nvim_create_namespace("sniprun")
+  local ns = vim.api.nvim_create_namespace("dotfiles_snip")
   local function shown()
-    return vim.tbl_map(function(mark)
-      return { mark[2], mark[4].virt_lines[2][1][1] }
-    end, vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { details = true }))
+    local rows = {}
+    for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, { details = true })) do
+      for _, line in ipairs(mark[4].virt_lines or {}) do
+        rows[#rows + 1] = line[1][1]
+      end
+    end
+    return rows
   end
-  sniprun.notify("run", 2, 2)
+  snip.run(2, 2)
   local first = shown()
-  T.eq("org: a mark under the last line says it is running", {
-    #first,
-    first[1] and first[1][1],
-    first[1] and first[1][2]:find("running", 1, true) ~= nil,
-  }, { 1, 1, true })
+  T.eq("org: under the block, a row of air and a mark that it is running", {
+    first[1],
+    first[2] and first[2]:find("running", 1, true) ~= nil,
+  }, { "", true })
   vim.wait(250)
-  T.eq("org: and turns", shown()[1][2] ~= first[1][2], true)
-  display.display_virt_line(ns, 1, "out\n\n", "Ok")
-  T.eq("org: the result takes it away, under a row of air", { shown(), drawn }, { {}, "\nout" })
-  sniprun.notify("run", 2, 2)
-  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+  T.eq("org: and the mark turns", shown()[2] ~= first[2], true)
+  snip.run(2, 2)
+  T.eq("org: a second block waits its turn, and is told so", {
+    #sent,
+    warned and warned:find("already running", 1, true) ~= nil,
+  }, { 1, true })
+  answer({ status = "ok", message = "out\nput\n\n" })
+  T.eq("org: the answer takes the mark's place, air around it", shown(), { "", "out", "put", "" })
   vim.wait(250)
-  T.eq("org: cleared, it stays cleared", shown(), {})
+  T.eq("org: and stays", shown(), { "", "out", "put", "" })
+  snip.run(2, 2)
+  answer({ status = "ok", message = "" })
+  T.eq("org: nothing printed, nothing left", shown(), {})
+  close()
+  T.eq("org: clearing with nothing running leaves sniprun alone", resets, 0)
+  snip.run(2, 2)
+  close()
+  T.eq("org: clearing a running block stops sniprun", { shown(), resets }, { {}, 1 })
+  warned = nil
+  answer({ status = "error", message = "late" })
+  T.eq("org: an answer with no block waiting is only shown", { shown(), warned }, { {}, "late" })
 end)
 
 T.case("the Org folder", function()

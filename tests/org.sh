@@ -39,6 +39,13 @@ test_org_run() {
   keys :13 Enter , b e
   probe "a block that takes a while says it is running" "$shown"':find("running") and 1 or 0' 1 3
   probe "and then shows what it printed" "$shown"':find("slept%-2") and not '"$shown"':find("running") and 1 or 0' 1 20
+  keys :13 Enter , b e
+  sleep 1
+  keys , b c
+  sleep 3
+  probe ",bc stops a running block, whose output never shows" "$shown"':find("slept") and 1 or 0' 0 2
+  keys :3 Enter V j , b e
+  probe "a selection runs too, and sniprun works again after being stopped" "$shown"':find("from%-sniprun") and 1 or 0' 1 20
   stop_nvim
 }
 

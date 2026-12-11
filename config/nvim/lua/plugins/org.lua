@@ -113,11 +113,19 @@ return {
         ft = "org",
         desc = "Run code block",
       },
-      { "<localleader>be", ":SnipRun<CR>", mode = "x", ft = "org", desc = "Run selection" },
+      {
+        "<localleader>be",
+        function()
+          require("dotfiles.snip").run_selection()
+        end,
+        mode = "x",
+        ft = "org",
+        desc = "Run selection",
+      },
       { "<localleader>bc", "<cmd>SnipClose<CR>", ft = "org", desc = "Clear results" },
     },
     opts = {
-      display = { "VirtualLine" },
+      display = { "Api" },
       selected_interpreters = { "Lua_nvim" },
     },
     config = function(_, opts)

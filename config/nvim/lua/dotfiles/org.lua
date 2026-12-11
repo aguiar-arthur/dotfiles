@@ -69,7 +69,7 @@ function M.run_block()
     return
   end
   -- why: sniprun drops the body's first line when the cursor is on #+begin but the range is not
-  require("sniprun.api").run_range(row == first and first or first + 1, last - 1)
+  require("dotfiles.snip").run(row == first and first or first + 1, last - 1)
 end
 
 return M

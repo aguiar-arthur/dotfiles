@@ -217,9 +217,9 @@ Notes and tasks are `.org` files in `~/org` (change it with `org.dir` in
 `~/org/refile.org`, `Space n a` opens the agenda, `Space n f` / `Space n g` find and search the
 files. In an Org file `,` starts orgmode's keys (`,t` tags, `,r` refile, `cit` cycles TODO) and `g?`
 lists them all. `]k` / `[k` go to the next / previous block. `,be` runs the code block under the
-cursor (or the selection) with [sniprun](https://github.com/michaelb/sniprun) and shows its output
-below it (Bash, Python, Clojure, Ruby, JavaScript, Rust and more, with the program installed; Lua
-runs inside Neovim); `,bc` clears it.
+cursor (or the selection), one at a time, with [sniprun](https://github.com/michaelb/sniprun) and
+shows its output below it (Bash, Python, Clojure, Ruby, JavaScript, Rust and more, with the program
+installed; Lua runs inside Neovim); `,bc` clears it.
 
 `,p` (or `:OrgPresent`) presents the file as slides with
 [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim), from the one under the

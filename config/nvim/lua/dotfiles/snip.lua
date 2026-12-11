@@ -2,22 +2,87 @@ local M = {}
 
 local FRAMES = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
 
-local function waiting(buf, row)
-  local ns = vim.api.nvim_create_namespace("sniprun")
-  vim.api.nvim_buf_clear_namespace(buf, ns, row, row + 1)
-  local started, tick, id = vim.uv.hrtime(), 0, nil
-  local timer = assert(vim.uv.new_timer())
-  local function draw()
-    if timer:is_closing() then
-      return
+local pending
+
+local function namespace()
+  return vim.api.nvim_create_namespace("dotfiles_snip")
+end
+
+local function paint(run, virt_lines)
+  if not vim.api.nvim_buf_is_valid(run.buf) then
+    return
+  end
+  local row = vim.api.nvim_buf_get_extmark_by_id(run.buf, namespace(), run.id, {})[1]
+  if row then
+    vim.api.nvim_buf_set_extmark(run.buf, namespace(), row, 0, {
+      id = run.id,
+      virt_lines = virt_lines,
+    })
+  end
+end
+
+local function finish()
+  local run = pending
+  pending = nil
+  if run then
+    run.timer:stop()
+    run.timer:close()
+  end
+  return run
+end
+
+local function answer(result)
+  local run = finish()
+  local message = result.message:gsub("\n+$", "")
+  local ok = result.status == "ok"
+  if not run then
+    if message ~= "" then
+      vim.notify(message, ok and vim.log.levels.INFO or vim.log.levels.ERROR)
     end
-    local valid = vim.api.nvim_buf_is_valid(buf)
-    if valid and id then
-      row = vim.api.nvim_buf_get_extmark_by_id(buf, ns, id, {})[1]
+    return
+  end
+  local lines = {}
+  if message ~= "" then
+    local highlight = ok and "SniprunVirtualTextOk" or "SniprunVirtualTextErr"
+    lines[1] = { { "" } }
+    for _, line in ipairs(vim.split(message, "\n", { plain = true })) do
+      lines[#lines + 1] = { { line, highlight } }
     end
-    if not valid or not row then
-      timer:stop()
-      timer:close()
+    lines[#lines + 1] = { { "" } }
+  end
+  paint(run, lines)
+end
+
+local function close()
+  local run = finish()
+  vim.api.nvim_buf_clear_namespace(0, namespace(), 0, -1)
+  if run then
+    if vim.api.nvim_buf_is_valid(run.buf) then
+      vim.api.nvim_buf_clear_namespace(run.buf, namespace(), 0, -1)
+    end
+    -- why: an answer on its way would be taken for the next run's
+    require("sniprun").reset()
+  end
+end
+
+function M.run(first, last)
+  -- why: sniprun's answers do not say which run they are for, so only one runs at a time
+  if pending then
+    vim.notify("A block is already running (,bc stops it)", vim.log.levels.WARN)
+    return
+  end
+  local api = require("sniprun.api")
+  local buf = vim.api.nvim_get_current_buf()
+  vim.api.nvim_buf_clear_namespace(buf, namespace(), last - 1, last)
+  local run = {
+    buf = buf,
+    id = vim.api.nvim_buf_set_extmark(buf, namespace(), last - 1, 0, {}),
+    timer = assert(vim.uv.new_timer()),
+  }
+  pending = run
+  local started, tick = vim.uv.hrtime(), 0
+  local function turn()
+    if pending ~= run then
       return
     end
     tick = tick + 1
@@ -26,41 +91,23 @@ local function waiting(buf, row)
     if seconds > 0 then
       text = ("%s %ds"):format(text, seconds)
     end
-    id = vim.api.nvim_buf_set_extmark(buf, ns, row, 0, {
-      id = id,
-      virt_lines = { { { "" } }, { { text, "Comment" } } },
-    })
+    paint(run, { { { "" } }, { { text, "Comment" } } })
   end
-  draw()
-  timer:start(100, 100, vim.schedule_wrap(draw))
-  return function(line)
-    if not timer:is_closing() and row == line and vim.api.nvim_buf_is_valid(buf) then
-      vim.api.nvim_buf_del_extmark(buf, ns, id)
-    end
-  end
+  turn()
+  run.timer:start(100, 100, vim.schedule_wrap(turn))
+  api.run_range(first, last)
 end
 
--- why: sniprun has no setting for either, so its two Lua doors are wrapped
+function M.run_selection()
+  local from, to = vim.fn.line("v"), vim.fn.line(".")
+  vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+  M.run(math.min(from, to), math.max(from, to))
+end
+
 function M.setup()
-  local sniprun, display = require("sniprun"), require("sniprun.display")
-  local running = {}
-  local notify = sniprun.notify
-  sniprun.notify = function(method, ...)
-    if method == "run" then
-      local _, last = ...
-      running[#running + 1] = waiting(vim.api.nvim_get_current_buf(), last - 1)
-    end
-    return notify(method, ...)
-  end
-  local draw = display.display_virt_line
-  display.display_virt_line = function(namespace, line, message, highlight)
-    -- why: the result lands in the buffer then current, which may not be the one that asked
-    for _, done in ipairs(running) do
-      done(line)
-    end
-    running = {}
-    return draw(namespace, line, "\n" .. message:gsub("\n+$", ""), highlight)
-  end
+  local api = require("sniprun.api")
+  api.register_listener(answer)
+  api.register_closer(close)
 end
 
 return M
