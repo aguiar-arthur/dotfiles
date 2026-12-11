@@ -32,7 +32,7 @@ are Snacks' actions. codediff's diff library comes with its lazy.nvim `build` st
 We use its options, `:CodeDiff`, its `User` events, its public API (`get_session`, `select_file`,
 `jump_to`) and `:tabclose`. Where the API has nothing, only `dotfiles/git/session.lua` calls its
 modules (file list, selected file, revisions, the other side's line, the list's cursor, redraw,
-filter, the default row, the pull request fetch); each use has a case in `tests/git.lua` that
+filter, the default row, the pull request fetch); each use has a case in `tests/git_*.lua` that
 opens a real review.
 
 `setup()` sets the tab variable `review` on `CodeDiffOpen` and clears it on `CodeDiffClose`; the
@@ -146,8 +146,9 @@ you read onto the new fork point and compares with the new head.
 
 ## Checks
 
-`tests/git.lua`, `toggles.lua`; full: `test_review`, `test_pr_review`, `test_lazygit` and
-`test_review_debug` in `tests/git.sh`. `tests/nvim.sh` prints what each check covers.
+`tests/git_*.lua` (one per subject, sharing `git_lib.lua`), `toggles.lua`; full: `test_review`,
+`test_pr_review`, `test_lazygit` and `test_review_debug` in `tests/git.sh`. `tests/nvim.sh` prints
+what each check covers.
 
 ## Changing it
 
@@ -155,5 +156,5 @@ you read onto the new fork point and compares with the new head.
   spec of `plugins/git.lua`, `:CodeDiff` keys and the keys inside a review in codediff's spec.
 - **A new git subject**: a new file in `dotfiles/git/`; this module may grow (see `AGENTS.md`).
 - **Review behaviour**: logic goes in the file of `dotfiles/git/` that holds its subject, with a
-  case in `tests/git.lua`. Prefer codediff's options, command and events; a codediff module is fine
-  when it saves code, with a check that calls it for real.
+  case in the `tests/git_*.lua` of its subject. Prefer codediff's options, command and events; a
+  codediff module is fine when it saves code, with a check that calls it for real.

@@ -182,7 +182,12 @@ quick() {
   lua_check "install: Mason lists, spell files, parsers" install.lua
   lua_check "code: python, clojure, LSP progress, debugpy" code.lua
   lua_check "workspace: the float style, Claude" workspace.lua
-  lua_check "git: reviews, Space b d, log pickers, base branch" git.lua
+  lua_check "git: review tabs, Space b d and the tab line" git_tabs.lua
+  lua_check "git: the two sides of a diff stay aligned" git_diff.lua
+  lua_check "git: log and pull request pickers, the base branch" git_pickers.lua
+  lua_check "git: what a review shows and how much was seen" git_review.lua
+  lua_check "git: hunks of new files, secrets never sent" git_hunks.lua
+  lua_check "git: Space g V and reviewing a pull request" git_branch.lua
   lua_check "Space u toggles, also beside a codediff review" toggles.lua
   lua_check "]e, the TeX, Clojure and Markdown keys, the preview, gq and the gr keys" keys.lua
   lua_check "treesitter highlight and indent per file type" treesitter.lua
