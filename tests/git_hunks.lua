@@ -67,7 +67,9 @@ T.case("git: new and deleted files in the hunk picker and for Claude", function(
         local side = session.side(vim.api.nvim_win_get_buf(found), tab)
         return side ~= nil and side.path == path
       end)
-      return win ~= nil
+      -- why: a side that is not on disk is shown empty until git hands its text over
+      local lines = win and vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(win), 0, -1, false)
+      return lines ~= nil and table.concat(lines) ~= ""
     end)
     settle()
     vim.api.nvim_set_current_win(win)
