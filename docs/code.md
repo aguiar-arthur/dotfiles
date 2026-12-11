@@ -140,6 +140,7 @@ find the classpath (`lein classpath`, `clojure -Spath`, `npx shadow-cljs classpa
 - A formatter added to conform needs a `style_markers` entry. The repository's own `.rumdl.toml`
   and `.editorconfig` (`[*.{sh,bash}]`) make its files format on save.
 - `LspAttach` keys must not replace a file type's `,` key (paredit's `,o`).
+- Match code action kinds by prefix: ruff offers `source.organizeImports.ruff`, not the plain kind.
 - The Clojure debugger's step into (`,di`) reads the called function from the saved file.
 - Neovim sets `formatexpr` to the server's; `lsp.attach` clears it.
 - Two servers on one filetype must agree on the position encoding; the extra one is pinned in

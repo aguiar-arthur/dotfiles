@@ -406,12 +406,9 @@ T.case("the LSP keys", function()
   T.eq("Space l a works on a selection", vim.fn.maparg("<leader>la", "x", false, true).buffer, 1)
   T.eq("gr has no key of its own, so grn / gra / grx still work", buffer_map("gr"), nil)
 
+  local offered = { "source.organizeImports" }
   T.stub(vim.lsp, "get_client_by_id", function()
-    return {
-      server_capabilities = {
-        codeActionProvider = { codeActionKinds = { "source.organizeImports" } },
-      },
-    }
+    return { server_capabilities = { codeActionProvider = { codeActionKinds = offered } } }
   end)
   local function organize_imports_desc(own_key)
     local buf = vim.api.nvim_create_buf(true, false)
@@ -436,6 +433,14 @@ T.case("the LSP keys", function()
     organize_imports_desc(true),
     "Raise form"
   )
+  offered = { "quickfix", "source.fixAll.ruff", "source.organizeImports.ruff" }
+  T.eq(
+    ",o is there for a server that names the kind more narrowly, as ruff does",
+    organize_imports_desc(false),
+    "Organize imports"
+  )
+  offered = { "quickfix", "notebook.source.organizeImports", "source.organizeImportsLater" }
+  T.eq("and for no kind that only looks like it", organize_imports_desc(false), nil)
 end)
 
 T.case("moving lines", function()

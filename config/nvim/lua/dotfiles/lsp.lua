@@ -60,6 +60,11 @@ local action_keys = {
   { "<leader>lR", "<cmd>lsp restart<CR>", "Restart LSP" },
 }
 
+-- why: ruff and others offer a narrower kind, such as source.organizeImports.ruff
+local function organizes(kind)
+  return kind == "source.organizeImports" or vim.startswith(kind, "source.organizeImports.")
+end
+
 local function organize_imports(buf, client_id, map)
   local client = vim.lsp.get_client_by_id(client_id)
   local provider = client and client.server_capabilities.codeActionProvider
@@ -67,7 +72,7 @@ local function organize_imports(buf, client_id, map)
   local taken = vim.api.nvim_buf_call(buf, function()
     return vim.fn.maparg("<localleader>o", "n") ~= ""
   end)
-  if vim.tbl_contains(kinds, "source.organizeImports") and not taken then
+  if vim.iter(kinds):any(organizes) and not taken then
     map("<localleader>o", function()
       vim.lsp.buf.code_action({
         context = { only = { "source.organizeImports" }, diagnostics = {} },
