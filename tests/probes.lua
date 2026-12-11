@@ -1,17 +1,5 @@
 local P = {}
 
-function P.claude_stub(cmd)
-  local claude = require("claudecode")
-  claude.start()
-  require("claudecode.terminal").setup({}, cmd)
-  claude.is_claude_connected = function()
-    return true
-  end
-  claude._broadcast_at_mention = function()
-    return true, nil, { file_path = "x" }
-  end
-end
-
 function P.terminal_has(text)
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     local lines = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), " ")

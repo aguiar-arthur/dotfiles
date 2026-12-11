@@ -168,21 +168,6 @@ T.case("rumdl and every <Cmd> key", function()
   T.eq("every <Cmd> key runs a command that exists (LSP keys included)", unknown, {})
 end)
 
-T.case("Claude keys in the file tree", function()
-  vim.cmd("enew")
-  vim.bo.filetype = "snacks_picker_list"
-  T.eq(
-    "Claude: Space a b in the file tree adds the item under the cursor",
-    vim.fn.maparg("<leader>ab", "n", false, true).desc,
-    "Add the file under the cursor to Claude"
-  )
-  T.eq(
-    "Claude: Space a B in the file tree adds it to the last session",
-    vim.fn.maparg("<leader>aB", "n", false, true).desc,
-    "Add the file under the cursor to the last Claude session"
-  )
-end)
-
 T.case("Space d t", function()
   local todo = vim.iter(T.config("plugins/editor.lua")):find(function(spec)
     return spec[1] == "folke/todo-comments.nvim"

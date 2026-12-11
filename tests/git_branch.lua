@@ -13,7 +13,7 @@ local git_repo = G.git_repo
 local write = G.write
 local real_review = G.real_review
 
-T.case("git: Space g V, again for its commits, and Space a V", function()
+T.case("git: Space g V, and again for its commits", function()
   reset()
   local dir = vim.fn.resolve(T.dir())
   local git = git_repo(dir)
@@ -123,23 +123,6 @@ T.case("git: Space g V, again for its commits, and Space a V", function()
     { true, head }
   )
   git("update-ref", "refs/remotes/origin/main", fork)
-  local git_c = "git -C " .. vim.fn.shellescape(dir)
-  T.eq("git: Space a V points Claude at the branch's diff", {
-    compare.prompt({ base = "origin/main", dir = dir }, ""),
-    compare.prompt({ base = "origin/main", dir = dir, committed = true }, "Is it safe?"),
-  }, {
-    ("About this branch against origin/main (fork point %s): `%s diff %s` shows its changes, uncommitted work included.\n%s"):format(
-      fork:sub(1, 7),
-      git_c,
-      fork:sub(1, 12),
-      "Review it: point out bugs, risky changes and missing tests, each with its file and line."
-    ),
-    ("About this branch against origin/main (fork point %s): `%s diff %s HEAD` shows its changes, committed only.\nIs it safe?"):format(
-      fork:sub(1, 7),
-      git_c,
-      fork:sub(1, 12)
-    ),
-  })
   reset()
 end)
 

@@ -8,7 +8,7 @@ are in [map](map.md).
 ## Language
 
 - **part**: one folder in `macos/` (`nvim`, `terminal`, `tmux`, `apps`) with its own
-  `Brewfile`, `install.sh` and (all but apps) `link.sh`; it installs alone, so a machine whose
+  `Brewfile`, `install.sh` and `link.sh`; it installs alone, so a machine whose
   shell and terminal must stay as they are runs only `macos/nvim/install.sh` (and
   `macos/tmux/install.sh` for tmux, which is a part of its own for that reason).
 - **step**: one of `brew`, `link`, `whichkey`, `nvim` in a part's `install.sh`; a failed step does
@@ -36,7 +36,7 @@ modules (TeX Live's needs `YAML::Tiny`), first on `PATH`.
 Each `link.sh` links its files, moving what was there to `<name>.bak.<timestamp>` beside it (the
 three newest are kept). The terminal part adds one marked block (`# >>> dotfiles >>>`) to
 `~/.zshrc` that
-sources `dotfiles.zsh`. Lines start with `ok` when nothing changed. `macos/nvim/link.sh` merges the
+sources `dotfiles.zsh`. Lines start with `ok` when nothing changed. `macos/apps/link.sh` merges the
 rules of `config/claude/deny.json` into `permissions.deny` of `~/.claude/settings.json` (Claude
 Code writes that file itself, so it is not linked): only missing rules, other keys kept, a non-JSON
 file left alone; a rule removed from `deny.json` stays until removed by hand.

@@ -5,65 +5,6 @@ roundtrip() {
   probe "$1: closing returns to the window it came from" 'vim.api.nvim_get_current_win() == vim.g.home and vim.fn.mode() == "n" and 1 or 0' 1 10
 }
 
-claude_stub() {
-  send ":lua P.claude_stub(\"${1:-sleep 600}\")<CR>"
-}
-
-test_claude() {
-  start_nvim "$PROJ" look.lua
-  claude_stub
-  keys V j Space a s
-  probe "Space a s opens Claude with the cursor in it, in terminal mode" 'vim.fn.mode() .. vim.bo.buftype' tterminal 20
-  keys C-\\ C-n
-  keys q
-  probe "q hides Claude and returns to the code in normal mode" 'vim.fn.mode() .. vim.bo.buftype' n 5
-  keys C-w v
-  set_home
-  roundtrip "Space t f" "t f" "C-\\ C-n q"
-  roundtrip "Space a c" "a c" "C-\\ C-n q"
-  keys C-w l
-  set_home
-  roundtrip "Space t f (other window)" "t f" "C-\\ C-n q"
-  roundtrip "Space a c (other window)" "a c" "C-\\ C-n q"
-  keys Space o p
-  probe "the file tree takes the cursor" 'vim.bo.filetype' snacks_picker_list 15
-  set_home
-  local running='require("claudecode.terminal").get_active_terminal_bufnr() and 1 or 0'
-  keys Space a b
-  probe "Space a b in the tree starts Claude" "$running" 1 20
-  probe "and keeps the cursor in the tree, in normal mode" 'vim.bo.filetype .. vim.fn.mode()' snacks_picker_listn 5
-  keys Space a c
-  probe "Space a c hides it, still in the tree" 'vim.bo.filetype' snacks_picker_list 5
-  keys Space a B
-  probe "Space a B in the tree keeps the cursor there too" 'vim.bo.filetype .. vim.fn.mode()' snacks_picker_listn 10
-  keys Space a c
-  keys q
-  keys Space a c
-  probe "Claude opens before a resize" 'vim.bo.buftype' terminal 10
-  resize 120 30
-  probe "Claude refits a smaller terminal" 'math.abs(vim.api.nvim_win_get_width(0) - 110) <= 2 and 1 or 0' 1 10
-  resize 200 50
-  probe "and a larger one" 'math.abs(vim.api.nvim_win_get_width(0) - 184) <= 2 and 1 or 0' 1 10
-  stop_nvim
-}
-
-test_claude_notices() {
-  printf '%s\n' "sleep 3; printf '\\033]9;needs you\\007'; sleep 600" >"$T/osc.sh"
-  start_nvim "$PROJ" look.lua
-  claude_stub "sh $T/osc.sh"
-  keys Space a c
-  wait_for 'vim.bo.buftype' terminal 10
-  keys C-\\ C-n q
-  probe "a message from a hidden Claude is notified" "$(notified "needs you")" 1 20
-  stop_nvim
-  start_nvim "$PROJ" look.lua
-  claude_stub "sleep 2"
-  keys Space a c
-  keys C-\\ C-n q
-  probe "a hidden Claude that exits is notified" "$(notified "Claude exited")" 1 20
-  stop_nvim
-}
-
 test_terminals() {
   start_nvim "$PROJ" look.lua
   set_home
@@ -88,6 +29,10 @@ test_terminals() {
   probe "Space t v: a terminal 60 columns wide in terminal mode" 'vim.fn.mode() == "t" and vim.api.nvim_win_get_width(0) == 60 and 1 or 0' 1 20
   keys C-_
   probe "C-/ hides the terminal from terminal mode" "$HOME_BACK" 1 10
+  keys C-w v
+  keys C-w l
+  set_home
+  roundtrip "Space t f from another window" "t f" "C-\\ C-n q"
   stop_nvim
 }
 

@@ -13,7 +13,7 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Context | Doc | Owns |
 |---|---|---|
 | Core | [docs/core.md](docs/core.md) | startup, `settings.lua` / `local.lua` / `.nvim.lua`, options, global keys, autocmds, `<leader>u` toggles, treesitter, look, spell |
-| Workspace | [docs/workspace.md](docs/workspace.md) | Snacks pickers, file tree, terminals, sessions, flash, mini.*, grug-far, completion, `<leader>cs`, Claude Code |
+| Workspace | [docs/workspace.md](docs/workspace.md) | Snacks pickers, file tree, terminals, sessions, flash, mini.*, grug-far, completion, `<leader>cs` |
 | Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python, Clojure |
 | Git | [docs/git.md](docs/git.md) | gitsigns, codediff review, lazygit, git pickers, jumps from a review |
 | LaTeX | [docs/latex.md](docs/latex.md) | vimtex, texlab, latexmkrc, the PDF viewer |
@@ -48,6 +48,7 @@ windows/       check-health.ps1, collect-diagnostics.ps1: standalone, never inst
 
 ## Rules
 
+- **No AI helpers in the editor**: no assistant, chat or AI completion plugin.
 - **Simple first.** No health checks, no doctor, no flags, no tests beyond `tests/nvim.sh`, no
   CI beyond the security workflows and the quick tests. A part of `macos/` runs on its own on a
   machine where the rest must stay untouched, so no script takes an argument. Scripts are

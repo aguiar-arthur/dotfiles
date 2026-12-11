@@ -183,12 +183,12 @@ quick() {
   lua_check "code: the project's command and LSP progress" code.lua
   lua_check "code: python in every tool, debugpy" code_python.lua
   lua_check "code: clojure-lsp, the REPL, its tests" code_clojure.lua
-  lua_check "workspace: the float style, Claude" workspace.lua
+  lua_check "workspace: the float style, picker keys, waiting" workspace.lua
   lua_check "git: review tabs, Space b d and the tab line" git_tabs.lua
   lua_check "git: the two sides of a diff stay aligned" git_diff.lua
   lua_check "git: log and pull request pickers, the base branch" git_pickers.lua
   lua_check "git: what a review shows and how much was seen" git_review.lua
-  lua_check "git: hunks of new files, secrets never sent" git_hunks.lua
+  lua_check "git: hunks of new files" git_hunks.lua
   lua_check "git: Space g V and reviewing a pull request" git_branch.lua
   lua_check "Space u toggles, also beside a codediff review" toggles.lua
   lua_check "]e, the TeX, Clojure and Markdown keys, the preview, gq and the gr keys" keys.lua
@@ -246,8 +246,6 @@ full() {
   test_windows
   test_terminals
   test_tree_and_pickers
-  test_claude
-  test_claude_notices
   test_sessions
   test_lua
   test_run

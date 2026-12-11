@@ -59,9 +59,6 @@ function M.refresh_base(base, dir)
   )
 end
 
-local BRANCH_QUESTION =
-  "Review it: point out bugs, risky changes and missing tests, each with its file and line."
-
 local function branch()
   local here = vim.api.nvim_get_current_tabpage()
   local shown = review.is(here) and session.revisions(here)
@@ -72,7 +69,6 @@ local function branch()
   return {
     base = base,
     dir = dir,
-    committed = review.is(here) and review.label(here) == base .. "...HEAD",
     working = review.is(here) and review.label(here) == base .. "...",
   }
 end
@@ -101,37 +97,6 @@ function M.origin()
     vim.cmd.CodeDiff("-C", this.dir, this.base .. "...")
   end
   M.refresh_base(this.base, this.dir)
-end
-
-function M.prompt(this, question)
-  local fork = repo.fork(this.dir, this.base)
-  local root = repo.run("-C", this.dir, "rev-parse", "--show-toplevel")
-  if not (fork and root) then
-    return nil
-  end
-  local git = vim.fs.normalize(root) == vim.fs.normalize(vim.fn.getcwd()) and "git"
-    or "git -C " .. vim.fn.shellescape(root)
-  local diff = ("%s diff %s%s"):format(git, fork:sub(1, 12), this.committed and " HEAD" or "")
-  return ("About this branch against %s (fork point %s): `%s` shows its changes%s.\n%s"):format(
-    this.base,
-    repo.short(fork),
-    diff,
-    this.committed and ", committed only" or ", uncommitted work included",
-    question and vim.trim(question) ~= "" and question or BRANCH_QUESTION
-  )
-end
-
-function M.ask()
-  local this = branch()
-  if not this then
-    return
-  end
-  vim.ui.input({ prompt = "Ask Claude about this branch: " }, function(question)
-    local prompt = question and M.prompt(this, question)
-    if prompt then
-      require("dotfiles.claude").send(prompt)
-    end
-  end)
 end
 
 function M.commits()

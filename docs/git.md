@@ -84,8 +84,6 @@ give `git_branches` a `confirm` (its own checks out).
 - `<leader>gH` lists every hunk (`git diff` over the review's revisions, listed files only) with a
   preview; a block of git's with unchanged lines inside is one hunk per change, as codediff counts
   them, and an untracked file is one hunk. Enter jumps with `jump_to`, then `zv` and `zz`.
-- A new or deleted file shows one side, with no changes for codediff: `Space a h` sends the whole
-  file (`session.single`), cut at 400 lines.
 - `+` / `-` gutter signs and colored line numbers mark changed rows. `<leader>gw` ignores
   whitespace from the next file rendered.
 
@@ -98,7 +96,6 @@ is no longer the fork point, it reviews the work against the new one instead. It
 the file's repository. A review against the working tree (`gV`, `gD`) loads the listed files not open
 (`git/preload.lua`, one per loop, at most 60, unlisted) so `✗N` covers the branch; they are unloaded
 when the review closes or is replaced by a review of commits, unless opened or changed.
-`<leader>aV` asks Claude about the branch with the base, fork point and the `git diff` command.
 
 ### Pull requests
 

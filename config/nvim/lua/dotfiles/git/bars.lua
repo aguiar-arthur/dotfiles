@@ -26,7 +26,7 @@ local function scoped(node)
   return false
 end
 
-function M.scope(win)
+local function scope_at(win)
   local buf = vim.api.nvim_win_get_buf(win)
   local ok, parser = pcall(vim.treesitter.get_parser, buf)
   if not (ok and parser) then
@@ -96,7 +96,7 @@ function M.render()
   elseif target and target ~= "" and side.revision then
     text, detail = target, " @ " .. text
   end
-  local scope = M.scope(win)
+  local scope = scope_at(win)
   if scope then
     detail = detail .. " · " .. scope
   end

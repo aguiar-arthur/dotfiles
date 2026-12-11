@@ -72,7 +72,7 @@ T.case("git: a native diff stays aligned too", function()
     return vim.lsp.codelens.is_enabled()
   end
   open_diff()
-  T.eq("git: lenses go off with a diff, as Claude's proposals are", lens_becomes(false), false)
+  T.eq("git: lenses go off with a :diffthis", lens_becomes(false), false)
   vim.cmd("diffoff!")
   T.eq("git: and come back without one", lens_becomes(true), true)
   vim.cmd("only")

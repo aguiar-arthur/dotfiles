@@ -278,38 +278,6 @@ T.case("git: folds, scope, totals, hiding and the hunk picker", function()
     }).str,
     " new working tree · parse  hunk 1/1"
   )
-  T.eq(
-    "git: the hunk under the cursor, as a question for Claude",
-    hunks.prompt(tab, modified),
-    table.concat({
-      "About this change in r.lua (parse), from the review origin/main...:",
-      "```diff",
-      "-  local v15 = 15",
-      "+  local v15 = 150",
-      "```",
-      "Explain this change and point out anything wrong with it.",
-    }, "\n")
-  )
-  local asked
-  T.stub(require("dotfiles.claude"), "send", function(prompt)
-    asked = prompt
-  end)
-  T.stub(vim.ui, "input", function(_, done)
-    done("is 150 right?")
-  end)
-  hunks.ask()
-  T.eq(
-    "git: Space a h sends it with your question",
-    vim.endswith(asked or "", "\nis 150 right?"),
-    true
-  )
-  vim.api.nvim_win_set_cursor(modified, { 1, 0 })
-  capture(function()
-    hunks.ask()
-  end)
-  T.eq("git: off a hunk it says so", G.warned, "The cursor is on no hunk of a review")
-  vim.api.nvim_win_set_cursor(modified, { 15, 0 })
-
   local listed
   hunks.list(tab, function(found)
     listed = found
