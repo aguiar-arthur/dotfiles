@@ -52,6 +52,7 @@ test_org_present() {
   probe ",p presents from the slide under the cursor, counting the cover" "$count" '2 / 3'
   probe "the presentation hides the statusline" 'vim.o.laststatus' 0
   probe "it leaves a margin above the slide" 'vim.api.nvim_win_get_config(0).row' 2
+  probe "and stops the cursor's smear, which would draw over the slide" 'tostring(require("smear_cursor").enabled)' false
   probe "the slide title's band keeps Dracula's pink over the plugin's default" 'string.format("%06x", vim.api.nvim_get_hl(0, { name = "OrgPresentTitle", link = false }).bg or 0)' ff79c6
   probe "the footer shows the time since it started" 'vim.inspect(vim.api.nvim_win_get_config(0).footer or ""):match("%d%d:%d%d") and 1 or 0' 1
   probe "a slide with #+PAUSE starts at its first step" "$dots" '●○'
@@ -90,6 +91,7 @@ test_org_present() {
   probe "q closes the list and stays in the presentation" "${titled/TITLE/Keys} .. vim.o.laststatus" '00'
   keys q
   probe "q ends it and brings the statusline back" 'vim.o.laststatus' 3
+  probe "and the cursor's smear" 'tostring(require("smear_cursor").enabled)' true
   probe "and tells others" '_G.slides_seen[#_G.slides_seen]' OrgPresentLeave3
   keys :OrgPresent Enter
   probe ":OrgPresent starts it too, at the slide under the cursor" "$count" '2 / 3'

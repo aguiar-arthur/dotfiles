@@ -71,6 +71,15 @@ return {
     "aguiar-arthur/org-present.nvim",
     ft = "org",
     cmd = "OrgPresent",
+    init = function()
+      vim.api.nvim_create_autocmd("User", {
+        group = vim.api.nvim_create_augroup("user_present_smear", { clear = true }),
+        pattern = { "OrgPresentEnter", "OrgPresentLeave" },
+        callback = function(ev)
+          require("dotfiles.org").hold_smear(ev.match == "OrgPresentEnter")
+        end,
+      })
+    end,
     keys = {
       {
         "<localleader>p",

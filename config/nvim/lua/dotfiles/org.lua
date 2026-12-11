@@ -45,6 +45,22 @@ function M.in_folder(path, pick)
   pick(path)
 end
 
+local smeared
+
+-- why: smear-cursor draws a cursor of its own, over slides that hide the real one
+function M.hold_smear(presenting)
+  local smear = package.loaded.smear_cursor
+  if not smear then
+    return
+  end
+  if presenting then
+    smeared = smear.enabled
+    smear.enabled = false
+  elseif smeared then
+    smear.enabled = true
+  end
+end
+
 function M.run_block()
   local row = vim.api.nvim_win_get_cursor(0)[1]
   local first, last = M.block(0, row)

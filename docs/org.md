@@ -31,6 +31,7 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   run and clear keys are `,be` / `,bc` (so inside a presentation they use its runners, not sniprun),
   and `theme.lua` sets the `OrgPresent*` groups whose Dracula color differs from the one it derives
   from the theme; ours win.
+  smear-cursor draws a cursor of its own, so it is off while presenting (`dotfiles/org.lua`).
   `org.present_title_font` (the terminal's JetBrains Mono, from the terminal part's Brewfile) draws
   titles and headings large, as pictures made by `magick`; without that file, or where pictures do
   not show, they stay text.
