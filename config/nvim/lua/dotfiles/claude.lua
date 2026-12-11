@@ -88,25 +88,15 @@ function M.send(prompt)
   if not terminal.get_active_terminal_bufnr() then
     terminal.toggle_open_no_focus({})
   end
-  local timer, waited = assert(vim.uv.new_timer()), 0
-  timer:start(
-    POLL_MS,
-    POLL_MS,
-    vim.schedule_wrap(function()
-      waited = waited + POLL_MS
-      local connected = claudecode.is_claude_connected()
-      if not connected and waited < START_TIMEOUT_MS then
-        return
-      end
-      timer:stop()
-      timer:close()
-      if not connected then
-        vim.notify("Claude did not start; nothing was sent", vim.log.levels.WARN)
-        return
-      end
-      vim.defer_fn(deliver, claudecode.state.config.connection_wait_delay or 0)
-    end)
-  )
+  require("dotfiles.poll").until_answer(POLL_MS, START_TIMEOUT_MS, function()
+    return claudecode.is_claude_connected() or nil
+  end, function(connected)
+    if not connected then
+      vim.notify("Claude did not start; nothing was sent", vim.log.levels.WARN)
+      return
+    end
+    vim.defer_fn(deliver, claudecode.state.config.connection_wait_delay or 0)
+  end)
 end
 
 function M.mention()
@@ -114,11 +104,7 @@ function M.mention()
   if name == "" or vim.bo.buftype ~= "" then
     return nil
   end
-  local first, last = vim.fn.line("."), vim.fn.line(".")
-  if vim.fn.mode():find("^[vV\22]") then
-    first, last = math.min(vim.fn.line("v"), last), math.max(vim.fn.line("v"), last)
-    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false)
-  end
+  local first, last = require("dotfiles.selection").lines()
   local path = vim.fn.fnamemodify(name, ":.")
   return first == last and ("@%s#L%d"):format(path, first)
     or ("@%s#L%d-%d"):format(path, first, last)

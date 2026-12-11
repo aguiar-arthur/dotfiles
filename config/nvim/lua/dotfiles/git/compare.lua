@@ -4,8 +4,6 @@ local session = require("dotfiles.git.session")
 
 local M = {}
 
-local NETWORK_TIMEOUT_MS = 15000
-
 local marks_base
 
 local function revision(item)
@@ -38,21 +36,21 @@ end
 
 function M.refresh_base(base, dir)
   local remote, branch = base:match("^([^/]+)/(.+)$")
-  local before = remote and repo.run("-C", dir, "merge-base", base, "HEAD")
+  local before = remote and repo.fork(dir, base)
   if not before then
     return
   end
   vim.system(
     { "git", "-C", dir, "fetch", "--quiet", "--no-tags", remote, branch },
-    { text = true, timeout = NETWORK_TIMEOUT_MS },
+    { text = true, timeout = repo.NETWORK_TIMEOUT_MS },
     vim.schedule_wrap(function(result)
-      local after = result.code == 0 and repo.run("-C", dir, "merge-base", base, "HEAD")
+      local after = result.code == 0 and repo.fork(dir, base)
       if after and after ~= before then
         vim.notify(
           ("%s moved: this branch now forks from %s, not %s; Space g V again reviews against it"):format(
             base,
-            after:sub(1, 7),
-            before:sub(1, 7)
+            repo.short(after),
+            repo.short(before)
           ),
           vim.log.levels.WARN
         )
@@ -81,7 +79,7 @@ end
 
 local function moved(this)
   local shown = session.revisions(vim.api.nvim_get_current_tabpage())
-  local fork = repo.run("-C", this.dir, "merge-base", this.base, "HEAD")
+  local fork = repo.fork(this.dir, this.base)
   return shown ~= nil and fork ~= nil and shown.base ~= fork
 end
 
@@ -91,7 +89,7 @@ function M.origin()
     return
   end
   if this.working and not moved(this) then
-    local fork = repo.run("-C", this.dir, "merge-base", this.base, "HEAD")
+    local fork = repo.fork(this.dir, this.base)
     local head = repo.run("-C", this.dir, "rev-parse", "HEAD")
     if fork and head then
       review.expect(this.base .. "...HEAD")
@@ -106,7 +104,7 @@ function M.origin()
 end
 
 function M.prompt(this, question)
-  local fork = repo.run("-C", this.dir, "merge-base", this.base, "HEAD")
+  local fork = repo.fork(this.dir, this.base)
   local root = repo.run("-C", this.dir, "rev-parse", "--show-toplevel")
   if not (fork and root) then
     return nil
@@ -116,7 +114,7 @@ function M.prompt(this, question)
   local diff = ("%s diff %s%s"):format(git, fork:sub(1, 12), this.committed and " HEAD" or "")
   return ("About this branch against %s (fork point %s): `%s` shows its changes%s.\n%s"):format(
     this.base,
-    fork:sub(1, 7),
+    repo.short(fork),
     diff,
     this.committed and ", committed only" or ", uncommitted work included",
     question and vim.trim(question) ~= "" and question or BRANCH_QUESTION
@@ -153,7 +151,7 @@ function M.toggle_marks()
     return
   end
   local base, dir = repo.base()
-  local fork = base and repo.run("-C", dir, "merge-base", base, "HEAD")
+  local fork = base and repo.fork(dir, base)
   if fork then
     marks_base = base
     gitsigns.change_base(fork, true)

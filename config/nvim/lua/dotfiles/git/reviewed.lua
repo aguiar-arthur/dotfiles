@@ -4,14 +4,8 @@ local session = require("dotfiles.git.session")
 
 local M = {}
 
-M.NETWORK_TIMEOUT_MS = 15000
-
 local function ref(number, kind)
   return ("refs/pr-review/%d/%s"):format(number, kind)
-end
-
-local function short(commit)
-  return commit:sub(1, 7)
 end
 
 local function rev(dir, name)
@@ -37,18 +31,11 @@ function M.target(number, slug, dir, callback)
   if vim.fn.executable("gh") ~= 1 then
     return callback(nil)
   end
-  local command = { "gh", "pr", "view", tostring(number), "--json", "baseRefName,headRefOid" }
+  local args = { "pr", "view", tostring(number), "--json", "baseRefName,headRefOid" }
   if slug then
-    vim.list_extend(command, { "--repo", slug })
+    vim.list_extend(args, { "--repo", slug })
   end
-  vim.system(
-    command,
-    { text = true, cwd = dir, timeout = M.NETWORK_TIMEOUT_MS },
-    vim.schedule_wrap(function(result)
-      local ok, data = pcall(vim.json.decode, result.stdout or "")
-      callback(result.code == 0 and ok and type(data) == "table" and data or nil)
-    end)
-  )
+  repo.gh(args, dir, callback)
 end
 
 function M.fetch(number, dir, slug, callback)
@@ -71,8 +58,8 @@ function M.fetch(number, dir, slug, callback)
     return finish(nil)
   end
   vim.defer_fn(function()
-    finish(nil, "no answer in " .. M.NETWORK_TIMEOUT_MS / 1000 .. " s")
-  end, M.NETWORK_TIMEOUT_MS)
+    finish(nil, "no answer in " .. repo.NETWORK_TIMEOUT_MS / 1000 .. " s")
+  end, repo.NETWORK_TIMEOUT_MS)
   M.target(number, slug, root, function(github)
     github = github or {}
     local options = { remote = remote(root, slug), base = github.baseRefName }
@@ -90,7 +77,7 @@ function M.fetch(number, dir, slug, callback)
           vim.notify(
             ("PR #%d: GitHub has not caught up with its last push, this shows %s"):format(
               number,
-              short(shown)
+              repo.short(shown)
             ),
             vim.log.levels.WARN
           )
@@ -181,7 +168,7 @@ function M.since(number, dir, slug)
     if not pr then
       return
     end
-    local nothing = ("Nothing new in PR #%d since %s"):format(number, short(last))
+    local nothing = ("Nothing new in PR #%d since %s"):format(number, repo.short(last))
     if pr.shown == last then
       return vim.notify(nothing)
     end
@@ -190,7 +177,7 @@ function M.since(number, dir, slug)
       return record(pr, nothing)
     end
     review.expect(
-      ("PR #%d since %s%s"):format(number, short(last), note),
+      ("PR #%d since %s%s"):format(number, repo.short(last), note),
       { number = number, fork = pr.fork }
     )
     vim.cmd.CodeDiff(rev(dir, from), pr.shown)
@@ -207,7 +194,7 @@ function M.mark(tab)
     dir = shown.root,
     shown = shown.target,
     fork = pr.fork or shown.base,
-  }, ("PR #%d reviewed up to %s"):format(pr.number, short(shown.target)))
+  }, ("PR #%d reviewed up to %s"):format(pr.number, repo.short(shown.target)))
 end
 
 return M

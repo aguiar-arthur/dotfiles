@@ -34,11 +34,7 @@ function M.browse()
     vim.notify("This repository has no origin", vim.log.levels.WARN)
     return
   end
-  local first, last = vim.fn.line("."), vim.fn.line(".")
-  if vim.fn.mode():find("[vV]") then
-    first, last = math.min(vim.fn.line("v"), last), math.max(vim.fn.line("v"), last)
-    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false)
-  end
+  local first, last = require("dotfiles.selection").lines()
   vim.ui.open(require("snacks.gitbrowse").get_url(M.web_url(remote), {
     commit = commit,
     file = side.path,

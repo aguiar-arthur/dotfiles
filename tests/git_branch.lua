@@ -410,7 +410,7 @@ T.case("git: what of a pull request was reviewed", function()
     { ran, said },
     { nil, "Could not fetch PR #7" }
   )
-  T.stub(reviewed, "NETWORK_TIMEOUT_MS", 50)
+  T.stub(require("dotfiles.git.repo"), "NETWORK_TIMEOUT_MS", 50)
   T.stub(require("codediff.core.pull_request"), "fetch", function() end)
   local late
   run(reviewed.fetch, 7, work, "o/r", function(pr)

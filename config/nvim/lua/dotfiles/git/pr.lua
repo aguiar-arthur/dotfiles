@@ -3,8 +3,6 @@ local reviewed = require("dotfiles.git.reviewed")
 
 local M = {}
 
-local NETWORK_TIMEOUT_MS = 15000
-
 function M.review(picker, item)
   picker:close()
   if item and item.number then
@@ -44,20 +42,13 @@ end
 function M.comments()
   with_gh(function()
     local dir = repo.dir()
-    local command = { "gh", "pr", "view", "--json", "number" }
-    local options = { text = true, cwd = dir, timeout = NETWORK_TIMEOUT_MS }
-    vim.system(
-      command,
-      options,
-      vim.schedule_wrap(function(result)
-        local ok, data = pcall(vim.json.decode, result.stdout or "")
-        if result.code == 0 and ok and data.number then
-          Snacks.picker.gh_diff({ pr = data.number, cwd = dir })
-        else
-          vim.notify("This branch has no pull request", vim.log.levels.WARN)
-        end
-      end)
-    )
+    repo.gh({ "pr", "view", "--json", "number" }, dir, function(data)
+      if data and data.number then
+        Snacks.picker.gh_diff({ pr = data.number, cwd = dir })
+      else
+        vim.notify("This branch has no pull request", vim.log.levels.WARN)
+      end
+    end)
   end)
 end
 

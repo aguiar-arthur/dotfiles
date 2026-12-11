@@ -70,38 +70,26 @@ local function job_running(buf)
 end
 
 function M.connect_when_ready(port_file, buf)
-  local timer = assert(vim.uv.new_timer())
-  local waited = 0
-  starting[port_file] = timer
-  timer:start(
-    M.poll,
-    M.poll,
-    vim.schedule_wrap(function()
-      if timer:is_closing() then
-        return
-      end
-      if starting[port_file] ~= timer then
-        return timer:close()
-      end
-      waited = waited + M.poll
-      if vim.uv.fs_stat(port_file) then
-        timer:close()
-        starting[port_file] = nil
-        connect()
-      elseif not job_running(buf) then
-        timer:close()
-        starting[port_file] = nil
-        vim.notify("The REPL stopped before it was ready", vim.log.levels.ERROR)
-      elseif waited >= M.limit then
-        timer:close()
-        starting[port_file] = nil
-        vim.notify(
-          ("The REPL did not start within %g minutes"):format(M.limit / 60000),
-          vim.log.levels.ERROR
-        )
-      end
-    end)
-  )
+  starting[port_file] = require("dotfiles.poll").until_answer(M.poll, M.limit, function()
+    if vim.uv.fs_stat(port_file) then
+      return "ready"
+    end
+    if not job_running(buf) then
+      return "stopped"
+    end
+  end, function(answer)
+    starting[port_file] = nil
+    if answer == "ready" then
+      connect()
+    elseif answer == "stopped" then
+      vim.notify("The REPL stopped before it was ready", vim.log.levels.ERROR)
+    else
+      vim.notify(
+        ("The REPL did not start within %g minutes"):format(M.limit / 60000),
+        vim.log.levels.ERROR
+      )
+    end
+  end)
 end
 
 local function when_port_answers(port_file, callback)
@@ -196,7 +184,10 @@ function M.stop_repl()
     return
   end
   local port_file = root .. "/.nrepl-port"
-  starting[port_file] = nil
+  if starting[port_file] then
+    starting[port_file]()
+    starting[port_file] = nil
+  end
   terminals[root] = nil
   disconnect(port_file)
   require("dotfiles.buffers").close_terminal(term.buf)

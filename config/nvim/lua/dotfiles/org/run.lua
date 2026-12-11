@@ -99,9 +99,7 @@ function M.run(first, last)
 end
 
 function M.run_selection()
-  local from, to = vim.fn.line("v"), vim.fn.line(".")
-  vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
-  M.run(math.min(from, to), math.max(from, to))
+  M.run(require("dotfiles.selection").lines())
 end
 
 function M.run_block()

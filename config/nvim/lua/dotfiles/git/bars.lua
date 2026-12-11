@@ -1,3 +1,4 @@
+local repo = require("dotfiles.git.repo")
 local review = require("dotfiles.git.review")
 local session = require("dotfiles.git.session")
 
@@ -60,9 +61,7 @@ local function describe(side, buf)
   if rev == ":0" then
     return "staged"
   end
-  return (rev:gsub("%x%x%x%x%x%x%x+", function(commit)
-    return commit:sub(1, 7)
-  end))
+  return (rev:gsub("%x%x%x%x%x%x%x+", repo.short))
 end
 
 local function hunk(tab, win, which)
