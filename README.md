@@ -225,16 +225,16 @@ installed; Lua runs inside Neovim); `,bc` clears it.
 [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim), from the one under the
 cursor: each top-level `*` headline is a slide, with code on a shaded panel and pictures centered,
 in your color scheme's colors. In Ghostty its title is drawn three rows tall and its `**` headings
-two, in JetBrains Mono (`org.present_title_font`); elsewhere the title sits on a band with a
-shadow. LaTeX math (`$…$`, `\[…\]`, `\begin{align}`) and diagrams (`\begin{tikzpicture}`) are drawn
-in Ghostty, and show as text elsewhere. `#+TITLE`, `#+AUTHOR` and `#+DATE` make a cover, larger
-still in Ghostty, a `#+PAUSE` line reveals a slide in steps, and a `:NOTES:` drawer holds speaker notes (`N`). `n` / `p` move, `5G`
-jumps, `o` picks a slide by its title, `Tab` / `Shift-Tab` go from block to block, `T` switches
-titles between large and text, `,be` runs the block under the cursor and shows its output in its
-panel (`,bc` clears it), `e` edits the slide, `?` lists the keys and `q` ends it; the footer shows the
-time, the progress and `3 / 12`. Over SSH or in a terminal without pictures, titles and pictures
-fall back to text and the rest looks the same; make the font bigger with `Cmd +`. Writing a deck,
-runners and colors: `:help org-present`.
+two, in JetBrains Mono (`org.present_title_font`); elsewhere the title sits on a band with a shadow.
+LaTeX math (`$…$`, `\[…\]`, `\begin{align}`) and diagrams (`\begin{tikzpicture}`) are drawn in
+Ghostty, and show as text elsewhere. `#+TITLE`, `#+AUTHOR` and `#+DATE` make a cover, larger still
+in Ghostty, a `#+PAUSE` line reveals a slide in steps, and a `:NOTES:` drawer holds speaker notes
+(`N`). `n` / `p` move, `5G` jumps, `o` picks a slide by its title, `Tab` / `Shift-Tab` go from block
+to block, `T` switches titles between large and text, `,be` runs the block under the cursor and
+shows its output in its panel (`,bc` clears it), `e` edits the slide, `?` lists the keys and `q`
+ends it; the footer shows the time, the progress and `3 / 12`. Over SSH or in a terminal without
+pictures, titles and pictures fall back to text and the rest looks the same; make the font bigger
+with `Cmd +`. Writing a deck, runners and colors: `:help org-present`.
 
 ## Shell, prompt and terminal
 
