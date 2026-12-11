@@ -18,6 +18,18 @@ function M.expect(label, pr)
   expected_history = vim.fn.histnr("cmd")
 end
 
+---Runs a CodeDiff command whose review is labeled `label`.
+function M.open(command, label)
+  M.expect(label)
+  vim.cmd(command)
+end
+
+-- why: typed by an expression mapping, so the command gets the selection's range
+function M.selected_history()
+  M.expect("lines history")
+  return ":CodeDiff history<CR>"
+end
+
 function M.mark(tab, mode)
   if vim.fn.histnr("cmd") ~= expected_history then
     M.expect(nil)

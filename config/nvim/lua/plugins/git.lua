@@ -16,8 +16,7 @@ end
 
 local function review(command, label)
   return function()
-    require("dotfiles.git.review").expect(label)
-    vim.cmd(command)
+    require("dotfiles.git.review").open(command, label)
   end
 end
 
@@ -132,10 +131,7 @@ return {
       },
       {
         "<leader>gL",
-        function()
-          require("dotfiles.git.review").expect("lines history")
-          return ":CodeDiff history<CR>"
-        end,
+        git_action("review", "selected_history"),
         mode = "x",
         expr = true,
         desc = "Lines history (review)",
