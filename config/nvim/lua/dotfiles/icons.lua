@@ -1,5 +1,8 @@
 local M = {}
 
+-- The two halves that round the ends of a label in the statusline and tab line.
+M.PILL = { left = "\u{E0B6}", right = "\u{E0B4}" }
+
 M.SEVERITY = {
   [vim.diagnostic.severity.ERROR] = "✘",
   [vim.diagnostic.severity.WARN] = "▲",

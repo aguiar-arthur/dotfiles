@@ -113,6 +113,12 @@ local function org(colors)
     ["@org.agenda.scheduled_past"] = { fg = colors.orange },
     ["@org.agenda.deadline"] = { fg = colors.red },
     ["@org.agenda.today"] = { fg = colors.pink, bold = true },
+  }
+end
+
+-- What runs a block in a file, and what presents it as slides.
+local function slides(colors)
+  return {
     SniprunVirtualTextOk = { fg = colors.green, bg = colors.menu },
     SniprunVirtualTextErr = { fg = colors.red, bg = colors.menu },
     SniprunFloatingWinOk = { fg = colors.green },
@@ -145,7 +151,8 @@ function M.overrides(colors)
     diff(colors),
     floats(colors),
     bars(colors),
-    org(colors)
+    org(colors),
+    slides(colors)
   )
 end
 

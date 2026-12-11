@@ -1,7 +1,7 @@
 local M = {}
 
 local labeler
-local LEFT, RIGHT = "\u{E0B6}", "\u{E0B4}"
+local PILL = require("dotfiles.icons").PILL
 
 function M.set_labeler(fn)
   labeler = fn
@@ -45,12 +45,12 @@ function M.render()
     parts[#parts + 1] = ("%%%dT%s%s%%#%s# %s %s %s%s%%T"):format(
       vim.api.nvim_tabpage_get_number(tab),
       cap,
-      tab == current and LEFT or " ",
+      tab == current and PILL.left or " ",
       hl,
       icon,
       label,
       cap,
-      tab == current and RIGHT or " "
+      tab == current and PILL.right or " "
     )
   end
   return table.concat(parts) .. "%#TabLineFill#%T"

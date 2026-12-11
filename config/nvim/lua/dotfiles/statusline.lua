@@ -1,6 +1,6 @@
 local M = {}
 
-local LEFT, RIGHT = "\u{E0B6}", "\u{E0B4}"
+local PILL = require("dotfiles.icons").PILL
 
 local MODES = { "Normal", "Insert", "Visual", "Replace", "Command", "Other" }
 
@@ -59,9 +59,9 @@ function M.active()
   local mode, mode_hl = statusline.section_mode({ trunc_width = 120 })
   mode = mode:upper()
   return statusline.combine_groups({
-    cap(mode_hl, LEFT),
+    cap(mode_hl, PILL.left),
     { hl = mode_hl, strings = { mode } },
-    cap(mode_hl, RIGHT),
+    cap(mode_hl, PILL.right),
     {
       hl = "MiniStatuslineDevinfo",
       strings = {
@@ -82,7 +82,7 @@ function M.active()
         M.fileinfo(),
       },
     },
-    cap(mode_hl, LEFT),
+    cap(mode_hl, PILL.left),
     {
       hl = mode_hl,
       strings = {
@@ -90,7 +90,7 @@ function M.active()
         M.LOCATION,
       },
     },
-    cap(mode_hl, RIGHT),
+    cap(mode_hl, PILL.right),
   })
 end
 
