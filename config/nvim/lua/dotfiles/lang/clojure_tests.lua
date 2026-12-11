@@ -144,7 +144,7 @@ local function follow(log)
       vim.defer_fn(function()
         pending = false
         if vim.api.nvim_buf_is_valid(log) then
-          local root = vim.fs.root(log, { { "deps.edn", "project.clj", "bb.edn" } })
+          local root = require("dotfiles.lang.clojure").root(log)
           M.show(vim.api.nvim_buf_get_lines(log, 0, -1, false), root or vim.fn.getcwd())
         end
       end, 100)

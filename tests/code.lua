@@ -150,6 +150,16 @@ T.case("Clojure jack-in", function()
   )
 end)
 
+T.case("Clojure: the project of a file", function()
+  local clojure = require("dotfiles.lang.clojure")
+  local root = T.dir({ ["deps.edn"] = {}, ["mod/project.clj"] = {}, ["mod/src/a.clj"] = {} })
+  T.eq(
+    "clojure: a module's REPL is its own, not the root's",
+    clojure.root(root .. "/mod/src/a.clj"),
+    vim.fs.normalize(root .. "/mod")
+  )
+end)
+
 T.case("the project's command", function()
   local project = require("dotfiles.project")
   local function guess(files)

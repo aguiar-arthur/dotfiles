@@ -101,6 +101,7 @@ clojure-lsp gives navigation, rename, diagnostics and formatting. Conjure evalua
 `<)`, `,o` raises) and re-indents what a slurp or barf moves. Tab is `%` in Clojure only (normal,
 visual, operator): in tmux Tab and Ctrl-i are one key.
 
+A file's project is the nearest folder with `deps.edn`, `project.clj` or `bb.edn`.
 `,cj` starts an nREPL with cider-nrepl in a terminal below (`clojure` for `deps.edn`, `lein` for
 `project.clj`, else `bb nrepl-server 0` for `bb.edn`; `deps.edn` wins over `bb.edn`) and connects
 when `.nrepl-port` appears. A running REPL is only connected; a dead one's `.nrepl-port` is

@@ -60,8 +60,12 @@ end
 local starting = {}
 local terminals = {}
 
-local function project()
-  return vim.fs.root(0, { "deps.edn", "project.clj", "bb.edn" })
+-- why: nested, so the nearest project wins over a deps.edn further up
+local MARKERS = { { "deps.edn", "project.clj", "bb.edn" } }
+
+---@return string? the folder of the project `source` (a buffer or path) is in
+function M.root(source)
+  return vim.fs.root(source or 0, MARKERS)
 end
 
 local function job_running(buf)
@@ -111,7 +115,7 @@ local function when_port_answers(port_file, callback)
 end
 
 function M.jack_in()
-  local root = project()
+  local root = M.root()
   local cmd = root and M.repl_command(root)
   if not cmd then
     vim.notify("No deps.edn, project.clj or bb.edn above this file", vim.log.levels.ERROR)
@@ -148,7 +152,7 @@ function M.jack_in()
 end
 
 local function repl()
-  local root = project()
+  local root = M.root()
   local term = root and terminals[root]
   if term and term:buf_valid() then
     return term, root
