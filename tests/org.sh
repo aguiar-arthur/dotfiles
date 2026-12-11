@@ -51,7 +51,7 @@ test_org_run() {
 
 test_org_present() {
   printf '#+TITLE: Deck\n\n* First\n:NOTES:\nhello\n:END:\none\n#+PAUSE\ntwo\n#+begin_src bash\necho in-slide\n#+end_src\n\n* Second\n[[file:pic.png]]\n' >"$PROJ/deck.org"
-  cp "$DOT/docs/img/screenshot.png" "$PROJ/pic.png"
+  cp "$DOT/docs/img/slides.png" "$PROJ/pic.png"
   local count='vim.inspect(vim.api.nvim_win_get_config(0).footer or ""):match("%d+ / %d+")'
   local dots='vim.trim((vim.tbl_filter(function(c) return c[2] == "OrgPresentStep" end, vim.api.nvim_win_get_config(0).footer or {})[1] or { "" })[1])'
   local titled='#vim.tbl_filter(function(w) return vim.inspect(vim.api.nvim_win_get_config(w).title or ""):find("TITLE", 1, true) ~= nil end, vim.api.nvim_list_wins())'
