@@ -37,7 +37,7 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   `org.present_title_font` (the terminal's JetBrains Mono, from the terminal part's Brewfile) draws
   titles and headings large, as pictures made by `magick`; without that file, or where pictures do
   not show, they stay text. `org.present_math_scale` (1.5) draws display formulas and diagrams that
-  much larger than the text; formulas in a line stay one row tall.
+  much larger than the text; formulas in a line keep the text's size.
 - orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
   with the C compiler and waits for it.
 
@@ -74,9 +74,8 @@ run in its repository.
 - **The folder**: `org = { dir = … }` in `local.lua`.
 - **A language for `,be`**: its interpreter on `PATH`; sniprun options go in its spec in
   `plugins/org.lua`.
-- **A bigger font for a talk**: run `present` in a shell; it opens a Ghostty window with
-  `config/ghostty/presentation.ghostty` (font size 20, solid background) on top of the normal
-  config. The plugin knows nothing about it: it follows whatever size its terminal has.
+- **A bigger font for a talk**: run `present` in a shell, which opens its own Ghostty window (see
+  Install). The plugin follows whatever size its terminal has.
 - **The slides' size**: `org = { present_width = …, present_margin = … }` in `local.lua`, passed
   to the plugin's `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
 - **Formula size**: `org = { present_math_scale = … }` in `local.lua`; `1` is the text's size.
