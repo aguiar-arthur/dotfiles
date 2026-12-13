@@ -144,7 +144,7 @@ you read onto the new fork point and compares with the new head.
 ## Checks
 
 `tests/git_*.lua` (one per subject, sharing `git_lib.lua`), `toggles.lua`; full: `test_review`,
-`test_pr_review`, `test_lazygit` and `test_review_debug` in `tests/git.sh`. `tests/nvim.sh` prints
+`test_pr_review`, `test_review_key` and `test_review_debug` in `tests/git.sh`. `tests/nvim.sh` prints
 what each check covers.
 
 ## Changing it

@@ -51,8 +51,7 @@ Where a new check goes:
   helper goes in `tests/lib.sh`.
 - Split a file by sub-context when it grows and list it in the `for part in …` loop.
 - Wait for a signal (`wait_for`, `expect_screen`), not a `sleep`, except where Neovim shows
-  nothing to wait for. The test config pins lazygit to English. Each full test builds its own
-  repository (`review_repo`) and runs alone.
+  nothing to wait for. Each full test builds its own repository (`review_repo`) and runs alone.
 - tmux keys need an attached client (`script -q /dev/null tmux attach`) and `send-keys -K`. `-K`
   goes past a popup and acts on the wrong client: where a popup is involved, type into the
   terminal's input instead (`tmux_keys`).

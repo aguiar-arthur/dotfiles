@@ -149,49 +149,21 @@ test_pr_review() {
   stop_nvim
 }
 
-test_lazygit() {
-  local repo="$PROJ/lazygit" staged='vim.trim(vim.fn.system("git -C " .. vim.fn.getcwd() .. " diff --cached --name-only"))'
-  if ! have lazygit; then
-    skip "lazygit stage and commit" "lazygit not installed"
-    return
-  fi
-  review_repo lazygit
+test_review_key() {
+  local repo="$PROJ/reviewkey"
+  review_repo reviewkey
   printf 'a = 1\n\nb = 4\n' >"$repo/r.lua"
-  printf 'disableStartupPopups: true\nupdate:\n  method: never\ngui:\n  language: en\n' >"$T/lazygit.yml"
   printf 'z = 0\n' >"$repo/a.lua"
   start_nvim "$repo" r.lua
   keys Space g D
   probe "Space g D from a file opens the review on that file" 'vim.fn.fnamemodify(vim.fn.bufname(vim.fn.tabpagebuflist()[3]), ":t")' r.lua 20
   stop_nvim
   rm -f "$repo/a.lua"
-  LG_CONFIG_FILE="$T/lazygit.yml" start_nvim "$repo" other.txt
+  start_nvim "$repo" other.txt
   keys Space g D
   probe "Space g D reviews the working tree" 'vim.fn.tabpagenr("$")' 2 20
   keys Space g D
   probe "Space g D inside a review closes it" 'vim.fn.tabpagenr("$")' 1 10
-  keys Space g g
-  probe "lazygit opens in terminal mode" 'vim.fn.mode()' t 20
-  expect_screen "lazygit shows its file list" Files
-  keys j e
-  probe "lazygit: e opens the file in a new tab" 'vim.fn.expand("%:t") .. vim.fn.tabpagenr("$")' r.lua2 15
-  probe "lazygit: and that tab is in normal mode" 'vim.fn.mode()' n 5
-  stop_nvim
-  LG_CONFIG_FILE="$T/lazygit.yml" start_nvim "$repo" r.lua
-  keys C-w v
-  send ':lua vim.g.home = vim.api.nvim_get_current_win()<CR>'
-  keys Space g g
-  probe "lazygit opens in terminal mode" 'vim.fn.mode()' t 20
-  expect_screen "lazygit shows its file list" Files
-  keys Space
-  probe "lazygit: space stages the file" "$staged" r.lua 10
-  keys Space
-  probe "lazygit: space unstages it" "$staged" "" 10
-  keys Space c
-  expect_screen "lazygit asks for the commit summary" "Commit summary"
-  keys "commit in lazygit" Enter
-  probe "lazygit: c commits with a message" 'vim.trim(vim.fn.system("git -C " .. vim.fn.getcwd() .. " log -1 --format=%s"))' "commit in lazygit" 10
-  keys q
-  probe "lazygit: q returns to the window it came from, in normal mode" 'vim.api.nvim_get_current_win() == vim.g.home and vim.fn.mode() == "n" and 1 or 0' 1 10
   stop_nvim
 }
 
