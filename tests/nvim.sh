@@ -53,6 +53,15 @@ zsh_eza() {
   }
 }
 
+zsh_present() {
+  local said
+  said="$(zsh -f -c "source '$DOT/config/zsh/dotfiles.zsh'; open() { print -r -- \"\$*\"; }; present --fullscreen=true")" || return 1
+  [ "$said" = "-na Ghostty --args --config-file=$HOME/.config/ghostty/presentation.ghostty --fullscreen=true" ] || {
+    echo "present opens a new Ghostty with the profile and the flags it is given, not: $said"
+    return 1
+  }
+}
+
 zsh_fzf() {
   local rc="$DOT/config/zsh/dotfiles.zsh"
   zsh -f -i -c "source '$rc'; [[ \$(bindkey '^R') == *fzf-history-widget && \$(bindkey '^T') == *fzf-file-widget && \$(bindkey '\ec') == *fzf-cd-widget && \$FZF_DEFAULT_OPTS == *282a36* ]]" || {
@@ -218,6 +227,7 @@ quick() {
   ghostty_config
   tool "link.sh: Claude Code is denied reading secrets, the rest of its settings kept" python3 claude_deny_merge
   tool "zsh: ls, ll and lt run eza in a shell, a script keeps ls" eza zsh_eza
+  check "zsh: present opens a new Ghostty on top of the presentation profile" zsh_present
   tool "zsh: Ctrl-r, Ctrl-t and Alt-c run fzf in a shell, a script keeps zsh's keys" fzf zsh_fzf
   tool "zsh: a blank line between prompts, none above the first or after clear" starship zsh_prompt_gap
   tool "tmux: the config loads and git commit opens Neovim" tmux tmux_config
