@@ -66,9 +66,9 @@ test_org_present() {
   probe "and stops the cursor's smear, which would draw over the slide" 'tostring(require("smear_cursor").enabled)' false
   probe "the slide title's band keeps Dracula's pink over the plugin's default" 'string.format("%06x", vim.api.nvim_get_hl(0, { name = "OrgPresentTitle", link = false }).bg or 0)' ff79c6
   probe "the footer shows the time since it started" 'vim.inspect(vim.api.nvim_win_get_config(0).footer or ""):match("%d%d:%d%d") and 1 or 0' 1
-  probe "a slide with #+PAUSE starts at its first step" "$dots" '●○'
+  probe "a slide with #+PAUSE starts at its first step" "$dots" '● ○'
   keys n
-  probe "n shows the next step before the next slide" "($count) .. \" \" .. $dots" '2 / 3 ●●'
+  probe "n shows the next step before the next slide" "($count) .. \" \" .. $dots" '2 / 3 ● ●'
   keys /echo Enter , b e
   probe "a block run on a slide shows its output inside the panel" 'vim.inspect(vim.tbl_map(function(m) return m[4].virt_lines end, vim.api.nvim_buf_get_extmarks(0, vim.api.nvim_create_namespace("org_present"), 0, -1, { details = true }))):find("\"OrgPresentCode\" }, { \"in-slide\", \"OrgPresentOutput\"", 1, true) and 1 or 0' 1 20
   lua_do 'local row = vim.fn.search("in-slide", "n") vim.api.nvim_buf_set_extmark(0, vim.api.nvim_create_namespace("sniprun"), row - 1, 0, { virt_lines = { { { "other", "X" } } } })'
@@ -82,7 +82,7 @@ test_org_present() {
   probe "and redraws its footer to fit" 'vim.fn.strdisplaywidth(table.concat(vim.tbl_map(function(c) return c[1] end, vim.api.nvim_win_get_config(0).footer)))' 94
   lua_do 'vim.api.nvim_buf_set_extmark(0, vim.api.nvim_create_namespace("probe"), 0, 0, {})'
   keys p
-  probe "p goes back to the previous slide, all its steps shown" "($count) .. \" \" .. $dots" '2 / 3 ●●'
+  probe "p goes back to the previous slide, all its steps shown" "($count) .. \" \" .. $dots" '2 / 3 ● ●'
   probe "changing slides keeps other plugins' marks" '#vim.api.nvim_buf_get_extmarks(0, vim.api.nvim_create_namespace("probe"), 0, -1, {})' 1
   resize 100 13
   probe "a slide taller than the window says there is more below" 'vim.inspect(vim.api.nvim_win_get_config(0).footer or ""):find("↓", 1, true) and 1 or 0' 1
