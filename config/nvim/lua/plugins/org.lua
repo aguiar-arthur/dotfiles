@@ -89,6 +89,7 @@ return {
         width = require("config.settings").org.present_width,
         margin = require("config.settings").org.present_margin,
         title_font = require("config.settings").org.present_title_font,
+        math_scale = require("config.settings").org.present_math_scale,
         keys = { run = { "<localleader>be" }, clear = { "<localleader>bc" } },
       }
     end,

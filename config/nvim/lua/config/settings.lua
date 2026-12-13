@@ -9,6 +9,7 @@ local M = {
     present_width = 140,
     present_margin = 2,
     present_title_font = "~/Library/Fonts/JetBrainsMonoNerdFont-Bold.ttf",
+    present_math_scale = 1.5,
   },
   mason_servers = {
     "lua_ls",

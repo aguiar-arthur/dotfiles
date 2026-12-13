@@ -36,7 +36,8 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   smear-cursor draws a cursor of its own, so it is off while presenting (`dotfiles/org/present.lua`).
   `org.present_title_font` (the terminal's JetBrains Mono, from the terminal part's Brewfile) draws
   titles and headings large, as pictures made by `magick`; without that file, or where pictures do
-  not show, they stay text.
+  not show, they stay text. `org.present_math_scale` (1.5) draws display formulas and diagrams that
+  much larger than the text; formulas in a line stay one row tall.
 - orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
   with the C compiler and waits for it.
 
@@ -75,6 +76,7 @@ run in its repository.
   `plugins/org.lua`.
 - **The slides' size**: `org = { present_width = …, present_margin = … }` in `local.lua`, passed
   to the plugin's `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
+- **Formula size**: `org = { present_math_scale = … }` in `local.lua`; `1` is the text's size.
 - **Large titles**: `org = { present_title_font = … }` in `local.lua`, a font file; `""` keeps
   titles as text.
 - **The plugin itself**: change it in its repository, release, then `:Lazy update org-present.nvim`
