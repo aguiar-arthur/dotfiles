@@ -157,7 +157,7 @@ test_lazygit() {
   fi
   review_repo lazygit
   printf 'a = 1\n\nb = 4\n' >"$repo/r.lua"
-  printf 'disableStartupPopups: true\ngui:\n  language: en\n' >"$T/lazygit.yml"
+  printf 'disableStartupPopups: true\nupdate:\n  method: never\ngui:\n  language: en\n' >"$T/lazygit.yml"
   printf 'z = 0\n' >"$repo/a.lua"
   start_nvim "$repo" r.lua
   keys Space g D
