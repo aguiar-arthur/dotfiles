@@ -249,8 +249,9 @@ with `Cmd +`. Writing a deck, runners and colors: `:help org-present`.
   prefix. It works without the Neovim config; only leaving a Neovim pane with `Ctrl-h/j/k/l`
   needs it.
 - **Ghostty**: Dracula, JetBrains Mono Nerd Font (which the icons need), a light blur, the left
-  Option as Alt; `config/ghostty/config.ghostty`. **latexmk** and **rumdl** have their own config
-  in `config/` too.
+  Option as Alt; `config/ghostty/config.ghostty`. `present` opens a second window with the larger
+  font of `config/ghostty/presentation.ghostty` on top, for talks. **latexmk** and **rumdl** have
+  their own config in `config/` too.
 
 ## Troubleshooting
 

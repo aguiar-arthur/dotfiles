@@ -25,6 +25,7 @@ zshrc() {
 
 link config/starship/starship.toml "$HOME/.config/starship.toml"
 link config/ghostty/config.ghostty "$HOME/.config/ghostty/config.ghostty"
+link config/ghostty/presentation.ghostty "$HOME/.config/ghostty/presentation.ghostty"
 link config/git/config "$HOME/.config/git/config"
 link config/git/ignore "$HOME/.config/git/ignore"
 zshrc

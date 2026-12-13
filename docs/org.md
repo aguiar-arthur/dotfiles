@@ -74,6 +74,9 @@ run in its repository.
 - **The folder**: `org = { dir = … }` in `local.lua`.
 - **A language for `,be`**: its interpreter on `PATH`; sniprun options go in its spec in
   `plugins/org.lua`.
+- **A bigger font for a talk**: run `present` in a shell; it opens a Ghostty window with
+  `config/ghostty/presentation.ghostty` (font size 20, solid background) on top of the normal
+  config. The plugin knows nothing about it: it follows whatever size its terminal has.
 - **The slides' size**: `org = { present_width = …, present_margin = … }` in `local.lua`, passed
   to the plugin's `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
 - **Formula size**: `org = { present_math_scale = … }` in `local.lua`; `1` is the text's size.

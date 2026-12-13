@@ -63,6 +63,9 @@ file left alone; a rule removed from `deny.json` stays until removed by hand.
   Powerline glyphs itself and leaves cells with their own background opaque.
 - Ghostty reads `~/.config/ghostty/config.ghostty`, but a non-empty
   `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` wins over it.
+- Ghostty has no profiles. `present` (in `dotfiles.zsh`) opens a new window with
+  `~/.config/ghostty/presentation.ghostty` loaded on top of `config.ghostty`: a larger font, no
+  blur or transparency. Edit that file to change the talk look; Neovim's own settings are untouched.
 - Ghostty spreads what does not fit a whole cell over the four edges
   (`window-padding-balance`), so the margins fit any screen.
 - Ghostty's `TERM` is `xterm-ghostty`; `tmux.conf` gives it the same features as

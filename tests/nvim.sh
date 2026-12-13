@@ -116,6 +116,7 @@ ghostty_config() {
   local app=/Applications/Ghostty.app/Contents/MacOS/ghostty
   if [ -x "$app" ]; then
     check "ghostty: the config is valid" "$app" +validate-config --config-file="$DOT/config/ghostty/config.ghostty"
+    check "ghostty: the presentation profile is valid on top of it" "$app" +validate-config --config-file="$DOT/config/ghostty/config.ghostty" --config-file="$DOT/config/ghostty/presentation.ghostty"
   else
     skip "ghostty: the config is valid" "Ghostty not installed"
   fi

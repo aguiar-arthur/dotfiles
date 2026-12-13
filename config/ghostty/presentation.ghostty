@@ -1,0 +1,8 @@
+# Loaded on top of config.ghostty by `present`: only what a room needs, the rest stays as it is.
+font-size = 20
+window-width = 100
+window-height = 30
+window-padding-x = 24
+window-padding-y = 12
+background-opacity = 1
+background-blur = false
