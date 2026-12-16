@@ -36,24 +36,6 @@ return {
   },
 
   {
-    "sphamba/smear-cursor.nvim",
-    event = "VeryLazy",
-    opts = function()
-      return {
-        enabled = require("config.settings").smear_cursor,
-        time_interval = 7,
-        trailing_stiffness = 0.15,
-        trailing_exponent = 1.5,
-        trailing_stiffness_insert_mode = 0.15,
-        max_length = 40,
-        damping = 0.95,
-        damping_insert_mode = 0.95,
-        distance_stop_animating = 0.1,
-      }
-    end,
-  },
-
-  {
     "nvim-treesitter/nvim-treesitter-context",
     event = { "BufReadPost", "BufNewFile" },
     opts = { max_lines = 3, multiline_threshold = 1, mode = "cursor" },

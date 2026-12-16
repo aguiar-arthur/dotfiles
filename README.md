@@ -330,7 +330,7 @@ works: [docs/tests.md](docs/tests.md).
 over `lua/config/settings.lua`, for example:
 
 ```lua
-return { wrap = false, smear_cursor = false, org = { dir = "~/Documents/org" } }
+return { wrap = false, org = { dir = "~/Documents/org" } }
 ```
 
 For a single project, a `.nvim.lua` at its root ([docs/core.md](docs/core.md#per-project-settings)).

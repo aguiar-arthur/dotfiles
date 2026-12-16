@@ -56,8 +56,8 @@ Where a new check goes:
   goes past a popup and acts on the wrong client: where a popup is involved, type into the
   terminal's input instead (`tmux_keys`).
 - With a terminal focused, set Lua state with `lua_do`, not `send ':lua …'`.
-- ui2's windows and smear-cursor's trail are floats in the current tab: count only
-  `relative == ""` windows, as `tiles` does.
+- ui2's windows are floats in the current tab: count only `relative == ""` windows, as `tiles`
+  does.
 
 ## CI
 

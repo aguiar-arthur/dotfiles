@@ -142,15 +142,6 @@ function M.map()
   Snacks.toggle.scroll():map("<leader>uS")
   Snacks.toggle.zen():map("<leader>uz")
   Snacks.toggle.dim():map("<leader>uD")
-  Snacks.toggle({
-    name = "Cursor trail",
-    get = function()
-      return package.loaded["smear_cursor"] ~= nil and require("smear_cursor").enabled
-    end,
-    set = function(state)
-      require("smear_cursor").enabled = state
-    end,
-  }):map("<leader>uM")
   vim.keymap.set("n", "<leader>un", function()
     Snacks.notifier.hide()
   end, { desc = "Dismiss notifications" })

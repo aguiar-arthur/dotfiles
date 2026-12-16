@@ -71,9 +71,6 @@ return {
     "aguiar-arthur/org-present.nvim",
     ft = "org",
     cmd = "OrgPresent",
-    init = function()
-      require("dotfiles.org").watch_presentations()
-    end,
     keys = {
       {
         "<localleader>p",

@@ -1,7 +1,6 @@
 local M = {
   colorscheme = "dracula",
   wrap = true,
-  smear_cursor = true,
   format_on_save = true,
   spelllang = { "en_us", "pt_br" },
   org = {

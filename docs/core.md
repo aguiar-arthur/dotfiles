@@ -52,8 +52,7 @@ only `settings.treesitter_indent`. Folds come from treesitter (`foldexpr`).
   gray italics, notifications framed in their level's color, diff colors as tinted backgrounds.
   Inactive windows are darker (`NormalNC`) and only the active one has a cursorline. Signs and
   virtual text share `dotfiles/icons.lua`.
-- **Motion**: Snacks smooth scroll at 100 ms; smear-cursor's trail (`settings.smear_cursor`,
-  `<leader>uM`); `<leader>uz` zen, `<leader>uD` dim.
+- **Motion**: Snacks smooth scroll at 100 ms; `<leader>uz` zen, `<leader>uD` dim.
 - **Dashboard**: Snacks, shown again after the last file closes. Its logo is `dashboard/clock.sh`
   in a `terminal` section with `ttl = 0`, two frames a second.
 
@@ -94,7 +93,6 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
   `FileType` autocmds; turning treesitter off must happen later (`vim.schedule`).
 - `:checkhealth snacks` errors in a headless Neovim (no `UIEnter`) and under `Snacks.image` are
   not real.
-- smear-cursor's trail is floating windows that stay in a tab: count only tiled windows.
 - ui2 is a private, experimental module that draws only with a UI attached: the quick tests check
   its modules exist, `test_look` that it draws. Its call is in a `pcall`; turning it off is
   deleting that line.
