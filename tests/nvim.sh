@@ -205,7 +205,7 @@ quick() {
   lua_check "treesitter highlight and indent per file type" treesitter.lua
   lua_check "org: the code block under the cursor" org.lua
   lua_check "the look: statusline, tab line, icons, the symbol bar" look.lua
-  lua_check "yank highlight, focus reload, last line, q, new folders, resize, quit beside the tree" autocmds.lua
+  lua_check "yank highlight, focus reload, last line, q, new folders, resize, quit beside the tree, which-key after a window shows another buffer" autocmds.lua
   if [ "$before" = "$(lock_hash)" ]; then
     pass "starting nvim leaves lazy-lock.json alone"
   else

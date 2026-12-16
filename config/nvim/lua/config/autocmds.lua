@@ -78,4 +78,17 @@ au("BufWritePre", {
   end,
 })
 
+au("BufEnter", {
+  group = augroup("which_key_buffer"),
+  callback = function(ev)
+    vim.schedule(function()
+      local buf = vim.api.nvim_get_current_buf()
+      if buf ~= ev.buf then
+        -- why: nvim_win_set_buf (Conjure's log window) enters a buffer without entering back
+        pcall(vim.api.nvim_exec_autocmds, "BufEnter", { group = "wk", buffer = buf })
+      end
+    end)
+  end,
+})
+
 require("dotfiles.windows").setup()

@@ -186,12 +186,51 @@ T.case("focus reload, the change on disk", function()
   changed_on_disk = true
 end)
 
+require("lazy").load({ plugins = { "which-key.nvim" } })
 vim.cmd("edit " .. root .. "/b.txt")
 vim.defer_fn(function()
   T.case("focus reload", function()
     if changed_on_disk then
       T.eq("focus reloads a file changed on disk", vim.fn.getline(1), "after")
     end
+  end)
+
+  T.case("which-key follows the buffer after a window shows another", function()
+    T.eq(
+      "which-key has loaded",
+      vim.wait(1000, function()
+        return require("which-key.config").loaded
+      end, 20),
+      true
+    )
+    local Buf = require("which-key.buf")
+    vim.cmd("edit " .. root .. "/a.txt")
+    local real = vim.api.nvim_get_current_buf()
+    local hud = vim.api.nvim_create_buf(false, true)
+    local win = vim.api.nvim_open_win(hud, false, {
+      relative = "editor",
+      row = 0,
+      col = 0,
+      width = 10,
+      height = 2,
+    })
+    vim.api.nvim_win_set_buf(win, vim.api.nvim_create_buf(false, true))
+    vim.wait(200)
+    Buf.clear({ buf = real })
+    local function trigger()
+      for _, map in ipairs(vim.api.nvim_buf_get_keymap(real, "n")) do
+        if map.lhs == " " then
+          return true
+        end
+      end
+      return false
+    end
+    T.eq(
+      "the leader's trigger comes back in the buffer the window was left for",
+      vim.wait(1000, trigger, 20),
+      true
+    )
+    vim.api.nvim_win_close(win, true)
   end)
   T.done()
 end, 100)
