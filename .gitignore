@@ -7,3 +7,4 @@
 /config/nvim/lua/config/local.lua
 /config/nvim/spell/*.spl
 .claude/settings.local.json
+.lsp/
