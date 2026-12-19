@@ -18,6 +18,7 @@ if ok then
     lk = "Stop compiler",
     lK = "Stop all compilers",
     lv = "View PDF",
+    lp = "Preview (toggle)",
     le = "Errors (quickfix)",
     lo = "Compiler output",
     lq = "vimtex log",

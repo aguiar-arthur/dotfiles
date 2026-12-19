@@ -8,7 +8,7 @@ local root = T.dir({
 T.case("yank highlight", function()
   vim.cmd("edit " .. root .. "/a.txt")
   vim.api.nvim_feedkeys("yy", "tx", false)
-  local ns = vim.api.nvim_get_namespaces()["nvim.hlyank"]
+  local ns = vim.api.nvim_get_namespaces()["nvim.hl.events"]
   T.eq(
     "a yank is highlighted",
     ns ~= nil and #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {}) > 0,
