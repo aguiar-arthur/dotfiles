@@ -24,7 +24,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Programs
-        run: brew install neovim ripgrep fd tree-sitter-cli node rust stylua shfmt rumdl pandoc eza
+        # The runner's image keeps an old copy of Homebrew's formulas, which may
+        # hold a Neovim older than the one the configuration needs.
+        run: |
+          brew update
+          brew install neovim ripgrep fd tree-sitter-cli node rust stylua shfmt rumdl pandoc eza
       - name: Link Neovim
         run: macos/nvim/link.sh
       - name: Plugins
