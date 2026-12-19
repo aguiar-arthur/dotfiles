@@ -88,6 +88,7 @@ return {
         margin = org.present_margin,
         title_font = org.present_title_font,
         math_scale = org.present_math_scale,
+        tables = true,
         keys = { run = { "<localleader>be" }, clear = { "<localleader>bc" } },
       }
     end,
