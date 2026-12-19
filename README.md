@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/aguiar-arthur/dotfiles/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/aguiar-arthur/dotfiles/actions/workflows/tests.yml/badge.svg"></a>
-  <img alt="Neovim 0.12+" src="https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white">
+  <img alt="Neovim 0.13+" src="https://img.shields.io/badge/Neovim-0.13%2B-57A143?logo=neovim&logoColor=white">
   <img alt="macOS" src="https://img.shields.io/badge/macOS-only-000000?logo=apple&logoColor=white">
   <img alt="Dracula" src="https://img.shields.io/badge/theme-Dracula-BD93F9">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-50FA7B"></a>

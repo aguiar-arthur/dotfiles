@@ -37,7 +37,7 @@ its table also needs the downstream docs.
 ## Layout
 
 ```text
-config/nvim/   Neovim >= 0.12: one spec per concern in lua/plugins/, our helpers in
+config/nvim/   Neovim >= 0.13: one spec per concern in lua/plugins/, our helpers in
                lua/dotfiles/, per-server settings in after/lsp/
 config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex: one folder per program
 macos/         install.sh runs the parts (nvim, terminal, tmux, apps); each has a Brewfile,

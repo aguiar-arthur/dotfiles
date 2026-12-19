@@ -14,7 +14,7 @@ look. Every other context builds on this one (see [map](map.md)).
 
 ## How it works
 
-Neovim 0.12 or newer (`ui2`, `vim.ui.progress_status()`).
+Neovim 0.13 or newer (`ui2`, `vim.ui.progress_status()`).
 
 `<Space>` is the leader, `,` the local leader; which-key lists the keys after a short pause.
 `<leader>` keys work everywhere, `,` keys depend on the file type (see [code](code.md)).
