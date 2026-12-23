@@ -76,6 +76,12 @@ T.case("TeX keys", function()
   T.eq("TeX: every ,l key has a name", unnamed, {})
   T.eq("TeX: ,lw counts words", vim.fn.maparg(",lw", "n", false, true).desc, "Count words")
   T.eq("TeX: lines are not hard-wrapped", vim.bo.textwidth, 0)
+  T.eq("TeX: $ closes itself", vim.fn.maparg("$", "i", false, true).buffer, 1)
+  T.eq(
+    "TeX: ,lb builds and opens the PDF",
+    vim.fn.maparg(",lb", "n", false, true).desc,
+    "Build once and open the PDF"
+  )
 end)
 
 T.case("Clojure keys", function()

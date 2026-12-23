@@ -52,6 +52,9 @@ return {
       },
     },
     explorer = { enabled = true },
+    image = {
+      math = { latex = { font_size = require("config.settings").math.font_size } },
+    },
     indent = { enabled = true, chunk = { enabled = true } },
     input = { enabled = true },
     notifier = { enabled = true, timeout = 3000, margin = { top = 1, right = 2, bottom = 0 } },

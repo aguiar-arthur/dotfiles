@@ -1,4 +1,5 @@
 test_tex() {
+  find "$T/tcc" -mindepth 1 -delete
   cat >"$T/tcc/main.tex" <<'TEX'
 \documentclass[12pt,a4paper,brazil]{abntex2}
 \usepackage[T1]{fontenc}
@@ -30,15 +31,15 @@ TEX
   keys ,ll
   probe ",ll builds the PDF" 'vim.g.test_compiled or 0' 1 180
   probe "compiling never opens the PDF viewer" 'vim.g.test_viewed or 0' 0 3
-  if [ -f "$T/tcc/build/main.pdf" ] && [ -f "$T/tcc/build/main.bbl" ]; then
-    pass "PDF and bibliography land in build/"
+  if [ -f "$T/tcc/main.pdf" ]; then
+    pass "the PDF lands next to the main file"
   else
-    fail "PDF and bibliography land in build/" "$(ls "$T/tcc/build" 2>&1)"
+    fail "the PDF lands next to the main file" "$(ls "$T/tcc" 2>&1)"
   fi
-  if [ -z "$(find "$T/tcc" -maxdepth 1 \( -name '*.aux' -o -name '*.log' -o -name '*.pdf' \))" ]; then
-    pass "the project folder keeps only sources"
+  if [ "$(find "$T/tcc" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" = 3 ]; then
+    pass "the project folder keeps only sources and the PDF"
   else
-    fail "the project folder keeps only sources" "$(ls "$T/tcc")"
+    fail "the project folder keeps only sources and the PDF" "$(ls -A "$T/tcc")"
   fi
   stop_nvim
 }

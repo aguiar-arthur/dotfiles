@@ -9,6 +9,8 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 `settings.org.dir` (`~/org`) is an agenda file; a capture with no other target goes to
 `refile.org` there; the first capture asks to create it.
 
+- Capture templates: `t` task, `d` task on a date, `n` note, `i` idea (`ideas.org`), `j` journal
+  (`journal.org`, by date), all in the Org folder.
 - `<leader>na` agenda, `<leader>nc` capture (orgmode's global keys are off; these call its
   actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
 - Inside an Org file orgmode's keys use `,` as their prefix (`mappings.prefix`); `g?` lists them.
@@ -37,6 +39,14 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   titles and headings large, as pictures made by `magick`; without that file, or where pictures do
   not show, they stay text. `org.present_math_scale` (1.5) draws display formulas and diagrams that
   much larger than the text; formulas in a line keep the text's size.
+- Formulas in the text (`$…$`, `\(…\)`, `\[…\]`, `$$…$$`, `\begin{…}`) are drawn inline by
+  `Snacks.image` where the terminal can, hiding their source (Snacks has no query for `org`:
+  `queries/org/images.scm` is ours). Where it cannot, they stay text. `#+LATEX_HEADER:`
+  lines are read too: `\usepackage` joins LaTeX's preamble, any other line follows it
+  (`dotfiles/org/math.lua`). The cursor's line shows its source. `,mc` clears the
+  pictures Snacks made of formulas and draws the buffer's again. `snippets/org.json` has math snippets.
+  A presentation is left alone: org-present draws its own. Size: `math.font_size` in
+  `local.lua`, a LaTeX size name.
 - orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
   with the C compiler and waits for it.
 
@@ -64,9 +74,8 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 ## Checks
 
 `tests/org.lua` (the block under the cursor, what `,be` sends, a missing folder),
-`tests/install.lua` (the `org` step runs); full: `test_org`, `test_org_run` and `test_org_present`
-(the presentation through this config's keys and colors) in `tests/org.sh`. The plugin's own tests
-run in its repository.
+`tests/install.lua` (the `org` step runs); full: `test_org` and `test_org_run` in `tests/org.sh`. The
+plugin's own tests run in its repository; none here covers a presentation.
 
 ## Changing it
 

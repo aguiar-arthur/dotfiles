@@ -1,0 +1,97 @@
+{
+  "Inline math": {
+    "prefix": "mk",
+    "body": [
+      "$${1}$$0"
+    ],
+    "description": "Inline math"
+  },
+  "Display math": {
+    "prefix": "dm",
+    "body": [
+      "\\\\[",
+      "  ${1}",
+      "\\\\]",
+      "$0"
+    ],
+    "description": "Display math"
+  },
+  "Fraction": {
+    "prefix": "frac",
+    "body": [
+      "\\\\frac{${1}}{${2}}$0"
+    ],
+    "description": "Fraction"
+  },
+  "Sum": {
+    "prefix": "sum",
+    "body": [
+      "\\\\sum_{${1:i=1}}^{${2:n}} ${3}$0"
+    ],
+    "description": "Sum"
+  },
+  "Integral": {
+    "prefix": "int",
+    "body": [
+      "\\\\int_{${1:0}}^{${2:\\\\infty}} ${3}\\\\,\\\\mathrm{d}${4:x}$0"
+    ],
+    "description": "Integral"
+  },
+  "Limit": {
+    "prefix": "lim",
+    "body": [
+      "\\\\lim_{${1:n} \\\\to ${2:\\\\infty}} ${3}$0"
+    ],
+    "description": "Limit"
+  },
+  "Equation": {
+    "prefix": "eq",
+    "body": [
+      "\\\\begin{equation}",
+      "  ${1}",
+      "\\\\end{equation}",
+      "$0"
+    ],
+    "description": "Equation"
+  },
+  "Align": {
+    "prefix": "ali",
+    "body": [
+      "\\\\begin{align*}",
+      "  ${1} &= ${2} \\\\\\\\",
+      "\\\\end{align*}",
+      "$0"
+    ],
+    "description": "Align"
+  },
+  "Cases": {
+    "prefix": "cases",
+    "body": [
+      "\\\\begin{cases}",
+      "  ${1} & \\\\text{if } ${2} \\\\\\\\",
+      "  ${3} & \\\\text{otherwise}",
+      "\\\\end{cases}$0"
+    ],
+    "description": "Cases"
+  },
+  "Matrix": {
+    "prefix": "mat",
+    "body": [
+      "\\\\begin{pmatrix}",
+      "  ${1:a} & ${2:b} \\\\\\\\",
+      "  ${3:c} & ${4:d}",
+      "\\\\end{pmatrix}$0"
+    ],
+    "description": "Matrix"
+  },
+  "Environment": {
+    "prefix": "env",
+    "body": [
+      "\\\\begin{${1:environment}}",
+      "  ${2}",
+      "\\\\end{${1}}",
+      "$0"
+    ],
+    "description": "Environment"
+  }
+}

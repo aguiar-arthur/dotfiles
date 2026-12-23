@@ -153,3 +153,89 @@ T.case("block jumps", function()
 end)
 
 T.done()
+
+T.case("math drawn in the text", function()
+  vim.cmd.edit(vim.fn.tempname() .. ".org")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, {
+    "* Heading",
+    "In a line $E=mc^2$ and \\(a+b\\).",
+    "",
+    "\\[ \\int_0^1 x\\,dx \\]",
+    "",
+    "\\begin{equation}",
+    "x=1",
+    "\\end{equation}",
+  })
+  local found = {}
+  Snacks.image.doc.find(0, function(matches)
+    found = matches
+  end)
+  vim.wait(2000, function()
+    return #found > 0
+  end)
+  T.eq("org: every formula is an image", #found, 4)
+  T.eq("org: a formula is drawn by LaTeX", found[1] and found[1].lang, "latex")
+end)
+
+T.case("LaTeX header lines of an Org file", function()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.bo[buf].filetype = "org"
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
+    "#+LATEX_HEADER: \\usepackage{physics, siunitx}",
+    "#+latex_header_extra: \\usepackage[T1]{fontenc}",
+    "#+LATEX_HEADER: \\newcommand{\\R}{\\mathbb{R}}",
+    "text",
+  })
+  local packages, rest = require("dotfiles.org.math").split(buf)
+  T.eq("org: packages of the header lines", packages, { "physics", "siunitx", "fontenc" })
+  T.eq("org: other header lines", rest, { "\\newcommand{\\R}{\\mathbb{R}}" })
+  require("dotfiles.org").setup_math()
+  T.eq("org: Snacks reads the packages", Snacks.image.doc.get_packages(buf), packages)
+  T.eq("org: Snacks reads the rest", Snacks.image.doc.get_header(buf), "\n" .. rest[1])
+end)
+
+T.case("a presentation draws its own formulas", function()
+  require("dotfiles.org").setup_math()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.bo[buf].filetype = "org"
+  Snacks.image.doc._attach(buf)
+  T.eq("org: Snacks leaves a presentation buffer alone", vim.b[buf].snacks_image_attached, nil)
+end)
+
+T.case("the formula cache", function()
+  local dir = vim.fn.tempname()
+  vim.fn.mkdir(dir .. "/sub", "p")
+  vim.fn.writefile({ "x" }, dir .. "/a.png")
+  vim.fn.writefile({ "x" }, dir .. "/b-content.math.tex")
+  T.eq("org: clearing removes every picture", require("dotfiles.org.math").clear_cache(dir), 2)
+  T.eq("org: and leaves folders", vim.fn.isdirectory(dir .. "/sub"), 1)
+  T.eq("org: and nothing else is there", vim.fn.glob(dir .. "/*.*", false, true), {})
+end)
+
+T.case("a formula becomes a picture", function()
+  for _, tool in ipairs({ "pdflatex", "magick", "gs" }) do
+    if vim.fn.executable(tool) == 0 then
+      T.skip("org: a formula is rendered", tool .. " not installed")
+      return
+    end
+  end
+  vim.cmd.edit(vim.fn.tempname() .. ".org")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, {
+    "#+LATEX_HEADER: \\usepackage{physics}",
+    "A formula $\\qty(a+b)$ in the text.",
+  })
+  local found = {}
+  Snacks.image.doc.find(0, function(matches)
+    found = matches
+  end)
+  vim.wait(2000, function()
+    return #found > 0
+  end)
+  local convert = Snacks.image.convert.convert({ src = found[1].src })
+  convert:run()
+  vim.wait(60000, function()
+    return convert:done()
+  end)
+  T.eq("org: LaTeX and ImageMagick draw it, a header package included", convert:ready(), true)
+  T.eq("org: into a picture", vim.fn.filereadable(convert.file), 1)
+end)

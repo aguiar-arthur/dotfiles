@@ -10,6 +10,9 @@ local M = {
     present_title_font = "~/Library/Fonts/JetBrainsMonoNerdFont-Bold.ttf",
     present_math_scale = 1.5,
   },
+  math = {
+    font_size = "Large",
+  },
   mason_servers = {
     "lua_ls",
     "basedpyright",

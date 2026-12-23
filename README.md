@@ -33,7 +33,7 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 | **Tested like software** | the checks drive a real Neovim in tmux: servers, debugger, a LaTeX build, a run on a fresh machine; every key is documented or a test fails |
 | **Secure by default** | gitleaks, zizmor and ShellCheck on every push, actions pinned to a commit |
 | **Never restyles other people's code** | format on save only where the project declares a style |
-| **LaTeX** | `,ll` builds into `build/`, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
+| **LaTeX** | `,ll` builds the PDF beside the source and keeps every auxiliary file out of the project, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
 | **Org mode** | notes, TODOs and an agenda in plain `.org` files, capture from anywhere with `Space n c`, and any file presented as slides with code that runs |
 | **Clojure in one key** | `,cj` starts the REPL and connects; results appear next to the code |
 | **Built for AI assistants** | `AGENTS.md` and one doc per context, so an agent changes it without breaking it |
@@ -186,13 +186,14 @@ Clojure files). With `deps.edn`, the REPL includes your `:dev` and `:test` alias
 A build on demand and the PDF in your default viewer (Preview, unless you changed it).
 
 1. Open the main file: `nvim main.tex`.
-2. `,ll` starts the build (latexmk, continuous): from then on each save rebuilds the PDF, until
-   `,ll` again or `,lk` stops it.
+2. `,lb` builds once and opens the PDF when it succeeds. `,ll` starts the build instead (latexmk,
+   continuous): from then on each save rebuilds the PDF, until `,ll` again or `,lk` stops it.
 3. `,lv` opens the PDF with `open`, in the app macOS uses for PDFs. It also opens by itself after
    the first successful build.
 4. `,le` lists errors and warnings; `Enter` on one goes to the line.
 
-The PDF, the bibliography and the auxiliary files go to `build/` next to the main file. For
+The PDF goes next to the main file; the auxiliary files (aux, log, bibliography) go to Neovim's
+cache, so the project folder stays clean (`,lc` cleans it). For
 another engine, put `% !TEX program = lualatex` on the first line. A `latexmkrc` inside a project
 wins over the linked `~/.latexmkrc`. Spelling is in English and Portuguese: `]s` / `[s` move
 between misspelled words, `z=` suggests, `zg` accepts a word everywhere.

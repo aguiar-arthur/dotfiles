@@ -13,13 +13,18 @@ chktex diagnostics (vimtex's own completion and insert maps are off). Keys under
 
 `,ll` starts latexmk's continuous mode (rebuilds on save) until `,lk` or `,ll` again; errors open
 vimtex's quickfix list. The PDF opens after the first successful build (`view_automatic`); `,lv`
-opens it again, without SyncTeX (no jump to the cursor's line, no click back). A SyncTeX viewer goes
-through `vimtex_view_method` and that app's preferences.
+opens it again, without SyncTeX (latexmk writes none): no jump to the cursor's line, no click
+back. A SyncTeX viewer goes through `vimtex_view_method` and that app's preferences.
 
-Builds go to `build/` (texlab reads it too); a project's `latexmkrc` wins over `~/.latexmkrc`.
-Folds follow the preamble and sections. Treesitter highlight is off (vimtex's syntax and conceal).
-No hard wrap, also where an `.editorconfig` sets `textwidth`. Formatting only with `<leader>lf`
-(latexindent). Snippets are friendly-snippets'.
+The PDF is written next to the main file; every auxiliary file (aux, log, bbl) goes to a folder
+per project under Neovim's cache (`dotfiles/lang/latex.lua`), so a project holds only its sources and
+its PDF. texlab does not read that folder. A project's `latexmkrc` wins over `~/.latexmkrc`.
+`,lb` builds once, opens the PDF when the build succeeds and reports a failure
+(`dotfiles/lang/latex.lua`). texlab's chktex skips warnings 1, 8, 12, 13 and 36 (style noise in
+correct prose); `$` closes itself. Folds follow the preamble and sections. Treesitter highlight is
+off (vimtex's syntax and conceal). No hard wrap, also where an `.editorconfig` sets `textwidth`.
+Formatting only with `<leader>lf` (latexindent). Snippets are friendly-snippets' and ours in
+`snippets/tex.json` (math: `mk`, `dm`, `frac`, `sum`, `int`, `env`, …).
 
 ## Pitfalls
 
@@ -30,8 +35,9 @@ No hard wrap, also where an `.editorconfig` sets `textwidth`. Formatting only wi
 
 ## Checks
 
-`tests/keys.lua` (`,l` names, no hard wrap), `tests/files.lua` (latexindent); full: `test_tex` in
-`tests/tex.sh` (a real abnTeX2 build into `build/` with `,ll`).
+`tests/keys.lua` (`,l` names, no hard wrap), `tests/files.lua` (latexindent, the
+auxiliary folder); full: `test_tex` in `tests/tex.sh` (a real abnTeX2 build with
+`,ll`: the PDF beside the source, nothing else).
 
 ## Changing it
 

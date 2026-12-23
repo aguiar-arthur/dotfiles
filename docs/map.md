@@ -18,7 +18,7 @@ Upstream offers, downstream consumes; a change upstream may break downstream.
 | Workspace | Git | pickers' `confirm` opens a file from a review in the tab before it; the log pickers' Enter reviews a commit; `<leader>bd` beside a review keeps it whole | `tests/git_pickers.lua`, full: `test_review` |
 | Workspace | Git | persistence's `PersistenceSavePre`, on which every review closes (`review.close_all`) | `tests/git_tabs.lua` |
 | Workspace | Git | `dotfiles.picker.open`, which the git picker keys call | `tests/workspace.lua` |
-| Workspace | Org | `Snacks.image` shows a slide's pictures where the terminal can; without it a slide shows a label | full: `test_org_present` |
+| Workspace | Org | `Snacks.image` shows a slide's pictures where the terminal can; without it a slide shows a label | none (the plugin tests itself) |
 | Workspace | Code | blink.cmp's LSP capabilities reach servers started before the first insert | none (plugin wiring) |
 | Workspace | Code | `dotfiles.buffers.close_terminal`, which `,cq` calls to end the REPL without an error notice | full: `test_clojure` |
 | Workspace | Markdown | mini.pairs leaves the backtick alone; Markdown adds its own pair | `tests/keys.lua` |

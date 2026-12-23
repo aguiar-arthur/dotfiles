@@ -171,3 +171,46 @@ T.case("the references list", function()
 end)
 
 T.done()
+
+T.case("LaTeX auxiliary files", function()
+  local latex = require("dotfiles.lang.latex")
+  local one, other = latex.aux_dir({ root = "/a/thesis" }), latex.aux_dir({ root = "/b/thesis" })
+  T.eq(
+    "latex: the auxiliary folder is outside the project",
+    vim.startswith(one, vim.fn.stdpath("cache")),
+    true
+  )
+  T.eq("latex: two projects of one name never share a folder", one ~= other, true)
+  T.eq("latex: a project keeps its folder", one, latex.aux_dir({ root = "/a/thesis" }))
+end)
+
+T.case("LaTeX build key", function()
+  local latex = require("dotfiles.lang.latex")
+  local ran, notes = {}, {}
+  T.stub(vim, "cmd", function(command)
+    ran[#ran + 1] = command
+  end)
+  T.stub(vim, "notify", function(message, level)
+    notes[#notes + 1] = { message, level }
+  end)
+  latex.build()
+  vim.api.nvim_exec_autocmds("User", { pattern = "VimtexEventCompileSuccess" })
+  T.eq("latex: a build compiles once, then opens the PDF", ran, { "VimtexCompileSS", "VimtexView" })
+  T.eq("latex: and says so", notes[1][2], vim.log.levels.INFO)
+  ran, notes = {}, {}
+  latex.build()
+  vim.api.nvim_exec_autocmds("User", { pattern = "VimtexEventCompileFailed" })
+  T.eq("latex: a failed build opens nothing", ran, { "VimtexCompileSS" })
+  T.eq("latex: and says so as an error", notes[1][2], vim.log.levels.ERROR)
+  vim.api.nvim_exec_autocmds("User", { pattern = "VimtexEventCompileSuccess" })
+  T.eq("latex: a build never fires for the next one", ran, { "VimtexCompileSS" })
+end)
+
+T.case("snippets of our own", function()
+  for _, name in ipairs({ "tex", "org" }) do
+    local file = vim.fn.stdpath("config") .. "/snippets/" .. name .. ".json"
+    local ok, snippets = pcall(vim.json.decode, table.concat(vim.fn.readfile(file), "\n"))
+    T.eq("snippets: " .. name .. ".json is JSON", ok, true)
+    T.eq("snippets: " .. name .. ".json has math", snippets and snippets["Fraction"].prefix, "frac")
+  end
+end)

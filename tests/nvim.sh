@@ -275,7 +275,6 @@ full() {
   test_markdown
   test_org
   test_org_run
-  test_org_present
   test_tex
   if [ "$before" = "$(lock_hash)" ]; then
     pass "the whole run leaves lazy-lock.json alone"

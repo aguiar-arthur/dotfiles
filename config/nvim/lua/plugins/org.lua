@@ -30,6 +30,14 @@ return {
         desc = "Find org file",
       },
       {
+        "<localleader>mc",
+        function()
+          require("dotfiles.org").clear_formulas()
+        end,
+        ft = "org",
+        desc = "Clear the formula cache",
+      },
+      {
         "]k",
         function()
           require("dotfiles.org.blocks").jump_block(true)
@@ -55,10 +63,30 @@ return {
         desc = "Grep org files",
       },
     },
+    config = function(_, opts)
+      require("orgmode").setup(opts)
+      require("dotfiles.org").setup_math()
+    end,
     opts = function()
       return {
         org_agenda_files = dir() .. "/**/*",
         org_default_notes_file = dir() .. "/refile.org",
+        org_capture_templates = {
+          t = { description = "Task", template = "* TODO %?\n  %u" },
+          d = { description = "Task on a date", template = "* TODO %?\n  SCHEDULED: %^t" },
+          n = { description = "Note", template = "* %?\n  %u" },
+          i = {
+            description = "Idea",
+            template = "* %?\n  %u",
+            target = dir() .. "/ideas.org",
+          },
+          j = {
+            description = "Journal",
+            template = "* %?\n  %u",
+            target = dir() .. "/journal.org",
+            datetree = true,
+          },
+        },
         mappings = {
           prefix = "<LocalLeader>",
           global = { org_agenda = false, org_capture = false },

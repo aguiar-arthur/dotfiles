@@ -9,10 +9,25 @@ vim.keymap.set(
   { buffer = true, silent = true, desc = "Count words" }
 )
 
-local ok, wk = pcall(require, "which-key")
-if ok then
+vim.keymap.set("n", "<localleader>lb", function()
+  require("dotfiles.lang.latex").build()
+end, { buffer = true, silent = true, desc = "Build once and open the PDF" })
+
+local has_pairs, mp = pcall(require, "mini.pairs")
+if has_pairs then
+  mp.map_buf(
+    0,
+    "i",
+    "$",
+    { action = "closeopen", pair = "$$", neigh_pattern = "[^\\$].", register = { cr = false } }
+  )
+end
+
+local has_wk, wk = pcall(require, "which-key")
+if has_wk then
   local labels = {
     ll = "Compile (toggle continuous latexmk)",
+    lb = "Build once and open the PDF",
     lS = "Compile once",
     lL = "Compile selection",
     lk = "Stop compiler",

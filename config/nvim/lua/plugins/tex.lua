@@ -5,7 +5,12 @@ return {
     init = function()
       local g = vim.g
 
-      g.vimtex_compiler_latexmk = { out_dir = "build" }
+      g.vimtex_compiler_latexmk = {
+        options = { "-verbose", "-file-line-error", "-interaction=nonstopmode" },
+        aux_dir = function(info)
+          return require("dotfiles.lang.latex").aux_dir(info)
+        end,
+      }
 
       g.vimtex_fold_enabled = 1
       g.vimtex_fold_types = {
