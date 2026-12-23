@@ -71,6 +71,16 @@ return {
       return {
         org_agenda_files = dir() .. "/**/*",
         org_default_notes_file = dir() .. "/refile.org",
+        org_startup_indented = true,
+        org_hide_emphasis_markers = true,
+        org_highlight_latex_and_related = "native",
+        org_ellipsis = " ▾",
+        org_todo_keywords = { "TODO", "NEXT", "WAIT", "|", "DONE", "CANCELED" },
+        org_todo_keyword_faces = {
+          NEXT = ":foreground #ffb86c :weight bold",
+          WAIT = ":foreground #f1fa8c :weight bold",
+          CANCELED = ":foreground #6272a4 :weight bold",
+        },
         org_capture_templates = {
           t = { description = "Task", template = "* TODO %?\n  %u" },
           d = { description = "Task on a date", template = "* TODO %?\n  SCHEDULED: %^t" },

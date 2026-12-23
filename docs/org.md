@@ -17,6 +17,9 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 - `]k` / `[k` go to the next / previous `#+begin_` line (`dotfiles/org/blocks.lua`, with a count, no
   wrap); orgmode moves only between headlines.
 - Completion of tags, TODO keywords and links is orgmode's blink.cmp source, beside the defaults.
+- Look: indented sections with hidden leading stars, hidden emphasis markers (`*bold*` shows bold),
+  native LaTeX highlighting, `▾` for a folded headline. Keywords are TODO, NEXT, WAIT, DONE and
+  CANCELED; NEXT, WAIT and CANCELED have their own Dracula colors in `org_todo_keyword_faces`.
 - Colors are Dracula's (`org` in `dotfiles/theme.lua`): one color per headline level, TODO red, DONE
   green; orgmode defines its groups as `default`, so ours win.
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
