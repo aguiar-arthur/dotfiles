@@ -6,7 +6,7 @@ return {
     italic_comment = true,
 
     overrides = function(colors)
-      return require("dotfiles.theme").overrides(colors)
+      return require("dotfiles.ui.theme").overrides(colors)
     end,
   },
   config = function(_, opts)

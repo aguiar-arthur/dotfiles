@@ -1,8 +1,5 @@
 local M = {}
 
----The lines a visual selection covers, or the cursor's; leaves visual mode.
----@return integer first
----@return integer last
 function M.lines()
   local first, last = vim.fn.line("."), vim.fn.line(".")
   if vim.fn.mode():find("^[vV\22]") then

@@ -10,35 +10,12 @@ function P.terminal_has(text)
   return 0
 end
 
-local function windows(list, match)
-  return vim.tbl_filter(function(win)
-    return match(vim.bo[vim.api.nvim_win_get_buf(win)].filetype)
-  end, list)
-end
-
-local function hover(filetype)
-  return filetype == "dap-view-hover"
-end
-
-function P.hovers()
-  return #windows(vim.api.nvim_list_wins(), hover)
-end
-
 function P.close_hovers()
-  for _, win in ipairs(windows(vim.api.nvim_list_wins(), hover)) do
-    vim.api.nvim_win_close(win, true)
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "dap-view-hover" then
+      vim.api.nvim_win_close(win, true)
+    end
   end
-end
-
-function P.dap_panels()
-  return #windows(vim.api.nvim_tabpage_list_wins(0), function(filetype)
-    return filetype:find("dap") ~= nil
-  end)
-end
-
-function P.dap_line()
-  local session = require("dap").session()
-  return session and session.current_frame and session.current_frame.line or 0
 end
 
 function P.test_count(status)
@@ -50,32 +27,6 @@ function P.test_count(status)
     end
   end
   return 0
-end
-
-function P.lua_ls_restarted()
-  local client = vim.lsp.get_clients({ name = "lua_ls" })[1]
-  return client and client.id ~= vim.g.lsp_id and 1 or 0
-end
-
-function P.picker_count()
-  local picker = Snacks.picker.get()[1]
-  return picker and picker:count() or 0
-end
-
-function P.floats_shown()
-  local shown = 0
-  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    local config = vim.api.nvim_win_get_config(win)
-    local filetype = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
-    local own = filetype == "cmd"
-      or filetype == "msg"
-      or filetype == "pager"
-      or filetype == "dialog"
-    if config.relative ~= "" and not config.hide and not own then
-      shown = shown + 1
-    end
-  end
-  return shown
 end
 
 _G.P = P

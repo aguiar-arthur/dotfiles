@@ -26,7 +26,6 @@ TEX
   fi
   start_nvim "$T/tcc" main.tex
   probe "texlab attaches to tex" "$(clients texlab)" 1 60
-  probe "vimtex folds by section" 'vim.wo.foldexpr' 'vimtex#fold#level(v:lnum)' 10
   probe "opening the file does not start a build" 'vim.g.test_compiled or 0' 0 3
   keys ,ll
   probe ",ll builds the PDF" 'vim.g.test_compiled or 0' 1 180

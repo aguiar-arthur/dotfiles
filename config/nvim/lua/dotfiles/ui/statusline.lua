@@ -1,6 +1,6 @@
 local M = {}
 
-local PILL = require("dotfiles.icons").PILL
+local PILL = require("dotfiles.ui.icons").PILL
 
 local MODES = { "Normal", "Insert", "Visual", "Replace", "Command", "Other" }
 

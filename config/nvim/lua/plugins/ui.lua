@@ -1,3 +1,5 @@
+local call = require("dotfiles.call")
+
 return {
 
   {
@@ -15,15 +17,13 @@ return {
   {
     "nvim-mini/mini.statusline",
     event = "VeryLazy",
-    init = function()
-      require("dotfiles.statusline").hide_on_dashboard()
-    end,
+    init = call("dotfiles.ui.statusline", "hide_on_dashboard"),
     opts = function()
-      return { content = { active = require("dotfiles.statusline").active } }
+      return { content = { active = require("dotfiles.ui.statusline").active } }
     end,
     config = function(_, opts)
       require("mini.statusline").setup(opts)
-      require("dotfiles.statusline").setup()
+      require("dotfiles.ui.statusline").setup()
     end,
   },
 
@@ -31,7 +31,7 @@ return {
     "Bekaboo/dropbar.nvim",
     event = { "BufReadPost", "BufNewFile" },
     opts = function()
-      return { bar = { enable = require("dotfiles.windows").wants_bar } }
+      return { bar = { enable = require("dotfiles.ui.windows").wants_bar } }
     end,
   },
 
@@ -53,7 +53,6 @@ return {
         { "<leader>d", group = "diagnostics" },
         { "<leader>f", group = "file/find", mode = { "n", "x" } },
         { "<leader>g", group = "git", mode = { "n", "x" } },
-        { "<leader>gm", group = "merge conflict (review)" },
         { "<leader>gv", group = "compare" },
         { "<leader>l", group = "lsp", mode = { "n", "x" } },
         { "<leader>m", group = "project command" },

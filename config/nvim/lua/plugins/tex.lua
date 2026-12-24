@@ -1,3 +1,5 @@
+local call = require("dotfiles.call")
+
 return {
   {
     "lervag/vimtex",
@@ -7,9 +9,7 @@ return {
 
       g.vimtex_compiler_latexmk = {
         options = { "-verbose", "-file-line-error", "-interaction=nonstopmode" },
-        aux_dir = function(info)
-          return require("dotfiles.lang.latex").aux_dir(info)
-        end,
+        aux_dir = call("dotfiles.latex", "aux_dir"),
       }
 
       g.vimtex_fold_enabled = 1

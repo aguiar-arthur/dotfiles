@@ -2,7 +2,7 @@ local commands = {
   python = function()
     return {
       "cd $dir &&",
-      vim.fn.shellescape(require("dotfiles.lang.python").path()),
+      vim.fn.shellescape(require("dotfiles.python").path()),
       "-u $fileName",
     }
   end,

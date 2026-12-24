@@ -107,17 +107,21 @@ T.case("the Org folder", function()
   T.stub(vim, "notify", function(message)
     warned = message
   end)
-  local function pick(path)
-    picked[#picked + 1] = path
-  end
+  T.stub(Snacks, "picker", {
+    grep = function(opts)
+      picked[#picked + 1] = opts
+    end,
+  })
   local here = T.dir({})
-  org.in_folder(here .. "/missing", pick)
+  T.stub(require("config.settings").org, "dir", here .. "/missing")
+  org.pick("grep", { glob = "*.org" })
   T.eq("org: with no folder yet it picks nothing and says how", {
     #picked,
     warned and warned:find("Space n c", 1, true) ~= nil,
   }, { 0, true })
-  org.in_folder(here, pick)
-  T.eq("org: with the folder it picks there", picked, { here })
+  require("config.settings").org.dir = here
+  org.pick("grep", { glob = "*.org" })
+  T.eq("org: with the folder it picks there", picked, { { glob = "*.org", cwd = here } })
 end)
 
 T.case("block jumps", function()
@@ -151,8 +155,6 @@ T.case("block jumps", function()
   org.jump_block(true)
   T.eq("org: past the last block it stays", row(), 8)
 end)
-
-T.done()
 
 T.case("math drawn in the text", function()
   vim.cmd.edit(vim.fn.tempname() .. ".org")
@@ -239,3 +241,5 @@ T.case("a formula becomes a picture", function()
   T.eq("org: LaTeX and ImageMagick draw it, a header package included", convert:ready(), true)
   T.eq("org: into a picture", vim.fn.filereadable(convert.file), 1)
 end)
+
+T.done()

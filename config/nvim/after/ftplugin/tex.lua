@@ -10,7 +10,7 @@ vim.keymap.set(
 )
 
 vim.keymap.set("n", "<localleader>lb", function()
-  require("dotfiles.lang.latex").build()
+  require("dotfiles.latex").build()
 end, { buffer = true, silent = true, desc = "Build once and open the PDF" })
 
 local has_pairs, mp = pcall(require, "mini.pairs")

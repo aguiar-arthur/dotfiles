@@ -1,8 +1,5 @@
 local M = {}
 
----One folder per project under Neovim's cache, so auxiliary files never reach the project.
----@param info { root: string }
----@return string
 function M.aux_dir(info)
   local name = vim.fs.basename(info.root)
   return ("%s/latex/%s-%s"):format(
@@ -14,7 +11,6 @@ end
 
 local build_group = vim.api.nvim_create_augroup("user_latex_build", { clear = true })
 
----Compiles once, opens the PDF when the build succeeds and says so when it fails.
 function M.build()
   local name = vim.fn.expand("%:t:r")
   vim.api.nvim_clear_autocmds({ group = build_group })

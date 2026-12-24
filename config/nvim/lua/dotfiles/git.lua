@@ -9,7 +9,7 @@ function M.attach(buf)
     return function()
       if vim.wo.diff then
         vim.cmd.normal({ lhs, bang = true })
-      elseif not (package.loaded.codediff and require("codediff")[direction .. "_hunk"]()) then
+      else
         gs.nav_hunk(direction)
       end
     end
@@ -31,12 +31,6 @@ function M.attach(buf)
     gs.blame_line({ full = true })
   end, "Blame line")
   m("n", "<leader>gB", gs.blame, "Blame the whole file")
-  m(
-    "n",
-    "<leader>gvs",
-    require("dotfiles.git.compare").toggle_marks,
-    "Toggle marks against the base branch"
-  )
   m({ "o", "x" }, "ih", gs.select_hunk, "Select hunk")
 end
 

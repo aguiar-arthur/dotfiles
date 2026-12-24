@@ -51,7 +51,6 @@ local function install_missing()
   end
 end
 
----Installs missing parsers once there is a screen, and highlights each file.
 function M.watch()
   vim.api.nvim_create_autocmd("UIEnter", {
     group = vim.api.nvim_create_augroup("user_treesitter_install", { clear = true }),

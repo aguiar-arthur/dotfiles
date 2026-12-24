@@ -1,15 +1,13 @@
+local call = require("dotfiles.call")
+
 local debuggable = { "python" }
 
 local function dap(method)
-  return function()
-    require("dap")[method]()
-  end
+  return call("dap", method)
 end
 
 local function debug(name)
-  return function()
-    require("dotfiles.debug")[name]()
-  end
+  return call("dotfiles.debug", name)
 end
 
 local function key(lhs, rhs, desc, mode)
@@ -39,16 +37,10 @@ return {
       key("dt", dap("terminate"), "Terminate"),
       key("dw", "<cmd>DapViewWatch<CR>", "Watch the expression under the cursor"),
       key("dw", ":DapViewWatch<CR>", "Watch the selection", "x"),
-      key("du", function()
-        require("dap-view").toggle(true)
-      end, "Toggle the debug panels"),
-      key("de", function()
-        require("dap-view").hover()
-      end, "Eval expression"),
+      key("du", call("dap-view", "toggle", true), "Toggle the debug panels"),
+      key("de", call("dap-view", "hover"), "Eval expression"),
       key("de", debug("eval_selection"), "Eval selection", "x"),
     },
-    config = function()
-      require("dotfiles.debug").setup()
-    end,
+    config = call("dotfiles.debug", "setup"),
   },
 }

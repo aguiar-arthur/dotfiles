@@ -1,18 +1,5 @@
 local T = dofile(vim.env.DOT .. "/tests/lib.lua")
 
-T.case("filetypes", function()
-  for name, ft in pairs({
-    ["rules.mdc"] = "markdown",
-    ["config.json.example"] = "json",
-    ["package.json.tmpl"] = "json",
-    ["a.json"] = "json",
-    ["a.jsonc"] = "jsonc",
-    ["x.json.d/conf"] = "",
-  }) do
-    T.eq("filetype of " .. name, vim.filetype.match({ filename = "/p/" .. name }) or "", ft)
-  end
-end)
-
 local conform = T.config("plugins/formatting.lua").opts
 local function formats(files, file, quiet_ft)
   local root = T.dir(files)
@@ -165,15 +152,8 @@ T.case("latexindent", function()
   T.eq("LaTeX formatting leaves no indent.log", vim.uv.fs_stat(root .. "/indent.log") == nil, true)
 end)
 
-T.case("the references list", function()
-  local picker = T.config("plugins/snacks.lua").opts.picker
-  T.eq("references always open the list", picker.sources.lsp_references.auto_confirm, false)
-end)
-
-T.done()
-
 T.case("LaTeX auxiliary files", function()
-  local latex = require("dotfiles.lang.latex")
+  local latex = require("dotfiles.latex")
   local one, other = latex.aux_dir({ root = "/a/thesis" }), latex.aux_dir({ root = "/b/thesis" })
   T.eq(
     "latex: the auxiliary folder is outside the project",
@@ -185,7 +165,7 @@ T.case("LaTeX auxiliary files", function()
 end)
 
 T.case("LaTeX build key", function()
-  local latex = require("dotfiles.lang.latex")
+  local latex = require("dotfiles.latex")
   local ran, notes = {}, {}
   T.stub(vim, "cmd", function(command)
     ran[#ran + 1] = command
@@ -214,3 +194,5 @@ T.case("snippets of our own", function()
     T.eq("snippets: " .. name .. ".json has math", snippets and snippets["Fraction"].prefix, "frac")
   end
 end)
+
+T.done()

@@ -77,7 +77,7 @@ T.case("clojure-lsp", function()
 end)
 
 T.case("Clojure jack-in", function()
-  local jack_in = require("dotfiles.lang.clojure")
+  local jack_in = require("dotfiles.clojure.repl")
   local function repl(files)
     local cmd = jack_in.repl_command(T.dir(files))
     return cmd and cmd[1]
@@ -124,7 +124,7 @@ T.case("Clojure jack-in", function()
 end)
 
 T.case("Clojure: the project of a file", function()
-  local clojure = require("dotfiles.lang.clojure")
+  local clojure = require("dotfiles.clojure.repl")
   local root = T.dir({ ["deps.edn"] = {}, ["mod/project.clj"] = {}, ["mod/src/a.clj"] = {} })
   T.eq(
     "clojure: a module's REPL is its own, not the root's",
@@ -134,7 +134,7 @@ T.case("Clojure: the project of a file", function()
 end)
 
 T.case("Clojure: test failures beside the code", function()
-  local tests = require("dotfiles.lang.clojure_tests")
+  local tests = require("dotfiles.clojure.tests")
   local root = vim.fn.resolve(T.dir({
     ["test/demo/core_test.clj"] = {
       "(ns demo.core-test)",
@@ -211,7 +211,7 @@ T.case("Clojure: test failures beside the code", function()
 end)
 
 T.case("Clojure: waiting for the REPL", function()
-  local clojure = require("dotfiles.lang.clojure")
+  local clojure = require("dotfiles.clojure.repl")
   T.stub(clojure, "poll", 10)
   T.stub(clojure, "limit", 200)
   local connected, told, jobs = 0, {}, {}
@@ -266,7 +266,7 @@ T.case("Clojure: waiting for the REPL", function()
 end)
 
 T.case("Clojure: stopping a REPL that is still starting", function()
-  local clojure = require("dotfiles.lang.clojure")
+  local clojure = require("dotfiles.clojure.repl")
   T.stub(clojure, "poll", 10)
   local told = {}
   T.stub(vim, "notify", function(msg)
@@ -295,7 +295,7 @@ T.case("Clojure: stopping a REPL that is still starting", function()
 end)
 
 T.case("Clojure: two ticks queued at once", function()
-  local clojure = require("dotfiles.lang.clojure")
+  local clojure = require("dotfiles.clojure.repl")
   T.stub(clojure, "poll", 10)
   local connected, errors = 0, {}
   T.stub(package.loaded, "conjure.client.clojure.nrepl.action", {

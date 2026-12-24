@@ -2,12 +2,10 @@ local M = {}
 
 local done = false
 
----@param buf number
----@return string[]
 local function lines(buf)
   local ret = {}
   for _, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
-    local text = line:match("^#%+[Ll][Aa][Tt][Ee][Xx]_[Hh][Ee][Aa][Dd][Ee][Rr]%a*:%s*(.-)%s*$")
+    local text = line:match("^#%+[Ll][Aa][Tt][Ee][Xx]_[Hh][Ee][Aa][Dd][Ee][Rr][%w_]*:%s*(.-)%s*$")
     if text and text ~= "" then
       ret[#ret + 1] = text
     end
@@ -15,8 +13,6 @@ local function lines(buf)
   return ret
 end
 
----@param buf number
----@return string[] packages, string[] rest
 function M.split(buf)
   local packages, rest = {}, {}
   for _, text in ipairs(lines(buf)) do
@@ -30,8 +26,6 @@ function M.split(buf)
   return packages, rest
 end
 
----Makes Snacks.image skip a presentation (org-present draws its own formulas) and read `#+LATEX_HEADER:` lines of an Org buffer: packages join the
----preamble, any other line goes after `\begin{document}`.
 function M.setup()
   if done then
     return
@@ -39,6 +33,7 @@ function M.setup()
   done = true
   local doc = Snacks.image.doc
   local packages, header, attach = doc.get_packages, doc.get_header, doc._attach
+  -- why: org-present draws the formulas of a presentation buffer itself
   doc._attach = function(buf)
     if
       vim.api.nvim_buf_is_valid(buf)
@@ -65,9 +60,6 @@ function M.setup()
   end
 end
 
----Deletes the pictures Snacks made of formulas, then draws the buffer's again.
----@param dir? string
----@return number removed
 function M.clear_cache(dir)
   dir = dir or Snacks.image.config.cache
   local removed = 0

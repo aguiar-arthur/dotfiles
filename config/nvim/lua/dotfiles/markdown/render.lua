@@ -9,7 +9,6 @@ function M.options()
   }
 end
 
----Renders Markdown, again whenever the global conceal level is toggled.
 function M.setup()
   local render = require("render-markdown")
   render.setup(M.options())

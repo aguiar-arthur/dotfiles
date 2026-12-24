@@ -27,6 +27,14 @@ T.case("ui2 is still in this Neovim", function()
   )
 end)
 
+T.case("Neovim's own undo tree and folder diff", function()
+  T.eq(
+    "packages: their Lua modules load after lazy.nvim resets the runtimepath",
+    { pcall(require, "undotree"), (pcall(require, "difftool")) },
+    { true, true }
+  )
+end)
+
 T.case("Space b d on the dashboard and in a terminal", function()
   local buffers = require("dotfiles.buffers")
   vim.cmd("enew")
@@ -122,6 +130,30 @@ T.case("folds are for file windows", function()
   vim.api.nvim_set_current_buf(scratch)
   T.eq("a scratch window does not, it would leave a stale entry behind", vim.fn.foldlevel(2), 0)
   vim.cmd("enew")
+end)
+
+T.case("a key's function loads its module only when pressed", function()
+  local call = require("dotfiles.call")
+  local got
+  package.loaded["call_probe"] = nil
+  package.preload["call_probe"] = function()
+    return {
+      run = function(...)
+        got = { n = select("#", ...), ... }
+      end,
+    }
+  end
+  local bound = call("call_probe", "run", 1, nil, 3)
+  T.eq("nothing is required before the key runs", package.loaded["call_probe"], nil)
+  bound("ignored")
+  T.eq(
+    "the bound arguments reach the function, a nil among them",
+    { got[1], got[2], got[3], got.n },
+    { 1, nil, 3, 3 }
+  )
+  call("call_probe", "run")("picker", "item")
+  T.eq("without bound arguments it passes its own", got, { n = 2, "picker", "item" })
+  package.preload["call_probe"], package.loaded["call_probe"] = nil, nil
 end)
 
 T.done()

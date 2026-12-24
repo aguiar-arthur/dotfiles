@@ -13,11 +13,9 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Context | Doc | Owns |
 |---|---|---|
 | Core | [docs/core.md](docs/core.md) | startup, `settings.lua` / `local.lua` / `.nvim.lua`, options, global keys, autocmds, `<leader>u` toggles, treesitter, look, spell |
-| Workspace | [docs/workspace.md](docs/workspace.md) | Snacks pickers, file tree, terminals, sessions, flash, mini.*, grug-far, completion, `<leader>cs` |
+| Workspace | [docs/workspace.md](docs/workspace.md) | Snacks pickers, file tree, terminals, sessions, flash, mini.*, grug-far, completion, `<leader>cs`, git (gitsigns, lazygit) |
 | Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python, Clojure |
-| Git | [docs/git.md](docs/git.md) | gitsigns, codediff review, lazygit, git pickers, jumps from a review |
-| LaTeX | [docs/latex.md](docs/latex.md) | vimtex, texlab, latexmkrc, the PDF viewer |
-| Markdown | [docs/markdown.md](docs/markdown.md) | render-markdown, `,p` preview, rumdl rules, marksman |
+| Prose | [docs/prose.md](docs/prose.md) | LaTeX (vimtex, texlab, latexmkrc, the PDF viewer), Markdown (render-markdown, `,p` preview, rumdl rules, marksman) |
 | Org | [docs/org.md](docs/org.md) | nvim-orgmode: agenda, capture, the Org folder, its parser, `,be` code blocks, `,p` slides |
 | Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty |
 | Tests | [docs/tests.md](docs/tests.md) | `tests/`, where a new check goes, checking by hand |
@@ -41,7 +39,7 @@ config/nvim/   Neovim >= 0.13: one spec per concern in lua/plugins/, our helpers
                lua/dotfiles/, per-server settings in after/lsp/
 config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex: one folder per program
 macos/         install.sh runs the parts (nvim, terminal, tmux, apps); each has a Brewfile,
-               install.sh and link.sh; lib.sh is what they share
+               install.sh and link.sh; lib.sh is what they share; update.sh updates it all
 tests/         nvim.sh (quick, full, fresh) and its checks
 windows/       check-health.ps1, collect-diagnostics.ps1: standalone, never installed or tested
 ```

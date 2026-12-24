@@ -25,11 +25,13 @@ Neovim 0.13 or newer (`ui2`, `vim.ui.progress_status()`).
 The `<leader>u` toggles are global: values live in `toggles.lua`, set once at startup after
 `options.lua`. Each toggle bumps the generation; `BufWinEnter` applies the values to buffers that
 have not seen the latest one, so a `:setlocal` lasts until the next toggle. Values an ftplugin
-sets are replaced when the buffer first opens, unless `vim.b.keep_local_opts = true`. In a review
-`<leader>uw` changes nothing. Conceal is 2 for the prose file types and 0 for every other.
+sets are replaced when the buffer first opens, unless `vim.b.keep_local_opts = true`.
+Conceal is 2 for the prose file types and 0 for every other.
 
 Treesitter highlights every language with a parser except LaTeX (vimtex's syntax), and indents
 only `settings.treesitter_indent`. Folds come from treesitter (`foldexpr`).
+Neovim's own `nvim.undotree` (`<leader>fu`) and `nvim.difftool` packages load in `lazy.lua`,
+after lazy.nvim's setup: it resets the runtimepath, and a package added before loses its `lua/`.
 
 ### Look
 
@@ -38,31 +40,30 @@ only `settings.treesitter_indent`. Folds come from treesitter (`foldexpr`).
   purple border (`UserMessageBorder`), 30% `winblend`, that fades after a few seconds. Long output
   folds behind `[+N]` (`g<`). `windows.lua` sets the `winhighlight` of ui2's windows on their
   `FileType` (`cmd`, `pager`, `msg`), since ui2 maps only `Normal`.
-- **Statusline** (`dotfiles/statusline.lua`, mini.statusline): mode, git, diagnostics, a macro
+- **Statusline** (`dotfiles/ui/statusline.lua`, mini.statusline): mode, git, diagnostics, a macro
   being recorded, progress, language servers, file type (encoding and line endings only when not
   utf-8 / unix) and `line:column percent`, between rounded caps in the mode's color on the menu
   background. The caps are groups rebuilt on `ColorScheme`; recording redraws the line.
 - **Winbar**: dropbar's path and symbols (` %f%m` until dropbar loads). `windows.wants_bar` decides,
-  also for dropbar's `enable`: no bar in a review's tab, floats and terminals, and a winbar set by
+  also for dropbar's `enable`: no bar in floats and terminals, and a winbar set by
   someone else stays.
-- **Tab line** (`dotfiles/tabline.lua`): the current tab is a purple pill with its file's icon; a
-  review is pink text on the editor's color (see [git](git.md) for its label).
-- **Colors** (`dotfiles/theme.lua`): one float style (purple border and title on the menu
+- **Tab line**: Neovim's own, the current tab in purple.
+- **Colors** (`dotfiles/ui/theme.lua`): one float style (purple border and title on the menu
   background), git status in the colors of gitsigns' marks, references underlined, inlay hints
   gray italics, notifications framed in their level's color, diff colors as tinted backgrounds.
   Inactive windows are darker (`NormalNC`) and only the active one has a cursorline. Signs and
-  virtual text share `dotfiles/icons.lua`.
+  virtual text share `dotfiles/ui/icons.lua`.
 - **Motion**: Snacks smooth scroll at 100 ms; `<leader>uz` zen, `<leader>uD` dim.
 - **Dashboard**: Snacks, shown again after the last file closes. Its logo is `dashboard/clock.sh`
   in a `terminal` section with `ttl = 0`, two frames a second.
 
 ### Windows and buffers
 
-`dotfiles/windows.lua`, `dotfiles/buffers.lua`. The dashboard that follows the last file takes
+`dotfiles/ui/windows.lua`, `dotfiles/buffers.lua`. The dashboard that follows the last file takes
 that file's window; a file shown in several windows leaves one. `:q` on the last window of a tab
 showing a file or the dashboard also closes the auxiliary splits beside it (any `buftype`: tree,
 terminals, quickfix, help), at once, since a Snacks picker closes its windows a loop later. A
-running shell ends with Neovim; a modified file still asks. A review's tab is left to codediff.
+running shell ends with Neovim; a modified file still asks.
 `<leader>bd` does nothing on the dashboard, closes the tree when the tree has the focus, and in a
 terminal deletes the buffer without Snacks' `TermClose` notice.
 
@@ -88,7 +89,7 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
 
 - `<A-j>` / `<A-k>` reindent the moved lines only when the move worked; they catch `E16`.
 - `foldexpr` runs treesitter only where `buftype` is empty, or a float closed inside an autocmd
-  breaks the global fold refresh (`<leader>gz`) with `Invalid buffer id`.
+  breaks the global fold refresh with `Invalid buffer id`.
 - Neovim's ftplugins for Lua, Markdown, help and query call `vim.treesitter.start()` after the
   `FileType` autocmds; turning treesitter off must happen later (`vim.schedule`).
 - `:checkhealth snacks` errors in a headless Neovim (no `UIEnter`) and under `Snacks.image` are
@@ -105,8 +106,7 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
 ## Checks
 
 `tests/core.lua`, `look.lua`, `toggles.lua`, `keys.lua`, `autocmds.lua`, `treesitter.lua`,
-`files.lua`; full: `test_look` and `test_windows` in `tests/core.sh`. `tests/nvim.sh` prints
-what each check covers.
+`files.lua`; full: `test_look` and `test_windows` in `tests/core.sh`.
 
 ## Changing it
 
@@ -115,7 +115,7 @@ what each check covers.
   would change it.
 - **A new global toggle**: a `M.option` or `global(...)` line in `toggles.lua` `M.map()`, a check
   in `tests/toggles.lua`.
-- **A color**: an override in `dotfiles/theme.lua`, in the function of its subject (editor, diff,
+- **A color**: an override in `dotfiles/ui/theme.lua`, in the function of its subject (editor, diff,
   floats, bars); a group named in two of them stops the colorscheme from loading, which
   `tests/look.lua` catches.
 - **A new global key**: `keymaps.lua` (or its plugin's `keys`), a `desc`, a which-key group in

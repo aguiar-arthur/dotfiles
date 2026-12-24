@@ -1,4 +1,4 @@
-local icons = require("dotfiles.icons")
+local icons = require("dotfiles.ui.icons")
 
 return {
   {

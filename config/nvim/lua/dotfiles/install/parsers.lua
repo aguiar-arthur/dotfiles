@@ -8,6 +8,8 @@ function M.install(settings, failures, say)
   local ts = require("nvim-treesitter")
   local ok, err = pcall(function()
     ts.install(settings.parsers):wait(900000)
+    -- why: a restored nvim-treesitter brings new queries, which an older parser fails
+    ts.update(settings.parsers):wait(900000)
   end)
   if not ok then
     failures[#failures + 1] = "treesitter: " .. tostring(err)

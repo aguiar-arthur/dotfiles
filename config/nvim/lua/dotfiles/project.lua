@@ -53,7 +53,7 @@ local guesses = {
   end,
   function(root)
     if read(root .. "/pyproject.toml") or read(root .. "/pytest.ini") then
-      return vim.fn.shellescape(require("dotfiles.lang.python").path(root)) .. " -m pytest"
+      return vim.fn.shellescape(require("dotfiles.python").path(root)) .. " -m pytest"
     end
   end,
 }

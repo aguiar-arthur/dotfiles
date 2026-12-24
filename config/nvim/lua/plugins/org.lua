@@ -1,17 +1,9 @@
-local function dir()
-  return vim.fn.expand(require("config.settings").org.dir)
-end
+local call = require("dotfiles.call")
 
-local function in_folder(pick)
-  return function()
-    require("dotfiles.org.folder").in_folder(dir(), pick)
-  end
-end
+local dir = require("dotfiles.org.folder").dir
 
 local function action(name)
-  return function()
-    require("orgmode").action(name)
-  end
+  return call("orgmode", "action", name)
 end
 
 return {
@@ -24,42 +16,32 @@ return {
       { "<leader>nc", action("capture.prompt"), desc = "Org capture" },
       {
         "<leader>nf",
-        in_folder(function(cwd)
-          Snacks.picker.files({ cwd = cwd, ft = "org" })
-        end),
+        call("dotfiles.org.folder", "pick", "files", { ft = "org" }),
         desc = "Find org file",
       },
       {
         "<localleader>mc",
-        function()
-          require("dotfiles.org").clear_formulas()
-        end,
+        call("dotfiles.org", "clear_formulas"),
         ft = "org",
         desc = "Clear the formula cache",
       },
       {
         "]k",
-        function()
-          require("dotfiles.org.blocks").jump_block(true)
-        end,
+        call("dotfiles.org.blocks", "jump_block", true),
         mode = { "n", "x", "o" },
         ft = "org",
         desc = "Next block",
       },
       {
         "[k",
-        function()
-          require("dotfiles.org.blocks").jump_block(false)
-        end,
+        call("dotfiles.org.blocks", "jump_block", false),
         mode = { "n", "x", "o" },
         ft = "org",
         desc = "Previous block",
       },
       {
         "<leader>ng",
-        in_folder(function(cwd)
-          Snacks.picker.grep({ cwd = cwd, glob = "*.org" })
-        end),
+        call("dotfiles.org.folder", "pick", "grep", { glob = "*.org" }),
         desc = "Grep org files",
       },
     },
@@ -112,9 +94,7 @@ return {
     keys = {
       {
         "<localleader>p",
-        function()
-          require("org-present").start()
-        end,
+        call("org-present", "start"),
         ft = "org",
         desc = "Present the slides",
       },
@@ -139,17 +119,13 @@ return {
     keys = {
       {
         "<localleader>be",
-        function()
-          require("dotfiles.org.run").run_block()
-        end,
+        call("dotfiles.org.run", "run_block"),
         ft = "org",
         desc = "Run code block",
       },
       {
         "<localleader>be",
-        function()
-          require("dotfiles.org.run").run_selection()
-        end,
+        call("dotfiles.org.run", "run_selection"),
         mode = "x",
         ft = "org",
         desc = "Run selection",

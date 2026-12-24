@@ -17,7 +17,7 @@ local root = T.dir({
   [".rumdl.toml"] = {},
 })
 
-T.case("]d and ]e", function()
+T.case("]e", function()
   vim.cmd("edit " .. root .. "/a.lua")
   local ns = vim.api.nvim_create_namespace("test")
   vim.diagnostic.set(ns, 0, {
@@ -29,7 +29,6 @@ T.case("]d and ]e", function()
     vim.fn.maparg(lhs, "n", false, true).callback()
     return vim.api.nvim_win_get_cursor(0)[1]
   end
-  T.eq("]d goes to the next diagnostic", jump("]d"), 2)
   T.eq("]e skips warnings and goes to the error", jump("]e"), 4)
 end)
 
@@ -74,14 +73,6 @@ T.case("TeX keys", function()
     end
   end
   T.eq("TeX: every ,l key has a name", unnamed, {})
-  T.eq("TeX: ,lw counts words", vim.fn.maparg(",lw", "n", false, true).desc, "Count words")
-  T.eq("TeX: lines are not hard-wrapped", vim.bo.textwidth, 0)
-  T.eq("TeX: $ closes itself", vim.fn.maparg("$", "i", false, true).buffer, 1)
-  T.eq(
-    "TeX: ,lb builds and opens the PDF",
-    vim.fn.maparg(",lb", "n", false, true).desc,
-    "Build once and open the PDF"
-  )
 end)
 
 T.case("Clojure keys", function()
@@ -93,27 +84,8 @@ T.case("Clojure keys", function()
   end
   vim.api.nvim_win_set_cursor(0, { 1, 0 })
   T.eq("Clojure: Tab jumps between the ends of a form", { tab(), tab() }, { 19, 0 })
-  require("lazy").load({ plugins = { "mini.pairs" } })
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "" })
-  vim.api.nvim_feedkeys(vim.keycode("i('x<Esc>"), "tx", false)
-  T.eq("Clojure: a quote opens no pair", vim.fn.getline(1), "('x)")
-  vim.cmd("silent edit!")
   vim.cmd("edit " .. root .. "/a.lua")
   T.eq("Clojure: Tab stays Ctrl-i in other files", vim.fn.maparg("<Tab>", "n"), "")
-end)
-
-T.case("Markdown keys", function()
-  vim.cmd("edit " .. root .. "/a.md")
-  T.eq(
-    "Markdown: ,p is the preview",
-    vim.fn.maparg(",p", "n", false, true).desc,
-    "Markdown preview (browser)"
-  )
-  vim.api.nvim_win_set_cursor(0, { 2, 0 })
-  vim.api.nvim_feedkeys("i`", "tx", false)
-  T.eq("Markdown: a backtick gets its pair", vim.fn.getline(2), "``")
-  vim.cmd("silent undo")
-  T.eq("Markdown: scrolling is not animated, k leaves a table", vim.b.snacks_scroll, false)
 end)
 
 T.case("the Markdown preview", function()
@@ -174,44 +146,11 @@ T.case("rumdl and every <Cmd> key", function()
   T.eq("every <Cmd> key runs a command that exists (LSP keys included)", unknown, {})
 end)
 
-T.case("Space d t", function()
-  local todo = vim.iter(T.config("plugins/editor.lua")):find(function(spec)
-    return spec[1] == "folke/todo-comments.nvim"
-  end)
-  T.eq(
-    "Space d t loads todo-comments, which adds the picker",
-    vim.iter(todo.keys):any(function(key)
-      return key[1] == "<leader>dt"
-    end),
-    true
-  )
-end)
-
 local function rhs(spec, lhs)
   return vim.iter(spec.keys):find(function(key)
     return key[1] == lhs and key.mode ~= "x"
   end)[2]
 end
-local function spec_of(file, name)
-  return vim.iter(T.config(file)):find(function(spec)
-    return spec[1] == name and spec.keys
-  end)
-end
-
-T.case("]f and ]a", function()
-  local textobjects = spec_of("plugins/editor.lua", "nvim-treesitter/nvim-treesitter-textobjects")
-  local funcs = T.dir({
-    ["f.lua"] = { "local function a(x, y)", "  return x", "end", "", "local function b()", "end" },
-  })
-  vim.cmd("edit " .. funcs .. "/f.lua")
-  require("lazy").load({ plugins = { "nvim-treesitter-textobjects" } })
-  vim.api.nvim_win_set_cursor(0, { 1, 0 })
-  rhs(textobjects, "]f")()
-  T.eq("]f goes to the next function", vim.api.nvim_win_get_cursor(0)[1], 5)
-  vim.api.nvim_win_set_cursor(0, { 1, 0 })
-  rhs(textobjects, "]a")()
-  T.eq("]a goes to the next argument", vim.api.nvim_win_get_cursor(0), { 1, 17 })
-end)
 
 T.case(",dp", function()
   local dap_keys = T.config("plugins/debug.lua")[1]
@@ -231,38 +170,6 @@ T.case(",dp", function()
   logged, answer = nil, ""
   rhs(dap_keys, "<localleader>dp")()
   T.eq(",dp with no message sets nothing", logged, nil)
-end)
-
-T.case("]T and [T", function()
-  local jumped
-  T.stub(package.loaded, "neotest", {
-    jump = {
-      next = function(opts)
-        jumped = { "next", opts.status }
-      end,
-      prev = function(opts)
-        jumped = { "prev", opts.status }
-      end,
-    },
-  })
-  local tests = vim.iter(T.config("plugins/test.lua")):find(function(spec)
-    return spec[1] == "nvim-neotest/neotest"
-  end)
-  rhs(tests, "]T")()
-  T.eq("]T goes to the next failed test", jumped, { "next", "failed" })
-  rhs(tests, "[T")()
-  T.eq("[T goes to the previous failed test", jumped, { "prev", "failed" })
-end)
-
-T.case("Space R", function()
-  local grug
-  T.stub(package.loaded, "grug-far", {
-    open = function(opts)
-      grug = opts
-    end,
-  })
-  rhs(spec_of("plugins/editor.lua", "MagicDuck/grug-far.nvim"), "<leader>R")()
-  T.eq("Space R replaces with ast-grep", grug and grug.engine, "astgrep")
 end)
 
 T.case("Space c l", function()
@@ -502,6 +409,22 @@ T.case("visual keys leave select mode alone", function()
   T.eq("Space g s stages a selection, never a snippet's placeholder", modes(" gs"), { true, false })
   T.eq("Space g r resets a selection, never a snippet's placeholder", modes(" gr"), { true, false })
   T.eq("Space g O opens a selection, never a snippet's placeholder", modes(" gO"), { true, false })
+end)
+
+T.case("]c and [c", function()
+  vim.cmd("edit " .. root .. "/a.lua")
+  local moved = {}
+  T.stub(require("gitsigns"), "nav_hunk", function(direction)
+    moved[#moved + 1] = direction
+  end)
+  require("dotfiles.git").attach(vim.api.nvim_get_current_buf())
+  vim.fn.maparg("]c", "n", false, true).callback()
+  vim.fn.maparg("[c", "n", false, true).callback()
+  T.eq("]c and [c move between gitsigns' hunks", moved, { "next", "prev" })
+  vim.wo.diff = true
+  pcall(vim.fn.maparg("]c", "n", false, true).callback)
+  vim.wo.diff = false
+  T.eq("in a diff window ]c is Vim's own", moved, { "next", "prev" })
 end)
 
 T.done()

@@ -43,11 +43,11 @@ function M.setup()
       request = "launch",
       name = "Launch this file",
       program = "${file}",
-      pythonPath = require("dotfiles.lang.python").path,
+      pythonPath = require("dotfiles.python").path,
       console = "integratedTerminal",
     },
   }
-  for name, sign in pairs(require("dotfiles.icons").DEBUG) do
+  for name, sign in pairs(require("dotfiles.ui.icons").DEBUG) do
     vim.fn.sign_define(name, sign)
   end
 end

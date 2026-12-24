@@ -20,7 +20,7 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 - Look: indented sections with hidden leading stars, hidden emphasis markers (`*bold*` shows bold),
   native LaTeX highlighting, `▾` for a folded headline. Keywords are TODO, NEXT, WAIT, DONE and
   CANCELED; NEXT, WAIT and CANCELED have their own Dracula colors in `org_todo_keyword_faces`.
-- Colors are Dracula's (`org` in `dotfiles/theme.lua`): one color per headline level, TODO red, DONE
+- Colors are Dracula's (`org` in `dotfiles/ui/theme.lua`): one color per headline level, TODO red, DONE
   green; orgmode defines its groups as `default`, so ours win.
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
 - Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
@@ -88,7 +88,7 @@ plugin's own tests run in its repository; none here covers a presentation.
 - **A bigger font for a talk**: run `present` in a shell, which opens its own Ghostty window (see
   Install). The plugin follows whatever size its terminal has.
 - **The slides' size**: `org = { present_width = …, present_margin = … }` in `local.lua`, passed
-  to the plugin's `setup`; colors are the `OrgPresent*` groups in `dotfiles/theme.lua`.
+  to the plugin's `setup`; colors are the `OrgPresent*` groups in `dotfiles/ui/theme.lua`.
 - **Formula size**: `org = { present_math_scale = … }` in `local.lua`; `1` is the text's size.
 - **Large titles**: `org = { present_title_font = … }` in `local.lua`, a font file; `""` keeps
   titles as text.

@@ -7,6 +7,11 @@
 [diff]
 	algorithm = histogram
 	colorMoved = zebra
+	tool = nvim
+[difftool]
+	prompt = false
+[difftool "nvim"]
+	cmd = nvim -d \"$LOCAL\" \"$REMOTE\"
 [rebase]
 	autoSquash = true
 	autoStash = true

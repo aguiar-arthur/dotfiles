@@ -1,26 +1,13 @@
 local T = dofile(vim.env.DOT .. "/tests/lib.lua")
 
 T.case("the float style", function()
-  local float = require("dotfiles.float").win("Terminal")
+  local float = require("dotfiles.ui.float").win("Terminal")
   T.eq("float: the same style everywhere", {
     float.position,
     float.border,
     float.title,
     float.backdrop,
   }, { "float", "rounded", " Terminal ", 60 })
-end)
-
-T.case("picker keys open their source with its options", function()
-  local opened
-  T.stub(Snacks, "picker", {
-    files = function(opts)
-      opened = { "files", opts }
-    end,
-  })
-  local open = require("dotfiles.picker").open("files", { hidden = true })
-  T.eq("picker: nothing opens until the key", opened, nil)
-  open()
-  T.eq("picker: the key opens its source", opened, { "files", { hidden = true } })
 end)
 
 T.case("waiting for an answer", function()

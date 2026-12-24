@@ -71,12 +71,8 @@ local function bars(colors)
     MiniStatuslineDevinfo = { fg = colors.fg, bg = colors.menu },
     MiniStatuslineFileinfo = { fg = colors.comment, bg = colors.menu },
     TabLineFill = { bg = colors.menu },
-    UserTab = { fg = colors.comment, bg = colors.menu },
-    UserTabSel = { fg = colors.bg, bg = colors.purple, bold = true },
-    UserTabSelCap = { fg = colors.purple, bg = colors.menu },
-    UserTabReview = { fg = colors.pink, bg = colors.menu },
-    UserTabReviewSel = { fg = colors.pink, bg = colors.bg, bold = true },
-    UserTabReviewSelCap = { fg = colors.bg, bg = colors.menu },
+    TabLine = { fg = colors.comment, bg = colors.menu },
+    TabLineSel = { fg = colors.bg, bg = colors.purple, bold = true },
   }
 end
 
@@ -116,7 +112,6 @@ local function org(colors)
   }
 end
 
--- What runs a block in a file, and what presents it as slides.
 local function slides(colors)
   return {
     SniprunVirtualTextOk = { fg = colors.green, bg = colors.menu },

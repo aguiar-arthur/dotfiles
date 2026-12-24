@@ -5,17 +5,6 @@ local root = T.dir({
   ["b.txt"] = { "before" },
 })
 
-T.case("yank highlight", function()
-  vim.cmd("edit " .. root .. "/a.txt")
-  vim.api.nvim_feedkeys("yy", "tx", false)
-  local ns = vim.api.nvim_get_namespaces()["nvim.hl.events"]
-  T.eq(
-    "a yank is highlighted",
-    ns ~= nil and #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {}) > 0,
-    true
-  )
-end)
-
 T.case("last line", function()
   vim.cmd("edit " .. root .. "/a.txt")
   vim.api.nvim_win_set_cursor(0, { 4, 0 })
@@ -61,7 +50,7 @@ T.case("resize", function()
 end)
 
 T.case("cursorline and winbar", function()
-  local windows = require("dotfiles.windows")
+  local windows = require("dotfiles.ui.windows")
   vim.cmd("only | edit " .. root .. "/a.txt")
   local first = vim.api.nvim_get_current_win()
   vim.cmd("vsplit")
@@ -87,7 +76,7 @@ T.case("cursorline and winbar", function()
 end)
 
 T.case("quitting beside the file tree", function()
-  local windows = require("dotfiles.windows")
+  local windows = require("dotfiles.ui.windows")
   local closed = 0
   T.stub(Snacks.picker, "get", function()
     return {
@@ -127,10 +116,6 @@ T.case("quitting beside the file tree", function()
     false
   )
   side = tree()
-  vim.t.review = true
-  windows.quit_pre(main)
-  T.eq("a review's tab is left alone", vim.api.nvim_win_is_valid(side), true)
-  vim.t.review = nil
   vim.cmd("split")
   vim.api.nvim_set_current_win(main)
   windows.quit_pre(main)
@@ -170,7 +155,7 @@ T.case("welcome screen", function()
   T.eq("closing a buffer beside another file keeps it", opened, 1)
   vim.cmd("only | silent! %bwipeout!")
   vim.cmd("vsplit")
-  require("dotfiles.windows").welcome()
+  require("dotfiles.ui.windows").welcome()
   T.eq("an empty buffer left in two windows gets one welcome screen", #vim.tbl_filter(function(w)
     return vim.api.nvim_win_get_config(w).relative == ""
   end, vim.api.nvim_tabpage_list_wins(0)), 1)

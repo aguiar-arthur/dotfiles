@@ -91,4 +91,4 @@ au("BufEnter", {
   end,
 })
 
-require("dotfiles.windows").setup()
+require("dotfiles.ui.windows").setup()

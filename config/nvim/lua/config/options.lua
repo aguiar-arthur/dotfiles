@@ -40,7 +40,6 @@ o.splitright = true
 o.splitbelow = true
 o.splitkeep = "screen"
 o.tabclose = "uselast"
-o.tabline = "%!v:lua.require'dotfiles.tabline'.render()"
 
 o.expandtab = true
 o.shiftwidth = 2
@@ -77,7 +76,7 @@ local spell_words = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"
 o.spellfile = spell_words
 local words_stat, compiled_stat = vim.uv.fs_stat(spell_words), vim.uv.fs_stat(spell_words .. ".spl")
 if words_stat and (not compiled_stat or compiled_stat.mtime.sec < words_stat.mtime.sec) then
-  pcall(vim.cmd, "silent mkspell! " .. vim.fn.fnameescape(spell_words))
+  pcall(vim.api.nvim_command, "silent mkspell! " .. vim.fn.fnameescape(spell_words))
 end
 
 -- why: setting the clipboard looks for a provider (pbcopy), which would slow startup.

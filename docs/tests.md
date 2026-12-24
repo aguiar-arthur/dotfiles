@@ -15,7 +15,7 @@ how they are built. Its relationships are in [map](map.md).
 ## Files
 
 `tests/nvim.sh` is the one command (`quick`, `full`, `fresh`) and prints what every check covers.
-`tests/lib.sh` holds the shell helpers (the isolated home, tmux, `probe`, `review_repo`, `install`),
+`tests/lib.sh` holds the shell helpers (the isolated home, tmux, `probe`, `install`),
 and `tests/lib.lua` the Lua ones: `T.case` (a named group), `T.stub` (a fake undone after its
 case), `T.eq`, `T.dir` (a temporary project), `T.config`, `T.skip`, `T.done`. The full checks are
 one `tests/<context>.sh` per context with one `test_<name>` function per scenario; the headless
@@ -39,19 +39,22 @@ socket, then fails with its own line, so a slow start is not a run of empty prob
 throwaway folder with symlinks resolved (`/var` is a link to `/private/var`); run it now and then,
 since the reused folder can hide a file a test never creates.
 
+A check is for our own code, a key that must not collide, or a pitfall a plugin cannot know
+about. What Neovim or a plugin already does, and a plain setting, gets none.
+
 Where a new check goes:
 
 - Headless: a `T.eq` in a `T.case` of the `tests/<area>.lua` it tests (or a new file and a
-  `lua_check` line in `quick()`), with fakes for the clipboard, browser, Mason or codediff. A case
+  `lua_check` line in `quick()`), with fakes for the clipboard, browser or Mason. A case
   runs in `xpcall`, opens what it needs itself, and sets fakes with `T.stub(table, key, value)`,
-  undone when the case ends.
+  undone when the case ends. `T.done()` quits Neovim, so it is the file's last line.
 - A multi-statement probe is a function in `tests/probes.lua` (`P.name()`); a one-line expression
   stays in the `.sh` file.
 - Needs a UI, a server or typing: a `probe` in the `test_<area>` function of its `.sh` file; a new
   helper goes in `tests/lib.sh`.
 - Split a file by sub-context when it grows and list it in the `for part in …` loop.
-- Wait for a signal (`wait_for`, `expect_screen`), not a `sleep`, except where Neovim shows
-  nothing to wait for. Each full test builds its own repository (`review_repo`) and runs alone.
+- Wait for a signal (`wait_for`), not a `sleep`, except where Neovim shows
+  nothing to wait for. Each full test builds its own project and runs alone.
 - tmux keys need an attached client (`script -q /dev/null tmux attach`) and `send-keys -K`. `-K`
   goes past a popup and acts on the wrong client: where a popup is involved, type into the
   terminal's input instead (`tmux_keys`).

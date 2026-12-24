@@ -1,6 +1,6 @@
 local T = dofile(vim.env.DOT .. "/tests/lib.lua")
 
-local python = require("dotfiles.lang.python")
+local python = require("dotfiles.python")
 local root = T.dir({ ["src/a.py"] = {}, [".venv/bin/python"] = { "#!/bin/sh" } })
 vim.fn.setfperm(root .. "/.venv/bin/python", "rwxr-xr-x")
 

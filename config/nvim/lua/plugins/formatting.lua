@@ -1,3 +1,5 @@
+local call = require("dotfiles.call")
+
 return {
   "stevearc/conform.nvim",
   event = "BufWritePre",
@@ -5,9 +7,7 @@ return {
   keys = {
     {
       "<leader>lf",
-      function()
-        require("conform").format({ async = true })
-      end,
+      call("conform", "format", { async = true }),
       mode = { "n", "x" },
       desc = "Format buffer/selection",
     },

@@ -1,11 +1,11 @@
+local call = require("dotfiles.call")
+
 local function key(lhs, rhs, desc)
   return { "<localleader>" .. lhs, rhs, desc = desc, ft = "clojure" }
 end
 
 local function repl(name)
-  return function()
-    require("dotfiles.lang.clojure")[name]()
-  end
+  return call("dotfiles.clojure.repl", name)
 end
 
 local function debug(input)
@@ -36,7 +36,7 @@ return {
       vim.g["conjure#client#clojure#nrepl#connection#auto_repl#enabled"] = false
       vim.g["conjure#highlight#enabled"] = true
       vim.g["conjure#log#hud#border"] = "rounded"
-      require("dotfiles.lang.clojure_tests").watch()
+      require("dotfiles.clojure.tests").watch()
     end,
   },
   { "julienvincent/nvim-paredit", ft = "clojure", opts = { indent = { enabled = true } } },

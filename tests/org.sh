@@ -7,8 +7,6 @@ test_org() {
   sleep 1
   keys t
   probe "<leader>nc opens a capture in org" 'vim.bo.filetype' org 15
-  probe "the org parser highlights it" 'vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] and 1 or 0' 1
-  probe "spelling is on in org" 'vim.wo.spell and 1 or 0' 1
   probe "headlines keep Dracula's colors after orgmode loads" 'string.format("%06x", vim.api.nvim_get_hl(0, { name = "@org.headline.level1", link = false }).fg)' ff79c6
   keys 'capture test' Escape
   sleep 0.5

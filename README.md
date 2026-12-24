@@ -1,7 +1,7 @@
 <h1 align="center">dotfiles</h1>
 
 <p align="center">
-  <b>One command turns a fresh Mac into a Neovim IDE for code, LaTeX, Org notes and code review,
+  <b>One command turns a fresh Mac into a Neovim IDE for code, LaTeX and Org notes,
   tested like a product.</b>
 </p>
 
@@ -11,10 +11,6 @@
   <img alt="macOS" src="https://img.shields.io/badge/macOS-only-000000?logo=apple&logoColor=white">
   <img alt="Dracula" src="https://img.shields.io/badge/theme-Dracula-BD93F9">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-50FA7B"></a>
-</p>
-
-<p align="center">
-  <img src="docs/img/review.png" width="900" alt="A branch review in Neovim: the changed files, and the old and new versions side by side, in Dracula">
 </p>
 
 | The file tree and the start screen | Pickers with a preview | Org files as slides, code that runs |
@@ -29,7 +25,6 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 
 | | |
 |---|---|
-| **Review changes in the editor** | your branch, any other, a pull request: side by side, nothing checked out, and on your own files `gd` and `K` work |
 | **Tested like software** | the checks drive a real Neovim in tmux: servers, debugger, a LaTeX build, a run on a fresh machine; every key is documented or a test fails |
 | **Secure by default** | gitleaks, zizmor and ShellCheck on every push, actions pinned to a commit |
 | **Never restyles other people's code** | format on save only where the project declares a style |
@@ -43,13 +38,13 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 ## What you get
 
 - **Neovim**: the editor for everything: code in 17 languages with their servers, run, test and
-  debug, git and reviews, LaTeX, Markdown, Org.
+  debug, git, LaTeX, Markdown, Org.
 - **Starship** prompt, **zsh**, **tmux** and **Ghostty**, all in Dracula with
   JetBrains Mono Nerd Font.
 
 Below: [install](#install), then [Neovim](#using-neovim), [LaTeX](#latex),
 [Markdown](#markdown), [Org](#org) and the [shell and terminal](#shell-prompt-and-terminal),
-then [troubleshooting](#troubleshooting), [update](#update), [check](#check) and [test](#test).
+then [troubleshooting](#troubleshooting) and [update](#update).
 How each part works inside is in
 [docs/](docs), one file per context (listed in [AGENTS.md](AGENTS.md#context-map)), which is
 also what an AI assistant reads before changing it.
@@ -82,7 +77,7 @@ On a Mac with macOS and an internet connection; nothing else is needed beforehan
 3. **Open Ghostty.** It reads `~/.config/ghostty/config.ghostty`: Dracula, JetBrains Mono Nerd
    Font, Homebrew on `PATH` and the Starship prompt.
 
-4. **Open Neovim** (`nvim`) and run `:checkhealth` (see [Check](#check)).
+4. **Open Neovim** (`nvim`) and run `:checkhealth` (see [Troubleshooting](#troubleshooting)).
 
 ### One part at a time
 
@@ -145,19 +140,12 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
   `,d` debugs with a watch panel. `Space m m` runs the project's own tests or build (guessed from
   its `Makefile`, `package.json`, `Cargo.toml`, …, or `vim.g.project_command` in its `.nvim.lua`),
   `Space m c` changes the command and `Space m q` stops it.
-- **Git**: gitsigns in the margin, lazygit, and reviews in their own tab with the old and new
-  versions side by side: your changes, a branch, a pull request, a commit, a file's or a line's
-  history, nothing checked out. On your own file `gd`, `K` and edits work. `Space g n` lists the pull
-  requests waiting on your review, `]u` goes to the next file you have not read, and `Ctrl-l` in
-  `Space g P` shows only what changed since you last reviewed a pull request to the end. The file
-  list checks the files you read and remembers them until their diff changes (`Space g x` hides
-  them), each side says what it is, the function you are in and which hunk, unchanged code folds
-  away, and `Space g H` jumps to any hunk of the review. `Space g V` reviews your branch with the
-  work not committed: the tab counts the commits ahead, `●` marks the files not committed, and the
-  list marks files with errors even if you never opened them; again it shows only the commits, what
-  the pull request will hold.
+- **Git**: gitsigns in the margin (`]c` / `[c` between hunks, `Space g s` stages one, `Space g b`
+  blames the line), lazygit for everything else (`Space g g`), and pickers for the log, the changed
+  files and pull requests (`Space g n` lists the ones waiting on your review), and every change
+  side by side (`Space g D`).
 - **Toggles and look**: `Space u` toggles spelling, wrap, diagnostics, format on save and more,
-  each for every window. Dracula, a status line with the servers' progress, tabs as pills, the
+  each for every window. Dracula, a status line with the servers' progress, the
   path and the function under the cursor above each file (click a part to jump), a short trail
   when the cursor jumps (`Space u M` turns it off), a focus mode (`Space u z`), and no "Press
   ENTER" prompts (Neovim's `ui2`).
@@ -172,14 +160,10 @@ One behaviour to know:
 ### Clojure
 
 Open a file of a `deps.edn`, `project.clj` or `bb.edn` (Babashka) project and press `,cj`: it
-starts an nREPL in a terminal below and connects as soon as it is up (or only connects when a
-REPL already runs). Results show next to the code; completion also offers what the REPL knows.
-`,ct` shows or hides the REPL's terminal and `,cq` stops it. To debug, press `,dd`, write `#break`
-before a form and evaluate it: `,di` / `,do` / `,dO` step, `,dc` continues, `,dl` shows the locals.
-A failing test run with `,tn`, `,ta` or `,tc` is marked on its line.
-`Tab` jumps between the two ends of a form, as `%` does (Ctrl-i no longer jumps forward in
-Clojure files). With `deps.edn`, the REPL includes your `:dev` and `:test` aliases; set
-`vim.g.clojure_aliases` in a project's `.nvim.lua` for others.
+starts an nREPL in a terminal below and connects as soon as it is up. Results show next to the
+code, completion also offers what the REPL knows, and failing tests are marked on their line.
+`Tab` jumps between the two ends of a form, as `%` does. With `deps.edn`, the REPL includes your
+`:dev` and `:test` aliases; set `vim.g.clojure_aliases` in a project's `.nvim.lua` for others.
 
 ## LaTeX
 
@@ -217,19 +201,9 @@ shows its output below it (Bash, Python, Clojure, Ruby, JavaScript, Rust and mor
 installed; Lua runs inside Neovim); `,bc` clears it.
 
 `,p` (or `:OrgPresent`) presents the file as slides with
-[org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim), from the one under the
-cursor: each top-level `*` headline is a slide, with code on a shaded panel and pictures centered,
-in your color scheme's colors. In Ghostty its title is drawn three rows tall and its `**` headings
-two, in JetBrains Mono (`org.present_title_font`); elsewhere the title sits on a band with a shadow.
-LaTeX math (`$…$`, `\[…\]`, `\begin{align}`) and diagrams (`\begin{tikzpicture}`) are drawn in
-Ghostty, and show as text elsewhere. `#+TITLE`, `#+AUTHOR` and `#+DATE` make a cover, larger still
-in Ghostty, a `#+PAUSE` line reveals a slide in steps, and a `:NOTES:` drawer holds speaker notes
-(`N`). `n` / `p` move, `5G` jumps, `o` picks a slide by its title, `Tab` / `Shift-Tab` go from block
-to block, `T` switches titles between large and text, `,be` runs the block under the cursor and
-shows its output in its panel (`,bc` clears it), `e` edits the slide, `?` lists the keys and `q`
-ends it; the footer shows the time, the progress and `3 / 12`. Over SSH or in a terminal without
-pictures, titles and pictures fall back to text and the rest looks the same; make the font bigger
-with `Cmd +`. Writing a deck, runners and colors: `:help org-present`.
+[org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim): each top-level `*` headline
+is a slide, with code that runs (`,be`), pictures and LaTeX math drawn in Ghostty, and text
+elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-present`.
 
 ## Shell, prompt and terminal
 
@@ -266,6 +240,7 @@ with `Cmd +`. Writing a deck, runners and colors: `:help org-present`.
 | Icons show as boxes | the terminal needs a Nerd Font (the terminal part installs one) |
 | Ghostty ignores the config | a non-empty `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` wins: delete it |
 | `:checkhealth snacks` errors in `nvim --headless` | not real; check in a real Neovim window |
+| Something else is off | `nvim --headless "+qa"` must print nothing; `~/dotfiles/tests/nvim.sh` names what is broken ([docs/tests.md](docs/tests.md)); `macos/install.sh` installs only what is missing |
 
 ## On a machine that is not yours
 
@@ -292,38 +267,9 @@ gitleaks on the history and zizmor on the workflows.
 
 ## Update
 
-Nothing updates itself: about once a month, on a branch, with the steps in
-[docs/install.md](docs/install.md#updating).
-
-## Check
-
-Read-only commands that say what is missing or wrong.
-
-<details><summary>Details</summary>
-
-| What | How | All good when |
-|---|---|---|
-| Programs | `brew bundle check --no-upgrade --verbose --file ~/dotfiles/macos/<part>/Brewfile` (`nvim`, `terminal`, `tmux`, `apps`) | `The Brewfile's dependencies are satisfied.` |
-| Links, `~/.zshrc`, app preferences | each part's `link.sh` (fix what differs) | every line starts with `ok` |
-| Neovim starts cleanly | `nvim --headless "+qa"` | it prints nothing |
-| Everything inside Neovim | `:checkhealth` | no `ERROR` |
-| Language servers in this buffer | `:checkhealth vim.lsp` | the server is under "Active Clients" |
-| Plugins / Mason | `:Lazy` / `:Mason` | nothing in red / all installed |
-| Formatters for this buffer | `:ConformInfo` | the formatter shows as ready |
-| Secrets in the history | `gitleaks git` | `no leaks found` |
-
-Run `:checkhealth` in a real Neovim window: in `nvim --headless` the Snacks checks report
-errors that are not real. When a check fails, `macos/install.sh` (or the part's) is the fix for
-anything missing: it installs only what is not there.
-
-</details>
-
-## Test
-
-`~/dotfiles/tests/nvim.sh` checks the setup in seconds; `tests/nvim.sh full` drives a real
-Neovim in tmux (minutes), and `tests/nvim.sh fresh` does it as on a new machine. Run quick after
-any change, full after changing plugins, keys or servers, fresh after changing `macos/`. How it
-works: [docs/tests.md](docs/tests.md).
+Nothing updates itself: about once a month run `macos/update.sh`, read what it changed, and
+commit it ([docs/install.md](docs/install.md#updating)). `ZR` restarts Neovim in the same
+session, after a change to the config.
 
 ## Per-machine settings
 
@@ -369,9 +315,5 @@ WinDbg installed (`winget install Microsoft.WinDbg`), it also reads each blue sc
 names the driver behind it. The ZIP holds computer and user names, serial numbers and crash
 dumps: read it before sharing. Both scripts save to `Documents\diagnostics`; their options and
 what they collect are in [docs/windows.md](docs/windows.md).
-
-## Layout
-
-Where each file lives: [AGENTS.md](AGENTS.md#layout).
 
 MIT, see [LICENSE](LICENSE).

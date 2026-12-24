@@ -1,3 +1,5 @@
+local call = require("dotfiles.call")
+
 return {
 
   {
@@ -26,12 +28,9 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     dependencies = {
       "mason-org/mason.nvim",
-      "mason-org/mason-lspconfig.nvim",
       "b0o/SchemaStore.nvim",
       "saghen/blink.cmp",
     },
-    config = function()
-      require("dotfiles.lsp").setup()
-    end,
+    config = call("dotfiles.lsp", "setup"),
   },
 }

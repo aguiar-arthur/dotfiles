@@ -44,9 +44,15 @@ require("lazy").setup({
   change_detection = { notify = false },
   ui = { border = "rounded" },
   rocks = { enabled = false },
+  -- why: lazy's packspec reader crashes on the newer pkg.json format (nvim-dap-view ships one)
+  pkg = { sources = { "lazy" } },
   performance = {
     rtp = {
       disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor" },
     },
   },
 })
+
+-- why: lazy.nvim resets the runtimepath, so a package added earlier loses its lua/ folder
+vim.cmd.packadd("nvim.difftool")
+vim.cmd.packadd("nvim.undotree")

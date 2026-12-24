@@ -6,12 +6,12 @@ local function say(text)
   io.stdout:write(text .. "\n")
 end
 
-function M.run()
+function M.run(update)
   local settings = require("config.settings")
   local failures = {}
   for _, step in ipairs(steps) do
     local ok, err = pcall(function()
-      require("dotfiles.install." .. step).install(settings, failures, say)
+      require("dotfiles.install." .. step).install(settings, failures, say, update)
     end)
     if not ok then
       failures[#failures + 1] = step .. ": " .. tostring(err)

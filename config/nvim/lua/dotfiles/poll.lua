@@ -1,8 +1,5 @@
 local M = {}
 
----Asks `check` every `every` ms until it answers something other than nil or
----`limit` ms have passed; `done` gets the answer, nil when time ran out.
----@return fun() cancel
 function M.until_answer(every, limit, check, done)
   local timer, waited = assert(vim.uv.new_timer()), 0
   local function cancel()

@@ -1,15 +1,11 @@
 local M = {}
 
 function M.wanted(settings)
-  local mapping = {}
-  local ok, mlsp = pcall(require, "mason-lspconfig")
-  if ok and mlsp.get_mappings then
-    mapping = mlsp.get_mappings().lspconfig_to_package or {}
-  end
   local wanted = vim.deepcopy(settings.mason_tools)
-  for _, server in ipairs(settings.mason_servers) do
-    wanted[#wanted + 1] = mapping[server] or server
+  for _, package in pairs(settings.mason_servers) do
+    wanted[#wanted + 1] = package
   end
+  table.sort(wanted)
   return wanted
 end
 
@@ -48,7 +44,21 @@ function M.missing(settings, root)
   return absent
 end
 
-function M.install(settings, failures, say)
+function M.outdated(names, registry)
+  local found = {}
+  for _, name in ipairs(names) do
+    local ok, pkg = pcall(registry.get_package, name)
+    if ok and pkg:is_installed() then
+      local latest_ok, latest = pcall(pkg.get_latest_version, pkg)
+      if latest_ok and latest ~= pkg:get_installed_version() then
+        found[#found + 1] = name
+      end
+    end
+  end
+  return found
+end
+
+function M.install(settings, failures, say, update)
   require("lazy").load({ plugins = { "nvim-lspconfig" } })
   local registry = require("mason-registry")
   local refreshed = false
@@ -70,6 +80,9 @@ function M.install(settings, failures, say)
   local wanted = M.wanted(settings)
   local absent = {}
   for _, name in ipairs(M.missing(settings) or {}) do
+    absent[name] = true
+  end
+  for _, name in ipairs(update and M.outdated(wanted, registry) or {}) do
     absent[name] = true
   end
   local pending, problems = 0, {}

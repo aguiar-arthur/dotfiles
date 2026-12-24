@@ -101,7 +101,7 @@ end
 
 function M.setup()
   local settings = require("config.settings")
-  require("mason-lspconfig").setup({ automatic_enable = settings.mason_servers })
+  vim.lsp.enable(vim.tbl_keys(settings.mason_servers))
 
   for server, bin in pairs(settings.system_servers) do
     if vim.fn.executable(bin) == 1 then
@@ -117,13 +117,13 @@ function M.setup()
     severity_sort = true,
     virtual_text = {
       spacing = 4,
-      prefix = require("dotfiles.icons").diagnostic,
+      prefix = require("dotfiles.ui.icons").diagnostic,
       source = "if_many",
       current_line = false,
     },
     virtual_lines = { current_line = true },
     float = { source = true, max_width = 80, header = "" },
-    signs = { text = require("dotfiles.icons").SEVERITY },
+    signs = { text = require("dotfiles.ui.icons").SEVERITY },
   })
 
   vim.api.nvim_create_autocmd("LspAttach", {

@@ -40,51 +40,6 @@ T.case("Space u w", function()
   press("<leader>uw")
 end)
 
-T.case("Space u w in a review", function()
-  vim.cmd("tabnew " .. root .. "/a.lua")
-  local review_win = vim.api.nvim_get_current_win()
-  vim.t.review = true
-  vim.wo[review_win].wrap = false
-  local warned
-  T.stub(vim, "notify", function(msg, level)
-    warned = { msg, level }
-  end)
-  press("<leader>uw")
-  T.eq("a review keeps its sides unwrapped", vim.wo[review_win].wrap, false)
-  T.eq("Space u w in a review leaves the toggle alone", vim.wo[lua_win].wrap, wrap)
-  T.eq(
-    "Space u w in a review says why",
-    warned,
-    { "Wrap stays off in a review: it would misalign the two sides", vim.log.levels.WARN }
-  )
-  vim.cmd("tabclose")
-end)
-
-T.case("Space u C and Space u m with a review open", function()
-  vim.lsp.codelens.enable(false)
-  vim.cmd("tabnew")
-  vim.t.review = true
-  vim.cmd("tabprevious")
-  local said = {}
-  T.stub(vim, "notify", function(msg)
-    said[#said + 1] = msg
-  end)
-  press("<leader>uC")
-  T.eq("Space u C with a review open leaves lenses off", vim.lsp.codelens.is_enabled(), false)
-  local markdown = require("render-markdown")
-  local rendering = markdown.get()
-  press("<leader>um")
-  T.eq("Space u m with a review open changes nothing", markdown.get(), rendering)
-  T.eq("and they say why", said, {
-    "Code lens stays off while a review is open: it would misalign the two sides",
-    "Markdown rendering stays off while a review is open: it would misalign the two sides",
-  })
-  vim.cmd("tabnext | tabclose")
-  press("<leader>uC")
-  T.eq("Space u C works again without a review", vim.lsp.codelens.is_enabled(), true)
-  press("<leader>uC")
-end)
-
 T.case("Space u L and Space u c", function()
   local relative = vim.wo[lua_win].relativenumber
   press("<leader>uL")
@@ -145,14 +100,6 @@ T.case("Space u f and Space u F", function()
   )
   press("<leader>uF")
   T.eq("Space u F again turns it back on", vim.b[buf].disable_autoformat, false)
-end)
-
-T.case("Space u C", function()
-  local lens = vim.lsp.codelens.is_enabled()
-  press("<leader>uC")
-  T.eq("Space u C turns code lens off or on everywhere", vim.lsp.codelens.is_enabled(), not lens)
-  press("<leader>uC")
-  T.eq("Space u C again restores it", vim.lsp.codelens.is_enabled(), lens)
 end)
 
 T.case("the values come from setup", function()

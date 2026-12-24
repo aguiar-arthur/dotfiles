@@ -22,13 +22,11 @@ end
 function M.wants_bar(_, win)
   return vim.api.nvim_win_is_valid(win)
     and M.file_window(win)
-    and not require("dotfiles.tabs").review(vim.api.nvim_win_get_tabpage(win))
     and (vim.wo[win].winbar == "" or ours(vim.wo[win].winbar))
 end
 
 function M.bar(win)
-  local tab = vim.api.nvim_win_get_tabpage(win)
-  if not M.file_window(win) or require("dotfiles.tabs").review(tab) then
+  if not M.file_window(win) then
     if ours(vim.wo[win].winbar) then
       vim.wo[win].winbar = ""
     end
@@ -88,7 +86,7 @@ end
 
 function M.quit_pre(win)
   local tab = vim.api.nvim_win_get_tabpage(win)
-  if M.floating(win) or auxiliary(win) or require("dotfiles.tabs").review(tab) then
+  if M.floating(win) or auxiliary(win) then
     return
   end
   local others = vim.tbl_filter(function(other)

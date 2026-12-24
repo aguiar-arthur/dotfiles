@@ -23,8 +23,9 @@ or `Failed: <parts>`; a part runs its steps (`brew`, `link`, then `nvim`) and en
 `Done: <part>.` or `Failed: <steps>`. The nvim step needs `~/.config/nvim` linked to this
 repository: `Lazy! restore` puts plugins at the lockfile's commits (and runs their `build` steps),
 then `dotfiles.install` installs the Mason packages, parsers (`tree-sitter` CLI), orgmode's
-`org` parser and non-English spell files. Everything is idempotent; installed programs are not
-upgraded (`brew bundle --no-upgrade`).
+`org` parser and non-English spell files. Parsers are also updated, since the restored
+nvim-treesitter's queries can fail an older parser. Everything is idempotent; installed programs
+are not upgraded (`brew bundle --no-upgrade`).
 
 The tmux part's `whichkey` step clones whichkey-tmux into `~/.config/tmux/plugins/whichkey-tmux`,
 or pulls it (fast-forward only) when it is already that clone, and stops without touching a folder
@@ -83,34 +84,29 @@ file left alone; a rule removed from `deny.json` stays until removed by hand.
   starts without it (prefix `Ctrl-b`). In auto mode it takes over the prefix (`tmux show -g
   prefix` prints `None`). `set -g theme terminal` (tmux 3.6+) gives menus the terminal's palette.
 - Only plugins and parsers are pinned; Mason packages, Homebrew programs and the nREPL / CIDER
-  versions (`versions` in `dotfiles/lang/clojure.lua`) move only through [Updating](#updating).
+  versions (`versions` in `dotfiles/clojure/repl.lua`) move only through [Updating](#updating).
 
 ## Checks
 
-`tests/install.lua`; quick: the zsh, tmux (`tests/tmux.sh`), Ghostty (`+validate-config`), shell
-and lockfile checks in `tests/nvim.sh`; full: `install` in `tests/lib.sh`, and `fresh` in a
-throwaway folder.
-`tests/nvim.sh` prints what each check covers.
+`tests/install.lua`; quick: the version bump of `macos/update.sh`, the zsh, tmux
+(`tests/tmux.sh`), Ghostty (`+validate-config`), shell and lockfile checks in `tests/nvim.sh`;
+full: `install` in `tests/lib.sh`, and `fresh` in a throwaway folder.
 
 ## Updating
 
 Nothing updates itself, so do it on purpose, about once a month (Dependabot only bumps the
-workflows' actions), on a branch, and run the tests before you keep it:
+workflows' actions). `macos/update.sh` does it all and goes on past a failed step: `brew update`
+and `brew upgrade`, `Lazy! update` (the one place `:Lazy update` is right), Mason packages with a
+newer version and the parsers (`dotfiles.install.run(true)`, which also gives Mason's Python tools a
+venv for a new Python), the newest stable nREPL and CIDER (Clojars) in `dotfiles/clojure/repl.lua`
+and zizmor (PyPI) in `security.yml`, whichkey-tmux, then `tests/nvim.sh full`. It ends with
+`git diff --stat`.
 
-1. Plugins: `nvim --headless "+Lazy! update" +qa` (the one time `:Lazy update` is right), then read
-   `git diff config/nvim/lazy-lock.json`. `:Lazy restore` or `git checkout` of the lockfile is
-   the way back.
-2. Parsers: `:TSUpdate`. Mason packages: `:Mason`, then `U`.
-3. Programs: `brew upgrade` (the install scripts never do), then `macos/nvim/install.sh` so
-   Mason's Python tools get a venv for the new Python. Within a year,
-   `sudo tlmgr update --self --all` updates the TeX packages.
-4. Clojure: the newest `nrepl/nrepl` and `cider/cider-nrepl` on Clojars go in the `versions`
-   table of `dotfiles/lang/clojure.lua`.
-5. whichkey-tmux: `macos/tmux/install.sh`, then `prefix r`. zizmor:
-   the newest version on PyPI in the `pipx run zizmor==…` line of `security.yml`.
-6. `tests/nvim.sh full`. After a Neovim update also check `ui2` in a real terminal (see
-   [core](core.md)); if it breaks, deleting its line in `options.lua` is the way out.
-7. Commit the lockfile and the version table together.
+Then read `git diff config/nvim/lazy-lock.json`; `git checkout` of the lockfile and `:Lazy restore`
+are the way back. After a Neovim update check `ui2` in a real terminal (see [core](core.md)); if it
+breaks, deleting its line in `options.lua` is the way out. Within a year of a new TeX Live,
+`sudo tlmgr update --self --all` updates the TeX packages (the script never asks for a password).
+Commit the lockfile and the versions together.
 
 ## Changing it
 

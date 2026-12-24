@@ -63,7 +63,6 @@ local terminals = {}
 -- why: nested, so the nearest project wins over a deps.edn further up
 local MARKERS = { { "deps.edn", "project.clj", "bb.edn" } }
 
----@return string? the folder of the project `source` (a buffer or path) is in
 function M.root(source)
   return vim.fs.root(source or 0, MARKERS)
 end

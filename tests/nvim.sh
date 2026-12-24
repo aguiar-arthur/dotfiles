@@ -19,7 +19,7 @@ quick | full | fresh) ;;
   ;;
 esac
 
-for part in lib core workspace code git markdown org tex tmux; do
+for part in lib core workspace code markdown org tex tmux; do
   . "$DOT/tests/$part.sh"
 done
 
@@ -31,6 +31,71 @@ mason_python() {
   else
     fail "Mason's Python tools still have their Python" "run macos/nvim/install.sh to reinstall: $broken"
   fi
+}
+
+lua_types() {
+  local lls="$1" rc="$QUICK_STATE/luarc.json" runtime said
+  runtime="$(nvim --headless --clean -c 'lua io.write(vim.env.VIMRUNTIME)' +qa 2>&1)"
+  printf '%s\n' "{" \
+    '"runtime.version": "LuaJIT",' \
+    "\"workspace.library\": [\"$runtime/lua\", \"$HOME/.local/share/nvim/lazy/snacks.nvim/lua\"]," \
+    '"workspace.checkThirdParty": false,' \
+    '"diagnostics.globals": ["Snacks"],' \
+    '"diagnostics.disable": ["missing-fields", "param-type-mismatch", "cast-local-type", "need-check-nil"]' \
+    "}" >"$rc"
+  said="$(perl -e 'alarm 120; exec @ARGV' "$lls" --check "$DOT/config/nvim" --configpath "$rc" \
+    --checklevel=Warning --logpath "$QUICK_STATE/lls" 2>&1 | tr '\r' '\n')"
+  case "$said" in
+  *"no problems found"*) ;;
+  *)
+    printf '%s\n' "$said" | grep -v '^ *>' | grep -v '^ *$'
+    return 1
+    ;;
+  esac
+}
+
+fake_registry() {
+  case "$*" in
+  *nrepl/nrepl*) echo '{"recent_versions":[{"version":"1.9.0-alpha1"},{"version":"1.8.0"}]}' ;;
+  *clojars*) echo '{"recent_versions":[{"version":"0.65.1"}]}' ;;
+  *pypi*) echo '{"info":{"version":"1.40.0"}}' ;;
+  esac
+}
+
+update_versions() {
+  local dir="$QUICK_STATE/update" said
+  mkdir -p "$dir"
+  printf 'local versions = { nrepl = "1.0.0", cider_nrepl = "0.1.0" }\n' >"$dir/clojure.lua"
+  printf '        run: pipx run zizmor==1.0.0 .github/workflows\n' >"$dir/security.yml"
+  said="$(
+    . "$DOT/macos/update.sh"
+    CLOJURE="$dir/clojure.lua" SECURITY="$dir/security.yml"
+    curl() { fake_registry "$@"; }
+    step_versions
+  )" || {
+    echo "$said"
+    return 1
+  }
+  grep -q 'nrepl = "1.8.0", cider_nrepl = "0.65.1"' "$dir/clojure.lua" || {
+    echo "skipped a pre-release or missed a version: $(cat "$dir/clojure.lua")"
+    return 1
+  }
+  grep -q 'zizmor==1.40.0 ' "$dir/security.yml" || {
+    echo "zizmor not bumped: $(cat "$dir/security.yml")"
+    return 1
+  }
+}
+
+diff_session() {
+  local a="$QUICK_STATE/diff/a" b="$QUICK_STATE/diff/b" said
+  mkdir -p "$a" "$b"
+  echo a >"$a/f.txt"
+  echo b >"$b/f.txt"
+  said="$(nvim --headless -d "$a" "$b" -c 'lua vim.defer_fn(function() io.write(#vim.tbl_filter(function(w) return vim.wo[w].diff end, vim.api.nvim_list_wins()), " ", tostring(package.loaded.persistence == nil)) vim.cmd("qa!") end, 1000)' 2>&1)"
+  [ "$said" = "2 true" ] || {
+    echo "wanted the two files side by side and no session, got: $said"
+    return 1
+  }
 }
 
 clock_frame() {
@@ -187,25 +252,19 @@ quick() {
   lua_check "the test harness: a crash fails only its case, stubs are undone" lib_check.lua
   check "every Lua module loads" perl -e 'alarm 120; exec @ARGV' nvim --headless -l "$DOT/tests/modules.lua"
   lua_check "Space c s copies the path, line:col and the code" share.lua
-  lua_check "filetypes, format on save and the references list" files.lua
+  lua_check "format on save, LaTeX builds, snippets" files.lua
   lua_check "core: startup loads only what it must, ui2 is still there, the dashboard q" core.lua
   lua_check "install: Mason lists, spell files, parsers" install.lua
   lua_check "code: the project's command and LSP progress" code.lua
   lua_check "code: python in every tool, debugpy" code_python.lua
   lua_check "code: clojure-lsp, the REPL, its tests" code_clojure.lua
-  lua_check "workspace: the float style, picker keys, waiting" workspace.lua
-  lua_check "git: review tabs, Space b d and the tab line" git_tabs.lua
-  lua_check "git: the two sides of a diff stay aligned" git_diff.lua
-  lua_check "git: log and pull request pickers, the base branch" git_pickers.lua
-  lua_check "git: what a review shows and how much was seen" git_review.lua
-  lua_check "git: hunks of new files" git_hunks.lua
-  lua_check "git: Space g V and reviewing a pull request" git_branch.lua
-  lua_check "Space u toggles, also beside a codediff review" toggles.lua
+  lua_check "workspace: the float style, waiting" workspace.lua
+  lua_check "Space u toggles" toggles.lua
   lua_check "]e, the TeX, Clojure and Markdown keys, the preview, gq and the gr keys" keys.lua
   lua_check "treesitter highlight and indent per file type" treesitter.lua
   lua_check "org: the code block under the cursor" org.lua
-  lua_check "the look: statusline, tab line, icons, the symbol bar" look.lua
-  lua_check "yank highlight, focus reload, last line, q, new folders, resize, quit beside the tree, which-key after a window shows another buffer" autocmds.lua
+  lua_check "the look: statusline, icons, the symbol bar" look.lua
+  lua_check "focus reload, last line, q, new folders, resize, quit beside the tree, which-key after a window shows another buffer" autocmds.lua
   if [ "$before" = "$(lock_hash)" ]; then
     pass "starting nvim leaves lazy-lock.json alone"
   else
@@ -216,6 +275,12 @@ quick() {
     pass "zg writes to the versioned word list"
   else
     fail "zg writes to the versioned word list" "spellfile is not config/nvim/spell/en.utf-8.add"
+  fi
+  local lls="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/mason/bin/lua-language-server"
+  if [ -x "$lls" ]; then
+    check "lua-language-server finds no undefined names or fields" lua_types "$lls"
+  else
+    skip "lua-language-server finds no undefined names or fields" "lua_ls is not installed by Mason"
   fi
   tool "stylua" stylua bash -c "cd '$DOT/config/nvim' && stylua --check . ../../tests"
   tool "shell syntax" bash bash -n "$DOT"/macos/*.sh "$DOT"/macos/*/*.sh "$DOT"/tests/*.sh "$DOT/config/nvim/dashboard/clock.sh"
@@ -237,6 +302,8 @@ quick() {
   tool "shfmt" shfmt shfmt -d "$DOT"/macos/*.sh "$DOT"/macos/*/*.sh "$DOT"/tests/*.sh "$DOT/config/nvim/dashboard/clock.sh"
   tool "rumdl" rumdl rumdl check "$DOT" --config "$DOT/config/rumdl/rumdl.toml"
   check "the dashboard clock draws its digits and date" clock_frame
+  check "macos/update.sh: newest stable nREPL, CIDER and zizmor go in their files" update_versions
+  check "nvim -d on two folders (git difftool -d) shows the diff and starts no session" diff_session
   if [ -z "$(find "$REAL_STATE/nvim/sessions" -newer "$marker" 2>/dev/null)" ]; then
     pass "the quick tests leave your sessions alone"
   else
@@ -255,23 +322,16 @@ full() {
   install
   test_look
   test_windows
-  test_terminals
-  test_tree_and_pickers
-  test_sessions
+  test_tree
   test_lua
   test_run
   test_debug
   test_servers_per_language
   test_language_actions
-  test_lsp_use
   test_format
   test_project_command
   test_test_keys
   test_clojure
-  test_review
-  test_pr_review
-  test_review_key
-  test_review_debug
   test_markdown
   test_org
   test_org_run

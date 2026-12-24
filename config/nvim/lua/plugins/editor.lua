@@ -1,7 +1,7 @@
+local call = require("dotfiles.call")
+
 local function move(direction, query)
-  return function()
-    require("nvim-treesitter-textobjects.move")[direction](query, "textobjects")
-  end
+  return call("nvim-treesitter-textobjects.move", direction, query, "textobjects")
 end
 
 return {
@@ -28,33 +28,25 @@ return {
       {
         "s",
         mode = { "n", "x", "o" },
-        function()
-          require("flash").jump()
-        end,
+        call("flash", "jump"),
         desc = "Flash",
       },
       {
         "S",
         mode = { "n", "x", "o" },
-        function()
-          require("flash").treesitter()
-        end,
+        call("flash", "treesitter"),
         desc = "Flash treesitter",
       },
       {
         "r",
         mode = "o",
-        function()
-          require("flash").remote()
-        end,
+        call("flash", "remote"),
         desc = "Remote flash",
       },
       {
         "<c-s>",
         mode = "c",
-        function()
-          require("flash").toggle()
-        end,
+        call("flash", "toggle"),
         desc = "Toggle flash search",
       },
     },
@@ -173,53 +165,43 @@ return {
     keys = {
       {
         "]t",
-        function()
-          require("todo-comments").jump_next()
-        end,
+        call("todo-comments", "jump_next"),
         desc = "Next todo",
       },
       {
         "[t",
-        function()
-          require("todo-comments").jump_prev()
-        end,
+        call("todo-comments", "jump_prev"),
         desc = "Previous todo",
       },
-      { "<leader>dt", require("dotfiles.picker").open("todo_comments"), desc = "Todos (project)" },
+      { "<leader>dt", call("snacks.picker", "todo_comments"), desc = "Todos (project)" },
     },
   },
 
   {
     "folke/persistence.nvim",
+    -- why: a diff from git difftool runs in the repository and would overwrite its session
+    cond = not vim.tbl_contains(vim.v.argv, "-d"),
     event = "BufReadPre",
     opts = {},
     keys = {
       {
         "<leader>Sr",
-        function()
-          require("persistence").load()
-        end,
+        call("persistence", "load"),
         desc = "Restore session (cwd)",
       },
       {
         "<leader>Sl",
-        function()
-          require("persistence").load({ last = true })
-        end,
+        call("persistence", "load", { last = true }),
         desc = "Restore last session",
       },
       {
         "<leader>Ss",
-        function()
-          require("persistence").select()
-        end,
+        call("persistence", "select"),
         desc = "Select session",
       },
       {
         "<leader>Sd",
-        function()
-          require("persistence").stop()
-        end,
+        call("persistence", "stop"),
         desc = "Don't save this session",
       },
     },

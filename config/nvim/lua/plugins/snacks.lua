@@ -1,10 +1,4 @@
-local picker = require("dotfiles.picker").open
-
-local function terminal(opts)
-  return function()
-    Snacks.terminal(nil, opts)
-  end
-end
+local call = require("dotfiles.call")
 
 local function key(lhs, rhs, desc, mode)
   return { lhs, rhs, desc = desc, mode = mode }
@@ -22,7 +16,7 @@ local hide_keys = {
 }
 local float_terminal = {
   count = 1,
-  win = vim.tbl_extend("force", require("dotfiles.float").win("Terminal"), { keys = hide_keys }),
+  win = vim.tbl_extend("force", require("dotfiles.ui.float").win("Terminal"), { keys = hide_keys }),
 }
 local bottom_terminal = { count = 2, win = { position = "bottom", height = 15, keys = hide_keys } }
 local right_terminal = { count = 3, win = { position = "right", width = 60, keys = hide_keys } }
@@ -51,7 +45,8 @@ return {
         { section = "startup" },
       },
     },
-    explorer = { enabled = true },
+    -- why: nvim -d on two folders (git difftool -d) needs them for :DiffTool
+    explorer = { enabled = true, replace_netrw = not vim.tbl_contains(vim.v.argv, "-d") },
     image = {
       math = { latex = { font_size = require("config.settings").math.font_size } },
     },
@@ -80,48 +75,46 @@ return {
     words = { enabled = true },
   },
   keys = {
-    key("<leader>op", function()
-      Snacks.explorer()
-    end, "Toggle file tree"),
-    key("<leader>of", function()
-      Snacks.explorer.reveal()
-    end, "Find file in tree"),
-    key("<leader>on", function()
-      Snacks.notifier.show_history()
-    end, "Notification history"),
-    key("<leader>od", function()
-      Snacks.dashboard()
-    end, "Dashboard"),
+    key("<leader>op", call("snacks.explorer", "open"), "Toggle file tree"),
+    key("<leader>of", call("snacks.explorer", "reveal"), "Find file in tree"),
+    key("<leader>on", call("snacks.notifier", "show_history"), "Notification history"),
+    key("<leader>od", call("snacks.dashboard", "open"), "Dashboard"),
 
-    key("<leader>ff", picker("smart"), "Find files (smart)"),
-    key("<leader>fF", picker("files", { ignored = true }), "Find files (all)"),
-    key("<leader>fg", picker("grep"), "Live grep"),
-    key("<leader>fw", picker("grep_word"), "Grep word / selection", { "n", "x" }),
-    key("<leader>fr", picker("recent"), "Recent files"),
-    key("<leader>fc", picker("files", { cwd = vim.fn.stdpath("config") }), "Neovim config files"),
-    key("<leader>fh", picker("help"), "Help pages"),
-    key("<leader>fk", picker("keymaps"), "Keymaps"),
-    key("<leader>fu", picker("undo"), "Undo history"),
-    key("<leader>fC", picker("colorschemes"), "Colorschemes"),
-    key("<leader>fR", picker("resume"), "Resume last picker"),
-    key("<leader>f/", picker("lines"), "Search in buffer"),
-    key("<leader>fm", picker("marks"), "Marks"),
-    key("<leader>fp", picker("projects"), "Projects"),
-    key("<leader>bb", picker("buffers"), "List buffers"),
+    key("<leader>ff", call("snacks.picker", "smart"), "Find files (smart)"),
+    key("<leader>fF", call("snacks.picker", "files", { ignored = true }), "Find files (all)"),
+    key("<leader>fg", call("snacks.picker", "grep"), "Live grep"),
+    key("<leader>fw", call("snacks.picker", "grep_word"), "Grep word / selection", { "n", "x" }),
+    key("<leader>fr", call("snacks.picker", "recent"), "Recent files"),
+    key(
+      "<leader>fc",
+      call("snacks.picker", "files", { cwd = vim.fn.stdpath("config") }),
+      "Neovim config files"
+    ),
+    key("<leader>fh", call("snacks.picker", "help"), "Help pages"),
+    key("<leader>fk", call("snacks.picker", "keymaps"), "Keymaps"),
+    key("<leader>fu", "<cmd>Undotree<CR>", "Undo tree"),
+    key("<leader>fC", call("snacks.picker", "colorschemes"), "Colorschemes"),
+    key("<leader>fR", call("snacks.picker", "resume"), "Resume last picker"),
+    key("<leader>f/", call("snacks.picker", "lines"), "Search in buffer"),
+    key("<leader>fm", call("snacks.picker", "marks"), "Marks"),
+    key("<leader>fp", call("snacks.picker", "projects"), "Projects"),
+    key("<leader>bb", call("snacks.picker", "buffers"), "List buffers"),
 
-    key("<leader>dx", picker("diagnostics"), "Diagnostics (project)"),
-    key("<leader>dd", picker("diagnostics_buffer"), "Diagnostics (this file)"),
-    key("<leader>dq", picker("qflist"), "Quickfix list"),
-    key("<leader>dl", picker("loclist"), "Location list"),
+    key("<leader>dx", call("snacks.picker", "diagnostics"), "Diagnostics (project)"),
+    key("<leader>dd", call("snacks.picker", "diagnostics_buffer"), "Diagnostics (this file)"),
+    key("<leader>dq", call("snacks.picker", "qflist"), "Quickfix list"),
+    key("<leader>dl", call("snacks.picker", "loclist"), "Location list"),
 
-    key("<leader>tf", terminal(float_terminal), "Float terminal"),
-    key("<leader>th", terminal(bottom_terminal), "Horizontal terminal"),
-    key("<leader>tv", terminal(right_terminal), "Vertical terminal"),
+    key("<leader>tf", call("snacks.terminal", "toggle", nil, float_terminal), "Float terminal"),
+    key(
+      "<leader>th",
+      call("snacks.terminal", "toggle", nil, bottom_terminal),
+      "Horizontal terminal"
+    ),
+    key("<leader>tv", call("snacks.terminal", "toggle", nil, right_terminal), "Vertical terminal"),
 
     key("]r", words_jump(1), "Next reference"),
     key("[r", words_jump(-1), "Previous reference"),
   },
-  init = function()
-    require("dotfiles.toggles").map_when_loaded()
-  end,
+  init = call("dotfiles.toggles", "map_when_loaded"),
 }
