@@ -162,7 +162,7 @@ zsh_typing() {
 git_delta() {
   local said
   said="$(printf 'one\n' | git diff --no-index --no-color - "$DOT/config/git/ignore" |
-    delta --config "$DOT/config/git/config" --side-by-side --paging=never --width 80 2>&1)"
+    delta --config "$DOT/config/git/config" --side-by-side --true-color=always --paging=never --width 80 2>&1)"
   [[ "$said" == *one*DS_Store* && "$said" == *"48;2;47;79;66"* ]] || {
     echo "delta does not show the two sides with our colors: $said"
     return 1
