@@ -290,6 +290,12 @@ over `lua/config/settings.lua`, for example:
 return { wrap = false, org = { dir = "~/Documents/org" } }
 ```
 
+`Space f C` previews the themes and applies one until Neovim closes. To keep it, name it there:
+`colorscheme = "everforest"` (soft green) or `"solarized-osaka"`; Dracula is the default. The
+editor's colors follow the theme; the terminal, tmux and the prompt stay in Dracula.
+A theme that asks for a transparent background gets it (`solarized-osaka` does);
+`transparent = true` asks it of any theme.
+
 For a single project, a `.nvim.lua` at its root ([docs/core.md](docs/core.md#per-project-settings)).
 
 ## Windows health report

@@ -117,6 +117,9 @@ local THEMES = {
   { "morning", "light" },
   { "quiet", "light" },
   { "darkblue", "dark" },
+  { "everforest", "dark" },
+  { "everforest", "light" },
+  { "solarized-osaka", "dark" },
 }
 
 local function each_theme(check)
@@ -180,6 +183,31 @@ T.case("every theme gets our colors, readable", function()
     T.eq(("%s: an added line is green (%d)"):format(theme, hue), hue > 100 and hue < 175, true)
     T.eq(theme .. ": terminals have all 16 colors", vim.g.terminal_color_15 ~= nil, true)
   end)
+end)
+
+T.case("a transparent background", function()
+  local settings = require("config.settings")
+  local editor = { "Normal", "NormalNC", "SignColumn", "WinBar", "UserMessageBorder" }
+  local function painted()
+    return vim.tbl_filter(function(group)
+      return hex(group, "bg") ~= nil
+    end, editor)
+  end
+  vim.cmd.colorscheme("solarized-osaka")
+  T.eq("transparent: a theme that asks for it gets it", painted(), {})
+  T.eq("transparent: floats stay solid", hex("NormalFloat", "bg") ~= nil, true)
+  T.eq("transparent: slides stay solid", hex("OrgPresentNormal", "bg") ~= nil, true)
+  T.stub(settings, "transparent", true)
+  vim.cmd.colorscheme("dracula")
+  T.eq("transparent: the setting asks it of any theme", painted(), {})
+  T.eq(
+    "transparent: the palette keeps the theme's background",
+    require("dotfiles.ui.palette").get().bg,
+    require("dracula.palette").bg:lower()
+  )
+  settings.transparent = false
+  vim.cmd.colorscheme("dracula")
+  T.eq("transparent: and back", hex("Normal", "bg"), require("dracula.palette").bg:lower())
 end)
 
 T.case("a theme takes nothing from the one before", function()

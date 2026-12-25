@@ -2,17 +2,22 @@ local palette = require("dotfiles.ui.palette")
 
 local M = {}
 
+local BACKGROUNDS = { "Normal", "SignColumn", "FoldColumn", "LineNr", "EndOfBuffer" }
+
 local function editor(colors)
+  local bg = not colors.transparent and colors.bg or nil
+  local inactive = not colors.transparent and colors.menu or nil
   return {
-    NormalNC = { bg = colors.menu },
+    NormalNC = { bg = inactive },
     SnacksIndent = { fg = colors.guide },
     SnacksIndentScope = { fg = colors.purple },
     LspInlayHint = { fg = colors.comment, italic = true },
     LspReferenceText = { underline = true, sp = colors.comment },
     LspReferenceRead = { underline = true, sp = colors.comment },
     LspReferenceWrite = { underline = true, sp = colors.orange },
-    WinBar = { fg = colors.fg, bg = colors.bg },
-    WinBarNC = { fg = colors.comment, bg = colors.menu },
+    WinBar = { fg = colors.fg, bg = bg },
+    WinBarNC = { fg = colors.comment, bg = inactive },
+    UserMessageBorder = { fg = colors.purple, bg = bg },
     DropBarIconUISeparator = { fg = colors.comment },
     DropBarKindDir = { fg = colors.comment },
     DropBarKindFile = { fg = colors.fg, bold = true },
@@ -46,7 +51,6 @@ local function floats(colors)
   return {
     NormalFloat = { fg = colors.fg, bg = colors.menu },
     FloatBorder = { fg = colors.purple, bg = colors.menu },
-    UserMessageBorder = { fg = colors.purple, bg = colors.bg },
     FloatTitle = { fg = colors.bg, bg = colors.purple, bold = true },
     FloatFooter = { fg = colors.comment, bg = colors.menu },
     Pmenu = { fg = colors.fg, bg = colors.menu },
@@ -136,6 +140,14 @@ local function slides(colors)
     SniprunVirtualTextErr = { fg = colors.red, bg = colors.menu },
     SniprunFloatingWinOk = { fg = colors.fg },
     SniprunFloatingWinErr = { fg = colors.red },
+    OrgPresentNormal = { fg = colors.fg, bg = colors.bg },
+    OrgPresentBigHeading = { fg = colors.purple, bg = colors.bg },
+    OrgPresentBigTodo = { fg = colors.yellow, bg = colors.bg },
+    OrgPresentBigDone = { fg = colors.green, bg = colors.bg },
+    OrgPresentBigOff = { fg = colors.comment, bg = colors.bg },
+    OrgPresentDeck = { fg = colors.comment, bg = colors.bg, italic = true },
+    OrgPresentTime = { fg = colors.comment, bg = colors.bg },
+    OrgPresentMore = { fg = colors.yellow, bg = colors.bg, bold = true },
     OrgPresentBorder = { fg = colors.purple, bg = colors.bg },
     OrgPresentTitle = { fg = colors.bg, bg = colors.pink, bold = true },
     OrgPresentShadow = { fg = colors.black },
@@ -234,8 +246,20 @@ local function redraw_formulas()
   end
 end
 
+local function clear_backgrounds()
+  for _, name in ipairs(BACKGROUNDS) do
+    local spec = vim.api.nvim_get_hl(0, { name = name, link = false })
+    spec.bg, spec.ctermbg = nil, nil
+    vim.api.nvim_set_hl(0, name, spec)
+  end
+end
+
 function M.apply()
   local colors = palette.refresh()
+  if require("config.settings").transparent then
+    colors.transparent = true
+    clear_backgrounds()
+  end
   for name, spec in pairs(M.overrides(colors)) do
     vim.api.nvim_set_hl(0, name, spec)
   end

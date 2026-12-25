@@ -57,7 +57,8 @@ windows/       check-health.ps1, collect-diagnostics.ps1: standalone, never inst
   than a line. Exceptions: `#!` lines and text the code writes or matches.
 - **macOS only**, no branches for other systems, except `windows/`.
 - **English** in code, docs and commit messages; reply to the user in their language.
-- **Dracula** everywhere (editor, prompt, terminal), including diff colors.
+- **Dracula** everywhere (editor, prompt, terminal), including diff colors. It is the editor's
+  default: another theme is a per-machine choice, and our colors come from it, never from a hex.
 - **Every program goes in a Brewfile**, the one of the part that needs it.
 - **Keys.** `<leader>` is for what works everywhere, `,` (the local leader) for what depends on
   the file type. A `,` key goes in its plugin's `keys` with `ft`, in `LspAttach` when it depends

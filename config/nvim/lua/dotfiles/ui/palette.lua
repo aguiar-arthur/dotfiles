@@ -19,7 +19,7 @@ local ROLES = {
     hue = 65,
     from = 42,
     to = 80,
-    groups = { "Number", "Constant", "Type", "DiagnosticWarn" },
+    groups = { "Number", "Constant", "Operator", "Type", "DiagnosticWarn" },
   },
   yellow = {
     hue = 100,
@@ -79,6 +79,15 @@ local function legible(color, backgrounds, dark, contrast)
   return color
 end
 
+local function raised(colors, away)
+  local amount, color = 0.12, nil
+  repeat
+    color = shift(colors.bg, away * amount)
+    amount = amount - 0.01
+  until amount <= 0 or oklch.contrast(colors.fg, color) >= M.TEXT_CONTRAST
+  return color
+end
+
 local function matches(color, role)
   local value = oklch.from_hex(color)
   local hue = value.h < role.to - 360 and value.h + 360 or value.h
@@ -99,12 +108,13 @@ local function accent(role, dark)
 end
 
 function M.read()
-  local bg = group("Normal", "bg")
-    or oklch.to_hex({ l = vim.o.background == "dark" and 0.2 or 0.96, c = 0, h = 0 })
+  local painted = group("Normal", "bg")
+  local bg = painted
+    or oklch.to_hex({ l = vim.o.background == "dark" and 0.28 or 0.94, c = 0, h = 0 })
   local dark = oklch.from_hex(bg).l < 0.6
   local fg = group("Normal", "fg") or oklch.to_hex({ l = dark and 0.93 or 0.2, c = 0, h = 0 })
   local away = dark and 1 or -1
-  local colors = { dark = dark, bg = bg }
+  local colors = { dark = dark, bg = bg, transparent = painted == nil }
 
   -- why: a black background has nothing darker to put an inactive window on
   if dark and oklch.from_hex(bg).l < 0.12 then
@@ -121,7 +131,7 @@ function M.read()
   local usable = visual
     and math.abs(oklch.from_hex(visual).l - oklch.from_hex(bg).l) > 0.06
     and oklch.contrast(colors.fg, visual) >= M.TEXT_CONTRAST
-  colors.selection = usable and visual or shift(bg, away * 0.12)
+  colors.selection = usable and visual or raised(colors, away)
   colors.comment = legible(group("Comment", "fg") or fg, backgrounds, dark, M.MUTED_CONTRAST)
   for name, role in pairs(ROLES) do
     colors[name] = legible(accent(role, dark), backgrounds, dark, M.TEXT_CONTRAST)

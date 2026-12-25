@@ -54,6 +54,10 @@ after lazy.nvim's setup: it resets the runtimepath, and a package added before l
   from its terminal colors, then its highlight groups, else one made at that hue; it is moved in
   lightness until it reads on the background. `tint` makes the diff backgrounds. Terminal colors a
   theme leaves out are filled in; a terminal already open keeps its own.
+- **Transparency**: a theme that leaves `Normal` without a background, or `settings.transparent`,
+  shows the terminal through the editor, inactive windows and the winbar. Floats, bars and slides
+  stay solid. The palette still needs a background to read on: the theme's own when the setting
+  cleared it, else a gray by `'background'`.
 - **Colors** (`dotfiles/ui/theme.lua`): one float style (purple border and title on the menu
   background), git status in the colors of gitsigns' marks, references underlined, inlay hints
   gray italics, notifications framed in their level's color, diff colors as tinted backgrounds.
