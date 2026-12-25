@@ -330,6 +330,16 @@ T.case("LaTeX header lines of an Org file", function()
   T.eq("org: Snacks reads the rest", Snacks.image.doc.get_header(buf), "\n" .. rest[1])
 end)
 
+T.case("LaTeX header commands that need a package", function()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
+    "#+LATEX_HEADER: \\usetikzlibrary{positioning}",
+    "#+LATEX_HEADER: \\pgfplotsset{compat=newest}",
+  })
+  local packages = require("dotfiles.org.math").split(buf)
+  T.eq("org: the header's commands load their package", packages, { "tikz", "pgfplots" })
+end)
+
 T.case("a presentation draws its own formulas", function()
   require("dotfiles.org").setup_math()
   local buf = vim.api.nvim_create_buf(false, true)

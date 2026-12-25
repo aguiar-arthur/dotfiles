@@ -2,6 +2,14 @@ local M = {}
 
 local done = false
 
+local WANTED = {
+  usetikzlibrary = "tikz",
+  tikzset = "tikz",
+  tikzstyle = "tikz",
+  usepgfplotslibrary = "pgfplots",
+  pgfplotsset = "pgfplots",
+}
+
 local function lines(buf)
   local ret = {}
   for _, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
@@ -20,6 +28,11 @@ function M.split(buf)
     if names then
       vim.list_extend(packages, vim.split(names, ",%s*", { trimempty = true }))
     else
+      for command in text:gmatch("\\(%a+)") do
+        if WANTED[command] then
+          packages[#packages + 1] = WANTED[command]
+        end
+      end
       rest[#rest + 1] = text
     end
   end
