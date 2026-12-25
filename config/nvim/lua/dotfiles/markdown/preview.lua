@@ -1,12 +1,19 @@
 local M = {}
 
 local css = [[
-body { max-width: 46em; margin: 2em auto; padding: 0 1em; font: 18px/1.6 -apple-system, "Helvetica Neue", sans-serif; }
-@media (prefers-color-scheme: dark) { body { background: #282a36; color: #f8f8f2; } a { color: #8be9fd; } code, pre { background: #44475a; } }
+:root { color-scheme: {scheme}; }
+body { max-width: 46em; margin: 2em auto; padding: 0 1em; font: 18px/1.6 -apple-system, "Helvetica Neue", sans-serif; background: {bg}; color: {fg}; }
+a { color: {cyan}; } code, pre { background: {menu}; }
 pre { padding: .8em; overflow-x: auto; } code { padding: .1em .3em; } img { max-width: 100%; }
-table { border-collapse: collapse; } td, th { border: 1px solid #8884; padding: .3em .7em; }
-blockquote { border-left: 4px solid #8884; margin-left: 0; padding-left: 1em; }
+table { border-collapse: collapse; } td, th { border: 1px solid {selection}; padding: .3em .7em; }
+blockquote { border-left: 4px solid {purple}; margin-left: 0; padding-left: 1em; }
 ]]
+
+function M.css()
+  local colors = require("dotfiles.ui.palette").get()
+  local values = vim.tbl_extend("error", { scheme = colors.dark and "dark" or "light" }, colors)
+  return (css:gsub("{(%l+)}", values))
+end
 
 function M.build(buf, open)
   if vim.fn.executable("pandoc") == 0 then
@@ -25,7 +32,7 @@ function M.build(buf, open)
   local dir = vim.fn.stdpath("cache") .. "/md-preview"
   vim.fn.mkdir(dir, "p")
   local cssfile = dir .. "/style.css"
-  vim.fn.writefile(vim.split(css, "\n"), cssfile)
+  vim.fn.writefile(vim.split(M.css(), "\n"), cssfile)
   local name = vim.fn.fnamemodify(src, ":t:r")
   local out = dir .. "/" .. name .. "-" .. vim.fn.sha256(src):sub(1, 8) .. ".html"
 

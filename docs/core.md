@@ -49,6 +49,11 @@ after lazy.nvim's setup: it resets the runtimepath, and a package added before l
   also for dropbar's `enable`: no bar in floats and terminals, and a winbar set by
   someone else stays.
 - **Tab line**: Neovim's own, the current tab in purple.
+- **Palette** (`dotfiles/ui/palette.lua`): our colors come from the active colorscheme, read again
+  on every `ColorScheme`. Each role (`red`, `green`, …) is the theme's first color whose hue fits,
+  from its terminal colors, then its highlight groups, else one made at that hue; it is moved in
+  lightness until it reads on the background. `tint` makes the diff backgrounds. Terminal colors a
+  theme leaves out are filled in; a terminal already open keeps its own.
 - **Colors** (`dotfiles/ui/theme.lua`): one float style (purple border and title on the menu
   background), git status in the colors of gitsigns' marks, references underlined, inlay hints
   gray italics, notifications framed in their level's color, diff colors as tinted backgrounds.
@@ -103,6 +108,10 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
   back, so with clojure-lsp's `LspAttach` clearing the file's triggers nothing rebuilt them and
   `<Space>` did nothing until the file was opened again. `autocmds.lua` replays which-key's own
   `BufEnter` for the buffer that is current.
+- A theme's terminal colors outlive it: `ColorSchemePre` clears them, or the next theme's palette
+  would be read from them.
+- The palette is read before our overrides are set; reading it later reads our own colors back.
+  Use `palette.get()`.
 
 ## Checks
 
@@ -116,8 +125,9 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
   would change it.
 - **A new global toggle**: a `M.option` or `global(...)` line in `toggles.lua` `M.map()`, a check
   in `tests/toggles.lua`.
-- **A color**: an override in `dotfiles/ui/theme.lua`, in the function of its subject (editor, diff,
-  floats, bars); a group named in two of them stops the colorscheme from loading, which
+- **A color**: a palette role, never a hex value; an override in `dotfiles/ui/theme.lua`, in the
+  function of its subject (editor, diff, floats, bars, org, slides,
+  diagnostics, tools); a group named in two of them leaves the theme without our colors, which
   `tests/look.lua` catches.
 - **A new global key**: `keymaps.lua` (or its plugin's `keys`), a `desc`, a which-key group in
   `ui.lua` if it opens a new `<leader>` prefix.

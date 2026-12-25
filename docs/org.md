@@ -23,9 +23,10 @@ capture asks to create a missing file.
 - Completion of tags, TODO keywords and links is orgmode's blink.cmp source, beside the defaults.
 - Look: indented sections with hidden leading stars, hidden emphasis markers (`*bold*` shows bold),
   native LaTeX highlighting, `▾` for a folded headline. Keywords are TODO, NEXT, WAIT, DONE and
-  CANCELED; NEXT, WAIT and CANCELED have their own Dracula colors in `org_todo_keyword_faces`.
-- Colors are Dracula's (`org` in `dotfiles/ui/theme.lua`): one color per headline level, TODO red, DONE
-  green; orgmode defines its groups as `default`, so ours win.
+  CANCELED; `org_todo_keyword_faces` gives NEXT, WAIT and CANCELED a group each, colored in
+  `theme.lua`.
+- Colors are the theme's (`org` in `dotfiles/ui/theme.lua`): TODO red, green only for what is
+  done; orgmode defines its groups as `default`, so ours win.
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
 - Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
   under the cursor (`dotfiles/org/run.lua` hands its body to sniprun's `run_range`), or the
@@ -43,8 +44,8 @@ capture asks to create a missing file.
   options, runners, events and colors are in its `:help org-present`, loaded with any Org file. Here
   it is set to `org.present_width` columns with `org.present_margin` rows free above and below, its
   run and clear keys are `,be` / `,bc` (so inside a presentation they use its runners, not sniprun),
-  and `theme.lua` sets the `OrgPresent*` groups whose Dracula color differs from the one it derives
-  from the theme; ours win.
+  and `theme.lua` sets the `OrgPresent*` groups whose color differs from the one it derives;
+  ours win.
   `org.present_title_font` (the terminal's JetBrains Mono, from the terminal part's Brewfile) draws
   titles and headings large, as pictures made by `magick`; without that file, or where pictures do
   not show, they stay text. `org.present_math_scale` (1.5) draws display formulas and diagrams that

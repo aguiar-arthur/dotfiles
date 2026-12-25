@@ -104,8 +104,38 @@ T.case("the symbol bar", function()
   vim.cmd("bwipeout!")
 end)
 
+local THEMES = {
+  { "dracula", "dark" },
+  { "dracula-soft", "dark" },
+  { "default", "dark" },
+  { "default", "light" },
+  { "catppuccin", "dark" },
+  { "catppuccin", "light" },
+  { "habamax", "dark" },
+  { "retrobox", "dark" },
+  { "retrobox", "light" },
+  { "morning", "light" },
+  { "quiet", "light" },
+  { "darkblue", "dark" },
+}
+
+local function each_theme(check)
+  for _, theme in ipairs(THEMES) do
+    vim.o.background = theme[2]
+    vim.cmd.colorscheme(theme[1])
+    check(table.concat(theme, " "), require("dotfiles.ui.palette").get())
+  end
+  vim.o.background = "dark"
+  vim.cmd.colorscheme("dracula")
+end
+
+local function hex(group, attribute)
+  local color = vim.api.nvim_get_hl(0, { name = group, link = false })[attribute]
+  return color and ("#%06x"):format(color)
+end
+
 T.case("the theme's overrides", function()
-  local colors = require("dracula").colors()
+  local colors = require("dotfiles.ui.palette").refresh()
   local ok, overrides = pcall(require("dotfiles.ui.theme").overrides, colors)
   T.eq("theme: no group is set by two subjects", ok, true)
   T.eq(
@@ -113,11 +143,94 @@ T.case("the theme's overrides", function()
     overrides.SnacksPickerGitStatusModified.fg,
     colors.cyan
   )
-  T.eq(
-    "theme: the colorscheme took them",
-    vim.api.nvim_get_hl(0, { name = "TabLineSel" }).bg ~= nil,
-    true
-  )
+end)
+
+T.case("the palette of Dracula", function()
+  vim.cmd.colorscheme("dracula")
+  local want, got = require("dracula.palette"), require("dotfiles.ui.palette").get()
+  local names =
+    { "bg", "fg", "comment", "red", "orange", "yellow", "green", "cyan", "purple", "pink" }
+  for _, name in ipairs(names) do
+    T.eq("palette: Dracula's own " .. name, got[name], want[name]:lower())
+  end
+end)
+
+T.case("every theme gets our colors, readable", function()
+  local oklch, palette = require("dotfiles.ui.oklch"), require("dotfiles.ui.palette")
+  local overrides = require("dotfiles.ui.theme").overrides
+  each_theme(function(theme, colors)
+    for group, spec in pairs(overrides(colors)) do
+      if not spec.link then
+        T.eq(theme .. ": " .. group, { hex(group, "fg"), hex(group, "bg") }, { spec.fg, spec.bg })
+      end
+      local quiet = group == "DiffDelete" or spec.fg == colors.selection
+      quiet = quiet or spec.fg == colors.guide or spec.fg == colors.black
+      if spec.fg and not quiet then
+        local muted = spec.fg == colors.comment
+        local least = muted and palette.MUTED_CONTRAST or palette.TEXT_CONTRAST
+        local contrast = oklch.contrast(spec.fg, spec.bg or colors.bg)
+        T.eq(("%s: %s reads (%.1f)"):format(theme, group, contrast), contrast >= least, true)
+      end
+    end
+    for _, group in ipairs({ "DiffAdd", "DiffChange", "DiffDelete", "DiffText", "DiffTextAdd" }) do
+      local contrast = oklch.contrast(colors.fg, hex(group, "bg"))
+      T.eq(("%s: text on %s reads (%.1f)"):format(theme, group, contrast), contrast >= 4.5, true)
+    end
+    local hue = oklch.from_hex(hex("DiffAdd", "bg")).h
+    T.eq(("%s: an added line is green (%d)"):format(theme, hue), hue > 100 and hue < 175, true)
+    T.eq(theme .. ": terminals have all 16 colors", vim.g.terminal_color_15 ~= nil, true)
+  end)
+end)
+
+T.case("a theme takes nothing from the one before", function()
+  local palette = require("dotfiles.ui.palette")
+  vim.cmd.colorscheme("habamax")
+  local first = vim.deepcopy(palette.get())
+  vim.cmd.colorscheme("dracula")
+  vim.cmd.colorscheme("habamax")
+  T.eq("palette: the same after Dracula", palette.get(), first)
+  vim.cmd.colorscheme("dracula")
+end)
+
+T.case("plugins with colors of their own follow the theme", function()
+  require("lazy").load({ plugins = { "neotest", "mason.nvim", "orgmode", "sniprun" } })
+  require("mason.ui.colors")
+  each_theme(function(theme, colors)
+    T.eq(theme .. ": neotest", hex("NeotestPassed", "fg"), colors.green)
+    T.eq(theme .. ": Mason", hex("MasonHeader", "bg"), colors.purple)
+    T.eq(theme .. ": NEXT in Org", hex("@org.keyword.face.NEXT", "fg"), colors.orange)
+    T.eq(theme .. ": a block's output", hex("SniprunVirtualTextOk", "fg"), colors.fg)
+    T.eq(theme .. ": formulas are text", Snacks.util.color("SnacksImageMath"), colors.fg)
+    local css = require("dotfiles.markdown.preview").css()
+    T.eq(theme .. ": the Markdown preview", css:find(colors.bg, 1, true) ~= nil, true)
+    T.eq(theme .. ": every color of the preview is filled", css:find("{%l+}"), nil)
+  end)
+end)
+
+T.case("no color is written by hand", function()
+  local config = vim.fn.stdpath("config")
+  for _, file in ipairs(vim.fn.globpath(config, "**/*.lua", false, true)) do
+    for number, line in ipairs(vim.fn.readfile(file)) do
+      if line:find("#%x%x%x%x%x%x%f[%X]") then
+        T.eq("a fixed color in " .. file:sub(#config + 2) .. ":" .. number, line, nil)
+      end
+    end
+  end
+end)
+
+T.case("delta shows the diff colors of Neovim in Dracula", function()
+  vim.cmd.colorscheme("dracula")
+  local config = table.concat(vim.fn.readfile(vim.env.DOT .. "/config/git/config"), "\n")
+  local palette = require("dotfiles.ui.palette")
+  local colors = palette.get()
+  for style, color in pairs({
+    ["minus-style"] = palette.tint(colors, colors.red, 1),
+    ["minus-emph-style"] = palette.tint(colors, colors.red, 1.8),
+    ["plus-style"] = palette.tint(colors, colors.green, 1),
+    ["plus-emph-style"] = palette.tint(colors, colors.green, 1.8),
+  }) do
+    T.eq("delta: " .. style, config:match("\t" .. vim.pesc(style) .. ' = syntax "(#%x+)"'), color)
+  end
 end)
 
 T.case("which windows are files", function()
