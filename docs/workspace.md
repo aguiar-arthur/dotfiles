@@ -52,9 +52,9 @@ commit out. `<leader>gD` (or `git difftool -d <rev>` in a shell) opens Neovim's 
 - blink.cmp inserts the selected item on the `:` line: `<CR>` must not `accept` there, or a
   command needs a second `<CR>`.
 - In a `:diffthis` window `]c` / `[c` are Vim's own, not gitsigns'.
-- `nvim -d` starts no session (persistence's `cond`), or a diff opened in the repository would
-  overwrite its session; and it keeps netrw, which `:DiffTool` needs for two folders, instead of
-  the Snacks explorer.
+- `nvim -d` and `nvim --headless` start no session (`dotfiles/session.lua`), or a diff or a script
+  run in the repository would overwrite its session; and `-d` keeps netrw, which `:DiffTool` needs
+  for two folders, instead of the Snacks explorer.
 - `getregion` pads a block selection while `virtualedit` has `block`; `share.lua` turns it off
   around the call. `tests/share.lua` runs with the real config (under `nvim -l` it is off).
 

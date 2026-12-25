@@ -365,6 +365,15 @@ T.case("moving lines", function()
   T.eq("Alt-j on a selection at the end stays quiet", move("Vj<A-j><Esc>", 3), { "abcd", "" })
   T.eq("Alt-k on a selection at the top stays quiet", move("Vj<A-k><Esc>", 1), { "abcd", "" })
 
+  move("Q", 1)
+  local cursors = vim.api.nvim_create_namespace("nvim.multicursor")
+  local function count()
+    return #vim.api.nvim_buf_get_extmarks(0, cursors, 0, -1, {})
+  end
+  local placed = count()
+  vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "tx", false)
+  T.eq("Q places a cursor and Esc clears it", { placed, count() }, { 1, 0 })
+
   local function untouched(keys, cursor, lines)
     vim.cmd("enew!")
     vim.bo.indentexpr = "0"

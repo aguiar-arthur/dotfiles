@@ -23,6 +23,7 @@ o.relativenumber = true
 o.cursorline = true
 o.signcolumn = "yes"
 o.scrolloff = 8
+o.scrolloffpad = 1
 o.sidescrolloff = 8
 o.wrap = settings.wrap
 o.linebreak = true

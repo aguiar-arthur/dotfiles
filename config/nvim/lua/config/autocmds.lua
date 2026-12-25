@@ -10,15 +10,6 @@ au("TextYankPost", {
   end,
 })
 
-au({ "FocusGained", "TermClose", "TermLeave" }, {
-  group = augroup("checktime"),
-  callback = function()
-    if vim.o.buftype ~= "nofile" then
-      vim.cmd("checktime")
-    end
-  end,
-})
-
 au("BufReadPost", {
   group = augroup("last_loc"),
   callback = function(ev)

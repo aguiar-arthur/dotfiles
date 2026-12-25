@@ -20,7 +20,8 @@ Neovim 0.13 or newer (`ui2`, `vim.ui.progress_status()`).
 `<leader>` keys work everywhere, `,` keys depend on the file type (see [code](code.md)).
 `C-h/j/k/l` move between windows and tmux panes (see [workspace](workspace.md)). Neovim's own keys
 (splits, `]b` / `[b`, `gcc`, `C-w d`) are not repeated under `<leader>`, except the LSP ones.
-`<Esc>` clears the search highlight (Neovim's `nohlsearch` package clears it after `updatetime`).
+`<Esc>` clears the extra cursors of `Q` (Neovim's `<C-l>` for it moves between windows here) and the
+search highlight (Neovim's `nohlsearch` package clears it after `updatetime`).
 
 The `<leader>u` toggles are global: values live in `toggles.lua`, set once at startup after
 `options.lua`. Each toggle bumps the generation; `BufWinEnter` applies the values to buffers that

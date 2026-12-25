@@ -5,7 +5,14 @@ end
 
 map("n", "<leader>q", "<cmd>q<CR>", o("Quit"))
 map("n", "<leader>s", "<cmd>w<CR>", o("Save"))
-map("n", "<Esc>", "<cmd>nohlsearch<CR>", o("Clear search highlight"))
+local clear_cursors =
+  "lua vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)"
+map(
+  "n",
+  "<Esc>",
+  "<cmd>nohlsearch<Bar>" .. clear_cursors .. "<CR>",
+  o("Clear search highlight and extra cursors")
+)
 map("n", "<leader>?", "<cmd>WhichKey<CR>", o("Show key bindings"))
 
 map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", o("Down", { expr = true }))

@@ -125,11 +125,15 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
 | `gd` / `grr` / `K` | go to definition / references / documentation |
 | `gra` / `grn` | code action / rename |
 | `Space g g` | lazygit |
+| `Q` | add or remove a cursor here, then edit at all of them; `Esc` clears them |
+| `ZR` | restart Neovim with the same windows, such as after a config change |
 | `,r` | run the file (Python, Lua, shell, zsh, JavaScript, C, C++, Java, Ruby, Rust) |
 | `Space m m` | run the project's tests or build; errors go to a list (`]q` / `[q`) |
 
 ### What is in it
 
+- **Several cursors**: `V`, a few lines and `Q` put one on each line, `zq*` one on every match of
+  the word, `gQ` brings the last ones back.
 - **Finding and moving**: one Snacks picker for files, text, symbols, git and more; flash,
   mini.ai and mini.surround to jump and edit by objects; grug-far to replace across the project,
   also by syntax; completion with blink.cmp (`Tab` walks a snippet's fields, `Enter` accepts).

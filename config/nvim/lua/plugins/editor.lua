@@ -179,8 +179,8 @@ return {
 
   {
     "folke/persistence.nvim",
-    -- why: a diff from git difftool runs in the repository and would overwrite its session
-    cond = not vim.tbl_contains(vim.v.argv, "-d"),
+    -- why: a git difftool diff or a script in the repository would overwrite its session
+    cond = require("dotfiles.session").wanted(vim.v.argv),
     event = "BufReadPre",
     opts = {},
     keys = {

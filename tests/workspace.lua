@@ -10,6 +10,15 @@ T.case("the float style", function()
   }, { "float", "rounded", " Terminal ", 60 })
 end)
 
+T.case("sessions", function()
+  local wanted = require("dotfiles.session").wanted
+  T.eq("session: kept for a normal start, not for a diff or a script", {
+    wanted({ "nvim", "a.txt" }),
+    wanted({ "nvim", "-d", "a", "b" }),
+    wanted({ "nvim", "--headless", "a.txt" }),
+  }, { true, false, false })
+end)
+
 T.case("waiting for an answer", function()
   local poll = require("dotfiles.poll")
   local asked, got = 0, {}

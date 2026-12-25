@@ -161,23 +161,18 @@ T.case("welcome screen", function()
   end, vim.api.nvim_tabpage_list_wins(0)), 1)
 end)
 
-local changed_on_disk = false
-T.case("focus reload, the change on disk", function()
-  vim.cmd("tabonly | only | edit " .. root .. "/b.txt")
-  vim.fn.writefile({ "after" }, root .. "/b.txt")
-  local later = os.time() + 10
-  vim.uv.fs_utime(root .. "/b.txt", later, later)
-  vim.api.nvim_exec_autocmds("FocusGained", {})
-  changed_on_disk = true
-end)
-
 require("lazy").load({ plugins = { "which-key.nvim" } })
 vim.cmd("edit " .. root .. "/b.txt")
 vim.defer_fn(function()
-  T.case("focus reload", function()
-    if changed_on_disk then
-      T.eq("focus reloads a file changed on disk", vim.fn.getline(1), "after")
-    end
+  T.case("reload", function()
+    vim.cmd("tabonly | only | edit " .. root .. "/b.txt")
+    -- why: Neovim's file watcher takes a moment to start again after :edit
+    vim.wait(500)
+    vim.fn.writefile({ "after" }, root .. "/b.txt")
+    vim.wait(3000, function()
+      return vim.fn.getline(1) == "after"
+    end, 20)
+    T.eq("a file changed on disk reloads by itself", vim.fn.getline(1), "after")
   end)
 
   T.case("which-key follows the buffer after a window shows another", function()
