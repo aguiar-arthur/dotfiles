@@ -1,3 +1,18 @@
+[core]
+	pager = delta --side-by-side
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	syntax-theme = Dracula
+	line-numbers = true
+	minus-style = syntax "#4f323c"
+	minus-emph-style = syntax "#7a3b4c"
+	plus-style = syntax "#2f4f42"
+	plus-emph-style = syntax "#3f7a5c"
+	file-style = bold "#bd93f9"
+	file-decoration-style = "#6272a4" ul
+	hunk-header-decoration-style = "#6272a4" box
 [init]
 	defaultBranch = main
 [merge]

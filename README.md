@@ -88,9 +88,9 @@ Neovim, terminal, tmux and apps install on their own, so a machine gets only wha
 | Part | Command | Installs and links |
 |---|---|---|
 | Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, ImageMagick, lazygit, gh, Clojure and its tools, the Java server, MacTeX (no GUI), latexindent; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
-| Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, Ghostty, JetBrains Mono Nerd Font; `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/git/`, the `~/.zshrc` block |
-| tmux | `macos/tmux/install.sh` | tmux, lazygit; `~/.config/tmux/tmux.conf`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
-| Apps | `macos/apps/install.sh` | uv, ruby, mole, gitleaks, GrandPerspective, Claude Code and its `~/.claude/settings.json` rules |
+| Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, zoxide, zsh-autosuggestions, zsh-syntax-highlighting, delta, Ghostty, JetBrains Mono Nerd Font; `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/git/`, the `~/.zshrc` block |
+| tmux | `macos/tmux/install.sh` | tmux, lazygit, delta; `~/.config/tmux/tmux.conf`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
+| Apps | `macos/apps/install.sh` | uv, ruby, mole, gitleaks, GrandPerspective, Claude Code and its `~/.claude/settings.json` rules; a fast key repeat |
 
 On a machine whose shell and terminal are already set up and must stay as they are, run only
 `macos/nvim/install.sh`, and `macos/tmux/install.sh` if you want tmux there too. Two things then
@@ -102,10 +102,11 @@ to add) and a Nerd Font in the terminal for the icons. Running another part late
 ### What the `link.sh` files do
 
 Each part's `link.sh` links its files into this repository, keeps what was there as
-`<name>.bak.<timestamp>`, and adds one marked
-block to `~/.zshrc`; the rest of `~/.zshrc` stays yours. The apps one adds rules to
-`~/.claude/settings.json` that deny Claude Code reading secrets, keeping your other settings. It
-runs on its own after a `git pull`. Details: [docs/install.md](docs/install.md).
+`<name>.bak.<timestamp>`, and adds one marked block to `~/.zshrc`; the rest of `~/.zshrc` stays
+yours. The apps one adds rules to `~/.claude/settings.json` that deny Claude Code reading secrets,
+keeping your other settings, and makes held keys repeat fast in every app (instead of the accent
+menu; type accents with the Option key or an accent layout). It runs on its own after a `git pull`.
+Details: [docs/install.md](docs/install.md).
 
 ## Using Neovim
 
@@ -219,6 +220,10 @@ elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-pr
   Everything else in `~/.zshrc` stays yours.
 - **fzf** searches as you type: `Ctrl-r` the history, `Ctrl-t` a file, `Alt-c` a folder. Alt is
   the left Option; the right one still types accents and symbols.
+- **Typing**: suggestions from your history appear in gray (`→` accepts), and a command that does
+  not exist is red. `z name` jumps to a folder you have been in, `zi` picks one.
+- **delta** shows git's diffs side by side, in lazygit too when it is wide (`n` / `N` next / previous
+  file).
 - **eza** lists files with icons: `ls`, `ll` (everything, with git status), `lt` (by date, newest
   last); `command ls` is the system's.
 - **Starship**: folder, git, the project's language versions, how long the last command took and

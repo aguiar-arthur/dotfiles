@@ -56,7 +56,11 @@ file left alone; a rule removed from `deny.json` stays until removed by hand.
   checked before it runs. `run()` catches each step's error and ends with `+cquit 1`.
 - The zsh block runs last in `~/.zshrc`. fzf's keys come from `fzf --zsh` after `bindkey -e`. The
   left Option sends `Esc+` (`Alt-c`, Neovim's `<A-j>` / `<A-k>`); the right one types characters.
-  eza aliases, fzf keys and completion exist only in an interactive shell.
+  eza aliases, fzf keys, completion, `z`, suggestions and syntax colors exist only in an interactive
+  shell; syntax highlighting is the last thing the file loads.
+- `macos/apps/link.sh` sets the key repeat with `defaults`; apps see it after the next login.
+- tmux passes extended keys on (`extended-keys`), or `Shift-Enter` and `Ctrl-Tab` reach Neovim as
+  plain ones.
 - Starship's `add_newline` is off; the `prompt_gap` precmd hook, added after Starship's, prints the
   blank line from the second prompt on; `clear` is a function that keeps the prompt at the top.
 - A prompt pill is a cell background between U+E0B6 and U+E0B4, easy to lose in an editor:
@@ -76,8 +80,10 @@ file left alone; a rule removed from `deny.json` stays until removed by hand.
   gets the key; vim-tmux-navigator runs `tmux select-pane` at Neovim's edge.
 - Git reads `~/.config/git/config` and `ignore` on its own; `~/.gitconfig` wins over them and holds
   a machine's name, email and credentials. They belong to the terminal part.
-- `config/git/config` sets no `pull.rebase`, signing or pager. `merge.conflictStyle = zdiff3`;
-  `rerere` replays a recorded resolution without staging it.
+- `config/git/config` sets no `pull.rebase` or signing. Its pager is delta, so both parts that use
+  git (terminal, tmux for lazygit) have it in their Brewfile. The terminal's `link.sh` warns when
+  `~/.gitconfig` stores logins in plain text; macOS's git uses the Keychain. `merge.conflictStyle =
+  zdiff3`; `rerere` replays a recorded resolution without staging it.
 - lazygit's theme is linked to its default path, not set with `LG_CONFIG_FILE` (a missing file
   makes lazygit exit).
 - whichkey-tmux lives outside this repository; `tmux.conf` loads it through `if-shell`, so tmux

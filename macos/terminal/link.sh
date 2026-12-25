@@ -29,4 +29,5 @@ link config/ghostty/presentation.ghostty "$HOME/.config/ghostty/presentation.gho
 link config/git/config "$HOME/.config/git/config"
 link config/git/ignore "$HOME/.config/git/ignore"
 zshrc
+plain_git_login
 echo "Done."

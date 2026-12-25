@@ -28,7 +28,7 @@ jobs:
         # hold a Neovim older than the one the configuration needs.
         run: |
           brew update
-          brew install neovim ripgrep fd tree-sitter-cli node rust stylua shfmt rumdl pandoc eza
+          brew install neovim ripgrep fd tree-sitter-cli node rust stylua shfmt rumdl pandoc eza zoxide zsh-autosuggestions zsh-syntax-highlighting git-delta
       - name: Link Neovim
         run: macos/nvim/link.sh
       - name: Plugins

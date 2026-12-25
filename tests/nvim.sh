@@ -139,6 +139,65 @@ zsh_fzf() {
   }
 }
 
+zsh_typing() {
+  local rc="$DOT/config/zsh/dotfiles.zsh" prefix dir
+  prefix="$(brew --prefix)"
+  dir="$(mktemp -d)"
+  for name in zsh-autosuggestions zsh-syntax-highlighting; do
+    [ -r "$prefix/share/$name/$name.zsh" ] || {
+      echo "$name is not installed: run macos/terminal/install.sh"
+      return 1
+    }
+  done
+  _ZO_DATA_DIR="$dir" zsh -f -i -c "source '$rc'; (( \$+functions[_zsh_autosuggest_start] && \$+functions[_zsh_highlight] && \$+functions[z] ))" </dev/null 2>/dev/null || {
+    echo "suggestions, colors or z are missing in an interactive shell"
+    return 1
+  }
+  _ZO_DATA_DIR="$dir" zsh -f -c "source '$rc'; (( ! \$+functions[_zsh_autosuggest_start] && ! \$+functions[_zsh_highlight] && ! \$+functions[z] ))" || {
+    echo "a script that sources dotfiles.zsh gets the typing helpers"
+    return 1
+  }
+}
+
+git_delta() {
+  local said
+  said="$(printf 'one\n' | git diff --no-index --no-color - "$DOT/config/git/ignore" |
+    delta --config "$DOT/config/git/config" --side-by-side --paging=never --width 80 2>&1)"
+  [[ "$said" == *one*DS_Store* && "$said" == *"48;2;47;79;66"* ]] || {
+    echo "delta does not show the two sides with our colors: $said"
+    return 1
+  }
+}
+
+mac_preferences() {
+  local dir out="" said
+  dir="$(mktemp -d)"
+  said="$(
+    . "$DOT/macos/lib.sh"
+    defaults() {
+      case "$1" in
+      (read) cat "$dir/$3" 2>/dev/null ;;
+      (write) [ "$5" = false ] && echo 0 >"$dir/$3" || echo "$5" >"$dir/$3" ;;
+      esac
+    }
+    preference KeyRepeat int 2
+    preference ApplePressAndHoldEnabled bool false
+    preference KeyRepeat int 2
+    preference ApplePressAndHoldEnabled bool false
+    printf '[credential]\n\thelper = store\n' >"$dir/store"
+    printf '[credential]\n\thelper = osxkeychain\n' >"$dir/keychain"
+    GIT_CONFIG_GLOBAL="$dir/store" plain_git_login
+    GIT_CONFIG_GLOBAL="$dir/keychain" plain_git_login
+  )"
+  [ "$(cut -d' ' -f1 <<<"$said" | tr '\n' ' ')" = "set set ok ok warn " ] || out="$out
+wanted each preference set once and only the plain-text login warned about, got: $said"
+  rm -rf "$dir"
+  [ -z "$out" ] || {
+    echo "${out#$'\n'}"
+    return 1
+  }
+}
+
 zsh_completion() {
   local rc="$DOT/config/zsh/dotfiles.zsh" dir out=""
   dir="$(mktemp -d)"
@@ -294,6 +353,9 @@ quick() {
   tool "zsh: ls, ll and lt run eza in a shell, a script keeps ls" eza zsh_eza
   check "zsh: present opens a new Ghostty on top of the presentation profile" zsh_present
   tool "zsh: Ctrl-r, Ctrl-t and Alt-c run fzf in a shell, a script keeps zsh's keys" fzf zsh_fzf
+  tool "zsh: suggestions, colors and z in a shell, none in a script" zoxide zsh_typing
+  tool "git: delta shows a diff side by side" delta git_delta
+  check "link.sh: a preference is set once, a plain-text git login is warned about" mac_preferences
   tool "zsh: a blank line between prompts, none above the first or after clear" starship zsh_prompt_gap
   tool "tmux: the config loads and git commit opens Neovim" tmux tmux_config
   tool "tmux: C-h/j/k/l cross panes and Neovim's windows both ways, prefix t toggles the scratch popup" tmux tmux_keys

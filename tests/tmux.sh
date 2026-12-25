@@ -44,6 +44,11 @@ Neovim did not start in the right pane"
 C-l in a shell does not move to the pane on the right"
   tmux_until screen_shows navigation || out="$out
 Neovim did not show the file"
+  typed ':nnoremap <S-CR> ishift-enter-arrived<Esc>\r'
+  sleep 0.5
+  typed '\033[13;2u'
+  tmux_until screen_shows shift-enter-arrived || out="$out
+Shift-Enter reaches Neovim as Enter"
   typed ':vsplit\r'
   sleep 0.5
   typed '\010'

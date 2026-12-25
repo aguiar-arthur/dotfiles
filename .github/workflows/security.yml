@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - name: ShellCheck
         run: |
-          shellcheck -S warning -e SC1090 macos/install.sh macos/*/*.sh config/nvim/dashboard/clock.sh
+          shellcheck -S warning -e SC1090 macos/install.sh macos/update.sh macos/*/*.sh config/nvim/dashboard/clock.sh
           shellcheck -s bash -S warning macos/lib.sh
           shellcheck -s bash -S warning -e SC1090,SC2034 tests/*.sh
       - name: gitleaks

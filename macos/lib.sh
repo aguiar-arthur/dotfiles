@@ -111,3 +111,20 @@ PY
     say skip "$settings is not valid JSON; its deny rules were left alone"
   fi
 }
+
+preference() {
+  local key="$1" type="$2" value="$3" stored="$3"
+  [ "$value" = false ] && stored=0
+  if [ "$(defaults read -g "$key" 2>/dev/null)" = "$stored" ]; then
+    say ok "$key $value"
+    return
+  fi
+  defaults write -g "$key" "-$type" "$value"
+  say set "$key $value (log out and in to apply)"
+}
+
+plain_git_login() {
+  if git config --global --get-all credential.helper 2>/dev/null | grep -q '^store'; then
+    say warn "git keeps logins in plain text (~/.git-credentials); drop credential.helper = store from ~/.gitconfig"
+  fi
+}

@@ -41,6 +41,10 @@ if [[ -o interactive ]] && (( $+commands[eza] )); then
   alias lt='ls --long --sort=modified'
 fi
 
+if [[ -o interactive ]] && (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+
 # why: Ghostty has no profiles; a second window with one more config file on top is the nearest thing
 present() {
   open -na Ghostty --args --config-file="$HOME/.config/ghostty/presentation.ghostty" "$@"
@@ -87,4 +91,14 @@ if command -v starship >/dev/null 2>&1; then
 
   autoload -Uz add-zsh-hook
   add-zsh-hook precmd prompt_gap
+fi
+
+if [[ -o interactive ]]; then
+  ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#6272a4"
+  # why: syntax highlighting only sees the widgets that exist when it loads, so it stays last
+  for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+    plugin="${HOMEBREW_PREFIX:-/opt/homebrew}/share/$plugin/$plugin.zsh"
+    [[ -r $plugin ]] && source "$plugin"
+  done
+  unset plugin
 fi
