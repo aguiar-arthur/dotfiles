@@ -348,6 +348,27 @@ T.case("a presentation draws its own formulas", function()
   T.eq("org: Snacks leaves a presentation buffer alone", vim.b[buf].snacks_image_attached, nil)
 end)
 
+T.case("a diagram looks like the text, not like a formula", function()
+  require("dotfiles.org").setup_math()
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.bo[buf].filetype = "org"
+  local function document(content)
+    local img = { content = content, ext = "math.tex" }
+    Snacks.image.doc.transforms.latex(img, { buf = buf })
+    return img.content
+  end
+  local text = "\\color[HTML]{" .. require("dotfiles.ui.palette").get().fg:upper():sub(2) .. "}"
+  local diagram = document("\\begin{tikzpicture}\n\\node {a};\n\\end{tikzpicture}")
+  T.eq("org: a diagram has the text's color", diagram:find(text, 1, true) ~= nil, true)
+  T.eq(
+    "org: a diagram has a sans font",
+    diagram:find("\\fontfamily{phv}\\small", 1, true) ~= nil,
+    true
+  )
+  local formula = document("\\begin{equation}\nx\n\\end{equation}")
+  T.eq("org: a formula keeps its own font", formula:find("\\fontfamily", 1, true) ~= nil, false)
+end)
+
 T.case("the formula cache", function()
   local dir = vim.fn.tempname()
   vim.fn.mkdir(dir .. "/sub", "p")

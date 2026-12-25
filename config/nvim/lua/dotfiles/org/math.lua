@@ -39,6 +39,27 @@ function M.split(buf)
   return packages, rest
 end
 
+local DIAGRAMS = {
+  tikzpicture = true,
+  tikzcd = true,
+  circuitikz = true,
+  forest = true,
+  ganttchart = true,
+  sequencediagram = true,
+}
+
+function M.is_diagram(tex)
+  return DIAGRAMS[(tex or ""):match("^%s*\\begin{(%a+)}")] == true
+end
+
+function M.style_diagram(document)
+  return (
+    document:gsub("{ \\%a+ \\selectfont", function()
+      return "{ \\fontfamily{phv}\\small \\selectfont"
+    end, 1)
+  )
+end
+
 function M.setup()
   if done then
     return
@@ -56,6 +77,14 @@ function M.setup()
       return
     end
     return attach(buf)
+  end
+  local latex = doc.transforms.latex
+  doc.transforms.latex = function(img, ctx)
+    local diagram = vim.bo[ctx.buf].filetype == "org" and M.is_diagram(img.content)
+    latex(img, ctx)
+    if diagram then
+      img.content = M.style_diagram(img.content)
+    end
   end
   doc.get_packages = function(buf)
     if vim.bo[buf].filetype ~= "org" then

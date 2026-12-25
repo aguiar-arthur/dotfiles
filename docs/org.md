@@ -54,10 +54,11 @@ capture asks to create a missing file.
   `Snacks.image` where the terminal can, hiding their source with orgmode's `images` query, which
   also draws a link to a picture that has no description. Where it cannot, they stay text.
   `#+LATEX_HEADER:` lines are read too: `\usepackage` joins LaTeX's preamble, any other line
-  follows it (`dotfiles/org/math.lua`). The cursor's line shows its source. `,mc` clears the
-  pictures Snacks made of formulas and draws the buffer's again. `snippets/org.json` has math
-  snippets. A presentation is left alone: org-present draws its own. Size: `math.font_size` in
-  `local.lua`, a LaTeX size name.
+  follows it (`dotfiles/org/math.lua`). A diagram (`tikzpicture` and the like) is drawn in a
+  small sans font, not in the formulas' style. The cursor's line shows its source. `,mc` clears
+  the pictures Snacks made of formulas and draws the buffer's again.
+  `snippets/org.json` has math snippets. A presentation is left alone: org-present draws its own.
+  Size: `math.font_size` in `local.lua`, a LaTeX size name.
 - orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
   with the C compiler and waits for it.
 
