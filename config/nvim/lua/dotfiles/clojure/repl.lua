@@ -1,6 +1,6 @@
 local M = {}
 
-local versions = { nrepl = "1.8.0", cider_nrepl = "0.64.1" }
+local versions = { nrepl = "1.8.0", cider_nrepl = "0.65.1" }
 
 M.poll = 500
 M.limit = 180000
