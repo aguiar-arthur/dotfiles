@@ -5,14 +5,18 @@ Notes, tasks, the agenda and slides in Org files with nvim-orgmode. Its relation
 
 ## How it works
 
-nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` under
-`settings.org.dir` (`~/org`) is an agenda file; a capture with no other target goes to
-`refile.org` there; the first capture asks to create it.
+nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. The
+agenda reads the globs of `settings.org.agenda` in `settings.org.dir` (`~/org`), so archives and
+slides stay out of it; a capture with no other target goes to `inbox.org` there, and the first
+capture asks to create a missing file.
 
 - Capture templates: `t` task, `d` task on a date, `n` note, `i` idea (`ideas.org`), `j` journal
   (`journal.org`, by date), all in the Org folder.
 - `<leader>na` agenda, `<leader>nc` capture (orgmode's global keys are off; these call its
   actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
+- `<leader>na` then `d` is the dashboard: today with what is overdue, NEXT, WAIT, and the TODOs with
+  no date.
+- State changes and notes go in a `LOGBOOK` drawer.
 - Inside an Org file orgmode's keys use `,` as their prefix (`mappings.prefix`); `g?` lists them.
 - `]k` / `[k` go to the next / previous `#+begin_` line (`dotfiles/org/blocks.lua`, with a count, no
   wrap); orgmode moves only between headlines.
@@ -24,13 +28,16 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   green; orgmode defines its groups as `default`, so ours win.
 - `org` is a prose file type: spelling and conceal follow the global toggles (see [core](core.md)).
 - Code blocks run with sniprun (orgmode has no babel execute): `,be` runs the `#+begin_src` block
-  under the cursor (`dotfiles/org/run.lua` hands its body to sniprun's `run_range`), or the selection;
-  the output shows as virtual lines below it, never written to the file. `,bc` clears it, and stops
-  a block still running. sniprun only hands the answer back (`display = { "Api" }`), and
+  under the cursor (`dotfiles/org/run.lua` hands its body to sniprun's `run_range`), or the
+  selection; the output shows as virtual lines below it, never written to the file. `,bw` runs the
+  block and writes the output under `#+RESULTS:` instead, in place of the one before
+  (`dotfiles/org/results.lua`); an error is only shown. `,bc` clears what is shown, and stops a
+  block still running. sniprun only hands the answer back (`display = { "Api" }`), and
   `dotfiles/org/run.lua` draws it, with a turning mark while it waits. sniprun's binary is compiled
   with cargo (`rust` in the Brewfile) by its lazy.nvim `build` step. The interpreters are the ones
-  on `PATH` (`python3`, not the project's venv), except Lua, which runs inside Neovim (`Lua_nvim`:
-  `vim.*` works, globals stay between blocks).
+  on `PATH`, except Python, which is the venv's of the file's folder or else of the working
+  directory (a presentation uses `python3`), and Lua, which runs inside Neovim (`Lua_nvim`: `vim.*`
+  works, globals stay between blocks).
 - `,p` presents the file with [org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim),
   a plugin of our own (see AGENTS) with its own repository and tests; what it draws, its keys,
   options, runners, events and colors are in its `:help org-present`, loaded with any Org file. Here
@@ -43,12 +50,12 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   not show, they stay text. `org.present_math_scale` (1.5) draws display formulas and diagrams that
   much larger than the text; formulas in a line keep the text's size.
 - Formulas in the text (`$…$`, `\(…\)`, `\[…\]`, `$$…$$`, `\begin{…}`) are drawn inline by
-  `Snacks.image` where the terminal can, hiding their source (Snacks has no query for `org`:
-  `queries/org/images.scm` is ours). Where it cannot, they stay text. `#+LATEX_HEADER:`
-  lines are read too: `\usepackage` joins LaTeX's preamble, any other line follows it
-  (`dotfiles/org/math.lua`). The cursor's line shows its source. `,mc` clears the
-  pictures Snacks made of formulas and draws the buffer's again. `snippets/org.json` has math snippets.
-  A presentation is left alone: org-present draws its own. Size: `math.font_size` in
+  `Snacks.image` where the terminal can, hiding their source with orgmode's `images` query, which
+  also draws a link to a picture that has no description. Where it cannot, they stay text.
+  `#+LATEX_HEADER:` lines are read too: `\usepackage` joins LaTeX's preamble, any other line
+  follows it (`dotfiles/org/math.lua`). The cursor's line shows its source. `,mc` clears the
+  pictures Snacks made of formulas and draws the buffer's again. `snippets/org.json` has math
+  snippets. A presentation is left alone: org-present draws its own. Size: `math.font_size` in
   `local.lua`, a LaTeX size name.
 - orgmode builds its own `org` parser (not nvim-treesitter's); the install step `org` builds it
   with the C compiler and waits for it.
@@ -61,6 +68,9 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
   resets sniprun, or its late answer would be drawn as the next block's.
 - With the cursor on `#+begin_src`, sniprun expects the range to start on that line; otherwise it
   drops the body's first line.
+- An `images.scm` of ours in `queries/org/` replaces orgmode's instead of adding to it.
+- A venv whose path has a space is not used: sniprun splits the interpreter at spaces.
+- A `c++` block is colored as C: write `cpp`.
 - sniprun's errors only reach `~/Library/Caches/sniprun/sniprun.log`.
 - A second `org` parser on the runtime path (from nvim-treesitter) conflicts with orgmode's: keep
   `org` out of `settings.parsers`.
@@ -76,13 +86,17 @@ nvim-orgmode loads on an `.org` file, `:Org` or a `<leader>n` key. Every `.org` 
 
 ## Checks
 
-`tests/org.lua` (the block under the cursor, what `,be` sends, a missing folder),
-`tests/install.lua` (the `org` step runs); full: `test_org` and `test_org_run` in `tests/org.sh`. The
-plugin's own tests run in its repository; none here covers a presentation.
+`tests/org.lua` (the block under the cursor, what `,be` sends, what `,bw` writes, block languages,
+pictures, the dashboard, a missing folder), `tests/install.lua` (the `org` step runs); full:
+`test_org` and `test_org_run` in `tests/org.sh`. The plugin's own tests run in its repository; none
+here covers a presentation.
 
 ## Changing it
 
 - **The folder**: `org = { dir = … }` in `local.lua`.
+- **A folder in the agenda**: its glob in `org = { agenda = … }`.
+- **Color for a block's language**: its parser in `settings.parsers`; a name that is not the file
+  type's goes in `org_edit_src_filetype_map`.
 - **A language for `,be`**: its interpreter on `PATH`; sniprun options go in its spec in
   `plugins/org.lua`.
 - **A bigger font for a talk**: run `present` in a shell, which opens its own Ghostty window (see

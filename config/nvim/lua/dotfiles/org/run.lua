@@ -31,6 +31,34 @@ local function finish()
   return run
 end
 
+local function write(run, message)
+  if not vim.api.nvim_buf_is_valid(run.buf) then
+    return true
+  end
+  local row = vim.api.nvim_buf_get_extmark_by_id(run.buf, namespace(), run.id, {})[1]
+  local _, last = require("dotfiles.org.blocks").block(run.buf, row + 1)
+  if not last then
+    return false
+  end
+  vim.api.nvim_buf_del_extmark(run.buf, namespace(), run.id)
+  require("dotfiles.org.results").write(run.buf, last, message)
+  return true
+end
+
+local function config(buf)
+  local values = require("sniprun").config_values
+  local file = vim.api.nvim_buf_get_name(buf)
+  local python = require("dotfiles.python")
+  local venv = python.venv(vim.fs.dirname(file)) or python.venv(vim.fn.getcwd())
+  -- why: sniprun splits the interpreter at spaces, and a missing one never answers
+  if not venv or venv:find("%s") then
+    return values
+  end
+  return vim.tbl_deep_extend("force", values, {
+    interpreter_options = { Python3_original = { interpreter = venv } },
+  })
+end
+
 local function answer(result)
   local run = finish()
   local message = result.message:gsub("\n+$", "")
@@ -39,6 +67,9 @@ local function answer(result)
     if message ~= "" then
       vim.notify(message, ok and vim.log.levels.INFO or vim.log.levels.ERROR)
     end
+    return
+  end
+  if run.write and ok and write(run, message) then
     return
   end
   local lines = {}
@@ -65,7 +96,7 @@ local function close()
   end
 end
 
-function M.run(first, last)
+function M.run(first, last, opts)
   -- why: sniprun's answers do not say which run they are for, so only one runs at a time
   if pending then
     vim.notify("A block is already running (,bc stops it)", vim.log.levels.WARN)
@@ -76,6 +107,7 @@ function M.run(first, last)
   vim.api.nvim_buf_clear_namespace(buf, namespace(), last - 1, last)
   local run = {
     buf = buf,
+    write = opts and opts.write,
     id = vim.api.nvim_buf_set_extmark(buf, namespace(), last - 1, 0, {}),
     timer = assert(vim.uv.new_timer()),
   }
@@ -95,14 +127,14 @@ function M.run(first, last)
   end
   turn()
   run.timer:start(100, 100, vim.schedule_wrap(turn))
-  api.run_range(first, last)
+  api.run_range(first, last, nil, config(buf))
 end
 
 function M.run_selection()
   M.run(require("dotfiles.selection").lines())
 end
 
-function M.run_block()
+function M.run_block(opts)
   local row = vim.api.nvim_win_get_cursor(0)[1]
   local first, last = require("dotfiles.org.blocks").block(0, row)
   if not first or last - first < 2 then
@@ -110,7 +142,11 @@ function M.run_block()
     return
   end
   -- why: sniprun drops the body's first line when the cursor is on #+begin but the range is not
-  M.run(row == first and first or first + 1, last - 1)
+  M.run(row == first and first or first + 1, last - 1, opts)
+end
+
+function M.write_block()
+  M.run_block({ write = true })
 end
 
 function M.setup()

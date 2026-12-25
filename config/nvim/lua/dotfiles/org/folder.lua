@@ -4,6 +4,12 @@ function M.dir()
   return vim.fn.expand(require("config.settings").org.dir)
 end
 
+function M.agenda()
+  return vim.tbl_map(function(glob)
+    return M.dir() .. "/" .. glob
+  end, require("config.settings").org.agenda)
+end
+
 function M.pick(source, opts)
   local path = M.dir()
   if vim.fn.isdirectory(path) == 0 then

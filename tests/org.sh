@@ -13,7 +13,7 @@ test_org() {
   keys C-c
   sleep 1
   keys y
-  probe "C-c files it in refile.org, created on the first capture" "(vim.fn.readfile(\"$T/org/refile.org\")[1] or \"\")" '* TODO capture test' 15
+  probe "C-c files it in inbox.org, created on the first capture" "(vim.fn.readfile(\"$T/org/inbox.org\")[1] or \"\")" '* TODO capture test' 15
   stop_nvim
 }
 
@@ -34,6 +34,9 @@ test_org_run() {
   probe ",be runs a Lua block inside Neovim" "$shown"':find("1%-from%-neovim") and 1 or 0' 1 20
   keys , b c
   probe ",bc clears the results" "$shown"':find("from%-") and 1 or 0' 0 10
+  keys :3 Enter , b w
+  probe ",bw writes the output in the file" 'vim.fn.search("^: from-sniprun$", "nw")' 8 20
+  keys u
   keys :13 Enter , b e
   probe "a block that takes a while says it is running" "$shown"':find("running") and 1 or 0' 1 3
   probe "and then shows what it printed" "$shown"':find("slept%-2") and not '"$shown"':find("running") and 1 or 0' 1 20

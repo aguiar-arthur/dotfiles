@@ -51,12 +51,42 @@ return {
     end,
     opts = function()
       return {
-        org_agenda_files = dir() .. "/**/*",
-        org_default_notes_file = dir() .. "/refile.org",
+        org_agenda_files = require("dotfiles.org.folder").agenda(),
+        org_default_notes_file = dir() .. "/inbox.org",
         org_startup_indented = true,
         org_hide_emphasis_markers = true,
         org_highlight_latex_and_related = "native",
         org_ellipsis = " ▾",
+        org_log_into_drawer = "LOGBOOK",
+        org_edit_src_filetype_map = {
+          clj = "clojure",
+          python3 = "python",
+          rb = "ruby",
+          rs = "rust",
+          yml = "yaml",
+          zsh = "bash",
+        },
+        org_agenda_custom_commands = {
+          d = {
+            description = "Dashboard: today, next, waiting, not planned",
+            types = {
+              {
+                type = "agenda",
+                org_agenda_overriding_header = "Today and overdue",
+                org_agenda_span = "day",
+              },
+              { type = "tags_todo", match = "/NEXT", org_agenda_overriding_header = "Next" },
+              { type = "tags_todo", match = "/WAIT", org_agenda_overriding_header = "Waiting" },
+              {
+                type = "tags_todo",
+                match = "/TODO",
+                org_agenda_overriding_header = "Not planned",
+                org_agenda_todo_ignore_scheduled = "all",
+                org_agenda_todo_ignore_deadlines = "all",
+              },
+            },
+          },
+        },
         org_todo_keywords = { "TODO", "NEXT", "WAIT", "|", "DONE", "CANCELED" },
         org_todo_keyword_faces = {
           NEXT = ":foreground #ffb86c :weight bold",
@@ -129,6 +159,12 @@ return {
         mode = "x",
         ft = "org",
         desc = "Run selection",
+      },
+      {
+        "<localleader>bw",
+        call("dotfiles.org.run", "write_block"),
+        ft = "org",
+        desc = "Run code block, write its results",
       },
       { "<localleader>bc", "<cmd>SnipClose<CR>", ft = "org", desc = "Clear results" },
     },

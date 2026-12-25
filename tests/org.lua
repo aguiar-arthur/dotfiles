@@ -37,15 +37,17 @@ T.case("running a block", function()
 end)
 
 T.case("a block running with sniprun", function()
-  local sent, answer, close, warned, resets = {}, nil, nil, nil, 0
+  local sent, answer, close, warned, resets, python = {}, nil, nil, nil, 0, nil
   T.stub(package.loaded, "sniprun", {
+    config_values = {},
     reset = function()
       resets = resets + 1
     end,
   })
   T.stub(package.loaded, "sniprun.api", {
-    run_range = function(from, to)
+    run_range = function(from, to, _, config)
       sent[#sent + 1] = { from, to }
+      python = vim.tbl_get(config, "interpreter_options", "Python3_original", "interpreter")
     end,
     register_listener = function(f)
       answer = f
@@ -99,6 +101,138 @@ T.case("a block running with sniprun", function()
   warned = nil
   answer({ status = "error", message = "late" })
   T.eq("org: an answer with no block waiting is only shown", { shown(), warned }, { {}, "late" })
+
+  local function text()
+    return vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  end
+  local block = { "#+begin_src bash", "sleep 9", "#+end_src" }
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.list_extend(vim.deepcopy(block), { "", "after" }))
+  vim.api.nvim_win_set_cursor(0, { 2, 0 })
+  snip.write_block()
+  vim.api.nvim_buf_set_lines(0, 0, 0, false, { "typed meanwhile" })
+  answer({ status = "ok", message = "a\n\nb\n" })
+  local results = { "", "#+RESULTS:", ": a", ":", ": b", "", "after" }
+  local before = vim.list_extend({ "typed meanwhile" }, block)
+  T.eq("org: ,bw writes the results under its block", {
+    text(),
+    shown(),
+  }, { vim.list_extend(vim.deepcopy(before), results), {} })
+  vim.api.nvim_win_set_cursor(0, { 3, 0 })
+  snip.write_block()
+  answer({ status = "error", message = "broke" })
+  T.eq("org: an error is shown and leaves the written results", {
+    #text(),
+    shown(),
+  }, { 11, { "", "broke", "" } })
+  snip.write_block()
+  answer({ status = "ok", message = "new" })
+  T.eq(
+    "org: a new run replaces them and nothing after",
+    text(),
+    vim.list_extend(vim.deepcopy(before), { "", "#+RESULTS:", ": new", "", "after" })
+  )
+  snip.write_block()
+  answer({ status = "ok", message = "" })
+  T.eq(
+    "org: nothing printed removes them",
+    text(),
+    vim.list_extend(vim.deepcopy(before), { "", "after" })
+  )
+
+  T.stub(vim.env, "VIRTUAL_ENV", nil)
+  local root = T.dir({ [".venv/bin/python"] = { "#!/bin/sh" }, ["notes/a.org"] = block })
+  vim.fn.setfperm(root .. "/.venv/bin/python", "rwxr-xr-x")
+  vim.cmd.edit(root .. "/notes/a.org")
+  snip.run(2, 2)
+  answer({ status = "ok", message = "" })
+  T.eq(
+    "org: Python is the one of the file's venv",
+    vim.uv.fs_realpath(python),
+    vim.uv.fs_realpath(root .. "/.venv/bin/python")
+  )
+end)
+
+T.case("languages of code blocks", function()
+  vim.cmd.edit(vim.fn.tempname() .. ".org")
+  local wanted = { zsh = "bash", yml = "yaml", rs = "rust", python3 = "python", clj = "clojure" }
+  for name, lang in pairs(wanted) do
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { "#+begin_src " .. name, "a", "#+end_src" })
+    local parser = vim.treesitter.get_parser(0, "org")
+    parser:parse(true)
+    T.eq("org: a " .. name .. " block is colored as " .. lang, vim.tbl_keys(parser:children()), {
+      lang,
+    })
+  end
+end)
+
+T.case("pictures in the text", function()
+  local root = T.dir({ ["pic.png"] = { "x" }, ["a.org"] = { "[[file:pic.png]]" } })
+  vim.cmd.edit(root .. "/a.org")
+  local found = {}
+  Snacks.image.doc.find(0, function(matches)
+    found = matches
+  end)
+  vim.wait(2000, function()
+    return #found > 0
+  end)
+  T.eq(
+    "org: a link to a picture is an image",
+    vim.fs.basename((found[1] or {}).src or ""),
+    "pic.png"
+  )
+end)
+
+T.case("the agenda", function()
+  local today = os.date("%Y-%m-%d")
+  local root = T.dir({
+    ["tasks.org"] = {
+      "* TODO loose",
+      "* NEXT chosen",
+      "* WAIT blocked",
+      "* TODO late",
+      "  DEADLINE: <2020-01-01 Wed>",
+      "* TODO now",
+      "  SCHEDULED: <" .. today .. ">",
+    },
+    ["notes/deep/a.org"] = { "* TODO noted" },
+    ["archive/old.org"] = { "* TODO archived" },
+    ["slides/deck.org"] = { "* TODO slide" },
+  })
+  T.stub(require("config.settings").org, "dir", root)
+  local orgmode = require("orgmode")
+  local agenda = orgmode.instance().agenda
+  local files = require("orgmode.files"):new({ paths = require("dotfiles.org.folder").agenda() })
+  files:load():wait(5000)
+  T.stub(agenda, "files", files)
+  agenda:open_by_key("d"):wait(5000)
+  local section, seen = nil, {}
+  for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+    for _, title in ipairs({ "Today and overdue", "Next", "Waiting", "Not planned" }) do
+      section = vim.startswith(line, title) and title or section
+    end
+    for _, task in ipairs({
+      "loose",
+      "chosen",
+      "blocked",
+      "late",
+      "now",
+      "noted",
+      "archived",
+      "slide",
+    }) do
+      if line:find("%u+ " .. task) then
+        seen[task] = section
+      end
+    end
+  end
+  T.eq("org: the dashboard sorts tasks, without archive and slides", seen, {
+    late = "Today and overdue",
+    now = "Today and overdue",
+    chosen = "Next",
+    blocked = "Waiting",
+    loose = "Not planned",
+    noted = "Not planned",
+  })
 end)
 
 T.case("the Org folder", function()
