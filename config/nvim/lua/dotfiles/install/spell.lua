@@ -19,8 +19,19 @@ function M.install(settings, failures, say)
   local dir = vim.fn.stdpath("data") .. "/site/spell"
   vim.fn.mkdir(dir, "p")
   for _, file in ipairs(M.files(settings.spelllang, dir)) do
-    local result =
-      vim.system({ "curl", "-fsSL", "--max-time", "120", "-o", file.path, file.url }):wait()
+    local result = vim
+      .system({
+        "curl",
+        "-fsSL",
+        "--max-time",
+        "120",
+        "--retry",
+        "2",
+        "-o",
+        file.path,
+        file.url,
+      })
+      :wait()
     if result.code == 0 then
       say("ok     spell file " .. vim.fs.basename(file.path))
     else
