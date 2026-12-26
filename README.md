@@ -190,9 +190,9 @@ between misspelled words, `z=` suggests, `zg` accepts a word everywhere.
 ## Markdown
 
 `,p` builds an HTML preview with pandoc and opens it in the browser; every save rebuilds it.
-`Space u m` turns the rendered view (headings, tables, checkboxes) on or off. rumdl underlines
-problems as you type and reformats on save only in projects with a `.rumdl.toml` or
-`.markdownlint.*`.
+`Space u m` turns the rendered view (headings, tables, checkboxes) on or off. In projects with a
+`.rumdl.toml` or `.markdownlint.*`, rumdl underlines problems as you type and reformats on save;
+any other `.md` file opens with no warnings.
 
 ## Org
 
@@ -202,6 +202,12 @@ Notes and tasks are `.org` files in `~/org` (change it with `org.dir` in
 NEXT, WAIT and TODOs with no date, `Space n a` opens the other agenda views, and `Space n f` /
 `Space n g` find and search the files. In an Org file `,` starts orgmode's keys (`,t` tags, `,r`
 refile, `,$` archive into `~/org/archive/`, `cit` picks a task's state) and `g?` lists them all.
+
+`Space n s` writes a note on a subject: it asks which one (`Tab` completes) and adds a headline to
+`~/org/notes/<subject>.org`. To link notes, `,ls` on a headline stores a link to it, `,li` inserts
+it elsewhere, and `,lb` lists every note that links to the headline you are on. The links follow
+the headline when it moves or is renamed.
+
 `]k` / `[k` go to the next / previous block. `,be` runs the code block under the cursor (or the
 selection), one at a time, with [sniprun](https://github.com/michaelb/sniprun) and shows its output
 below it (Bash, Python, Clojure, Ruby, JavaScript, Rust and more, with the program installed; Lua

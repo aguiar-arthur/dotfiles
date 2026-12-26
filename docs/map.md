@@ -20,7 +20,7 @@ Upstream offers, downstream consumes; a change upstream may break downstream.
 | Workspace | Code | `dotfiles.buffers.close_terminal`, which `,cq` calls to end the REPL without an error notice | full: `test_clojure` |
 | Workspace | Prose | mini.pairs leaves the backtick alone; Markdown adds its own pair | `tests/keys.lua` |
 | Code | Org | `dotfiles.python.venv`, the Python `,be` and `,bw` run with | `tests/org.lua` |
-| Code | Prose | each adds its servers (texlab; rumdl, marksman) and uses the formatting rules | full: `test_tex`, `test_markdown` |
+| Code | Prose | each adds its servers (texlab; rumdl, marksman) and uses the formatting rules; rumdl starts only under `format.markdown_markers` | `tests/keys.lua`; full: `test_tex`, `test_markdown` |
 | Core settings | Install | Install installs whatever the settings list | `tests/install.lua`, `fresh` |
 | Install | Code, Prose | Mason packages; MacTeX and `~/.latexmkrc` by `macos/nvim/link.sh` | `fresh` |
 

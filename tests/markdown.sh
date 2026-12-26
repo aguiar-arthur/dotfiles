@@ -1,6 +1,7 @@
 test_markdown() {
   printf -- '- [ ] task\n' >"$PROJ/note.md"
   : >"$PROJ/.marksman.toml"
+  : >"$PROJ/.rumdl.toml"
   start_nvim "$PROJ" note.md
   wait_for 'package.loaded["render-markdown"] and 1 or 0' 1 30
   keys Space u c

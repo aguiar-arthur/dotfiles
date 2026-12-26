@@ -22,6 +22,36 @@ test_org() {
   probe "cit then d marks it done in one go" 'vim.fn.getline(1)' '* DONE capture test' 15
   keys Space n d
   probe "<leader>nd opens the dashboard" 'vim.fn.search("^Not planned", "nw") > 0 and vim.bo.filetype' orgagenda 15
+  send ":edit $T/org/inbox.org<CR>"
+  keys Space n s
+  sleep 1
+  keys 'calculus' Enter
+  probe "<leader>ns asks the subject and opens a capture" 'vim.b.org_capture_window_id and 1 or 0' 1 15
+  keys 'limits' Escape
+  sleep 0.5
+  keys C-c
+  sleep 1
+  keys y
+  probe "the note is filed in its subject's file" "vim.fn.filereadable(\"$T/org/notes/calculus.org\")" 1 15
+  keys Space n s
+  sleep 1
+  keys 'calc' Tab
+  sleep 0.5
+  keys Enter
+  probe "Tab completes a subject that exists" 'vim.b.org_capture_window_id and 1 or 0' 1 15
+  keys 'derivatives' Escape
+  sleep 0.5
+  keys C-c
+  probe "and the note joins its file" "#vim.iter(vim.fn.readfile(\"$T/org/notes/calculus.org\")):filter(function(l) return vim.startswith(l, [[* ]]) end):totable()" 2 15
+  send ":edit $T/org/notes/calculus.org<CR>"
+  keys g g , l s
+  probe ",ls gives a heading an ID to link to" 'require("dotfiles.org.links").id() and 1 or 0' 1 15
+  printf '* target\n:PROPERTIES:\n:ID: abc-123\n:END:\n' >"$T/org/target.org"
+  printf '* source\n[[id:abc-123][target]]\n' >"$T/org/source.org"
+  send ":wall | edit $T/org/target.org<CR>"
+  keys g g , l b
+  probe ",lb lists the links to the heading" '#(Snacks.picker.get()[1] and Snacks.picker.get()[1]:items() or {})' 1 15
+  keys Escape Escape
   stop_nvim
 }
 

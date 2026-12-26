@@ -14,6 +14,12 @@ capture asks to create a missing file.
   (`ideas.org`), `j` journal (`journal.org`, by date), all in the Org folder.
 - `<leader>na` agenda, `<leader>nd` dashboard, `<leader>nc` capture (orgmode's global keys are off;
   these call its actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
+- Knowledge notes are headlines in one file per subject under `notes/`. `<leader>ns` asks the
+  subject (Tab completes the existing ones, a `/` makes a subfolder) and captures into it
+  (`dotfiles/org/notes.lua`).
+- Links to a headline go by ID: `,ls` stores one, giving the headline an `ID` property, and `,li`
+  inserts it. `,lb` lists the links to the ID of the headline at the cursor, else its parent's,
+  else the file's (`dotfiles/org/links.lua`): a grep of the saved `.org` files, archive included.
 - The dashboard (also `<leader>na` then `d`): today with what is overdue, NEXT, WAIT, and the TODOs
   with no date. The agenda hides done tasks from their date, and its week starts today.
 - State changes and notes go in a `LOGBOOK` drawer. The keywords have shortcuts, so `cit` opens a
@@ -80,6 +86,9 @@ capture asks to create a missing file.
 - A `c++` block is colored as C: write `cpp`.
 - sniprun's errors only reach `~/Library/Caches/sniprun/sniprun.log`.
 - An `org.agenda` glob that reaches `archive/` brings archived tasks back.
+- orgmode keeps the answer to a `%^{…}` prompt in a capture template's `target` and never asks
+  again: a target that changes per capture needs a new template each time.
+- `id:` links are looked up in the agenda's files: one to an archived headline does not open.
 - A relative `org_archive_location` is relative to the file, which puts `notes/` archives inside the
   agenda's globs: keep it absolute.
 - A buffer's which-key label loses to a global group of the same key when which-key has not loaded
@@ -99,9 +108,9 @@ capture asks to create a missing file.
 ## Checks
 
 `tests/org.lua` (the block under the cursor, what `,be` sends, what `,bw` writes, block languages,
-pictures, the dashboard, a missing folder), `tests/install.lua` (the `org` step runs); full:
-`test_org` and `test_org_run` in `tests/org.sh`. The plugin's own tests run in its repository; none
-here covers a presentation.
+pictures, the dashboard, a missing folder, subject notes, backlinks), `tests/install.lua` (the
+`org` step runs); full: `test_org` and `test_org_run` in `tests/org.sh`. The plugin's own tests run
+in its repository; none here covers a presentation.
 
 ## Changing it
 

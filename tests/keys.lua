@@ -120,6 +120,14 @@ T.case("the Markdown preview", function()
   end
 end)
 
+T.case("Markdown with no rumdl config is only read", function()
+  local bare = T.dir({ ["read.md"] = { "# Title" } })
+  vim.cmd("edit " .. bare .. "/read.md")
+  -- why: a server that must not start gives nothing to wait for
+  vim.wait(2000)
+  T.eq("rumdl stays out", #vim.lsp.get_clients({ bufnr = 0, name = "rumdl" }), 0)
+end)
+
 T.case("rumdl and every <Cmd> key", function()
   vim.cmd("edit " .. root .. "/a.md")
   require("lazy").load({ plugins = { "which-key.nvim" } })

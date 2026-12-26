@@ -19,6 +19,7 @@ return {
         desc = "Org dashboard",
       },
       { "<leader>nc", action("capture.prompt"), desc = "Org capture" },
+      { "<leader>ns", call("dotfiles.org.notes", "capture"), desc = "Org subject note" },
       {
         "<leader>nf",
         call("dotfiles.org.folder", "pick", "files", { ft = "org" }),
@@ -49,6 +50,12 @@ return {
         call("dotfiles.org.folder", "pick", "grep", { glob = "*.org" }),
         desc = "Grep org files",
       },
+      {
+        "<localleader>lb",
+        call("dotfiles.org.links", "backlinks"),
+        ft = "org",
+        desc = "Backlinks",
+      },
     },
     config = function(_, opts)
       require("orgmode").setup(opts)
@@ -63,6 +70,7 @@ return {
         org_highlight_latex_and_related = "native",
         org_ellipsis = " ▾",
         org_log_into_drawer = "LOGBOOK",
+        org_id_link_to_org_use_id = true,
         org_archive_location = dir() .. "/archive/%s::",
         org_agenda_skip_scheduled_if_done = true,
         org_agenda_skip_deadline_if_done = true,

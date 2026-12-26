@@ -267,6 +267,106 @@ T.case("archiving", function()
   vim.cmd("silent! %bwipeout!")
 end)
 
+T.case("a note on a subject", function()
+  local root = vim.uv.fs_realpath(T.dir())
+  T.stub(require("config.settings").org, "dir", root)
+  local answer
+  T.stub(vim.ui, "input", function(_, done)
+    done(answer)
+  end)
+  T.stub(vim.fn, "confirm", function()
+    return 1
+  end)
+  local notes = require("dotfiles.org.notes")
+  local orgmode = require("orgmode")
+  local function note(subject, title)
+    answer = subject
+    vim.b.org_capture_window_id = nil
+    notes.capture()
+    local opened = vim.wait(5000, function()
+      return vim.b.org_capture_window_id ~= nil
+    end)
+    if not opened then
+      return
+    end
+    local row = vim.api.nvim_win_get_cursor(0)[1]
+    vim.api.nvim_buf_set_lines(0, row - 1, row, false, { "* " .. title })
+    orgmode.instance().capture:refile()
+    local path = root .. "/notes/" .. subject .. ".org"
+    vim.wait(5000, function()
+      return vim.fn.filereadable(path) == 1
+        and vim.tbl_contains(vim.fn.readfile(path), "* " .. title)
+    end)
+    vim.cmd("silent! %bwipeout!")
+  end
+  note("calculus", "limits")
+  note("math/algebra", "matrices")
+  note("calculus", "derivatives")
+  local function titles(subject)
+    local path = root .. "/notes/" .. subject .. ".org"
+    return vim.tbl_filter(function(line)
+      return vim.startswith(line, "* ")
+    end, vim.fn.filereadable(path) == 1 and vim.fn.readfile(path) or {})
+  end
+  T.eq("org: each subject has its file, asked every time", {
+    titles("calculus"),
+    titles("math/algebra"),
+  }, { { "* limits", "* derivatives" }, { "* matrices" } })
+  T.eq("org: the subjects complete", notes.complete("m"), { "math/algebra" })
+  answer = "  "
+  vim.b.org_capture_window_id = nil
+  notes.capture()
+  vim.wait(300)
+  T.eq("org: no subject, no capture", vim.b.org_capture_window_id, nil)
+end)
+
+T.case("backlinks", function()
+  local root = T.dir({
+    ["a.org"] = {
+      ":PROPERTIES:",
+      ":ID: of-the-file",
+      ":END:",
+      "#+title: a",
+      "* linked",
+      ":PROPERTIES:",
+      ":ID: of-the-heading",
+      ":END:",
+      "** child",
+      "* plain",
+    },
+    ["b.org"] = { "* alone" },
+  })
+  local links = require("dotfiles.org.links")
+  local searched, told
+  T.stub(require("dotfiles.org.folder"), "pick", function(source, opts)
+    searched = { source, opts.search, opts.glob }
+  end)
+  T.stub(vim, "notify", function(message)
+    told = message
+  end)
+  vim.cmd.edit(root .. "/a.org")
+  local function at(row)
+    vim.api.nvim_win_set_cursor(0, { row, 0 })
+    return links.id()
+  end
+  T.eq("org: the heading's ID, its parent's, else the file's", {
+    at(5),
+    at(9),
+    at(10),
+  }, { "of-the-heading", "of-the-heading", "of-the-file" })
+  at(5)
+  links.backlinks()
+  T.eq("org: ,lb greps the links to it", searched, { "grep", "id:of-the-heading", "*.org" })
+  searched = nil
+  vim.cmd.edit(root .. "/b.org")
+  links.backlinks()
+  T.eq("org: with no ID nothing is searched, and it says why", {
+    searched,
+    told and told:find(",ls", 1, true) ~= nil,
+  }, { nil, true })
+  vim.cmd("silent! %bwipeout!")
+end)
+
 T.case("names of the , keys", function()
   local named = {}
   T.stub(require("which-key"), "add", function(spec)
@@ -351,6 +451,8 @@ T.case("block jumps", function()
     return vim.api.nvim_win_get_cursor(0)[1]
   end
   vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  -- why: an earlier case's :normal leaves a count behind, which a jump without one reads
+  vim.cmd("normal! \27")
   org.jump_block(true)
   T.eq("org: ]k goes to the next block's begin line", row(), 2)
   org.jump_block(true)

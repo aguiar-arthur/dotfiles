@@ -37,7 +37,9 @@ HTML rendered), opens it in the browser and rebuilds it on save.
 
 marksman completes and follows links (`gd`, `grr`), also `[[wiki links]]`.
 
-rumdl lints as you type and formats on save only under a `.rumdl.toml` or `.markdownlint.*`.
+rumdl starts only under a `.rumdl.toml` or `.markdownlint.*` (`after/lsp/rumdl.lua`): there it
+lints as you type and formats on save; elsewhere a file opens with no warnings, and `<leader>lf`
+still formats it.
 
 An `OptionSet` autocmd re-applies `conceallevel` after `<leader>uc`, since render-markdown sets it
 on every redraw. mini.pairs leaves the backtick alone; the ftplugin's pair does not fire next to

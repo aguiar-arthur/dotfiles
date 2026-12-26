@@ -54,6 +54,15 @@ end
 
 local shfmt_editorconfig = file_matching(".editorconfig", "^%s*%[[^%]]*%f[%w]b?a?sh%f[%W]")
 
+M.markdown_markers = {
+  ".rumdl.toml",
+  "rumdl.toml",
+  ".markdownlint.json",
+  ".markdownlint.jsonc",
+  ".markdownlint.yaml",
+  ".markdownlint.yml",
+}
+
 local style_markers = {
   lua = any_file({ "stylua.toml", ".stylua.toml" }),
   sh = shfmt_editorconfig,
@@ -63,14 +72,7 @@ local style_markers = {
     any_file({ "ruff.toml", ".ruff.toml" }),
     file_matching("pyproject.toml", "^%s*%[tool%.ruff")
   ),
-  markdown = any_file({
-    ".rumdl.toml",
-    "rumdl.toml",
-    ".markdownlint.json",
-    ".markdownlint.jsonc",
-    ".markdownlint.yaml",
-    ".markdownlint.yml",
-  }),
+  markdown = any_file(M.markdown_markers),
   toml = any_file({ ".taplo.toml", "taplo.toml" }),
   clojure = either(
     any_file({ ".cljfmt.edn", "cljfmt.edn", ".cljfmt.clj", "cljfmt.clj" }),
