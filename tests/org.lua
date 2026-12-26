@@ -193,6 +193,10 @@ T.case("the agenda", function()
       "  DEADLINE: <2020-01-01 Wed>",
       "* TODO now",
       "  SCHEDULED: <" .. today .. ">",
+      "* DONE finished",
+      "  SCHEDULED: <" .. today .. ">",
+      "* DONE met",
+      "  DEADLINE: <" .. today .. ">",
     },
     ["notes/deep/a.org"] = { "* TODO noted" },
     ["archive/old.org"] = { "* TODO archived" },
@@ -216,6 +220,8 @@ T.case("the agenda", function()
       "blocked",
       "late",
       "now",
+      "finished",
+      "met",
       "noted",
       "archived",
       "slide",
@@ -225,7 +231,7 @@ T.case("the agenda", function()
       end
     end
   end
-  T.eq("org: the dashboard sorts tasks, without archive and slides", seen, {
+  T.eq("org: the dashboard sorts tasks, without done ones, archive and slides", seen, {
     late = "Today and overdue",
     now = "Today and overdue",
     chosen = "Next",
@@ -233,6 +239,73 @@ T.case("the agenda", function()
     loose = "Not planned",
     noted = "Not planned",
   })
+end)
+
+T.case("archiving", function()
+  local root = T.dir({ ["tasks.org"] = { "* TODO keep", "* DONE old" } })
+  T.stub(require("config.settings").org, "dir", root)
+  local archive = T.config("plugins/org.lua")[1].opts().org_archive_location
+  local orgmode = require("orgmode")
+  T.stub(require("orgmode.config").opts, "org_archive_location", archive)
+  vim.cmd.edit(root .. "/tasks.org")
+  orgmode.instance().files:load(true):wait(5000)
+  vim.api.nvim_win_set_cursor(0, { 2, 0 })
+  orgmode.action("org_mappings.archive")
+  local target = root .. "/archive/tasks.org"
+  local function archived()
+    return vim.fn.filereadable(target) == 1
+      and vim.tbl_contains(vim.fn.readfile(target), "* DONE old")
+  end
+  vim.wait(5000, archived)
+  T.eq("org: ,$ archives into archive/, as a .org file the pickers see", archived(), true)
+  local agenda = require("orgmode.files"):new({ paths = require("dotfiles.org.folder").agenda() })
+  agenda:load():wait(5000)
+  local listed = vim.tbl_map(function(file)
+    return vim.fs.basename(file.filename)
+  end, agenda:all())
+  T.eq("org: and out of the agenda", listed, { "tasks.org" })
+  vim.cmd("silent! %bwipeout!")
+end)
+
+T.case("names of the , keys", function()
+  local named = {}
+  T.stub(require("which-key"), "add", function(spec)
+    for _, item in ipairs(spec) do
+      named[item[1]:gsub("<localleader>", ",")] = true
+    end
+  end)
+  vim.cmd.edit(vim.fn.tempname() .. ".org")
+  local unnamed = {}
+  for _, map in ipairs(vim.api.nvim_buf_get_keymap(0, "n")) do
+    local prefix = map.lhs:match("^(,.).")
+    if prefix and prefix ~= ",d" and not named[prefix] then
+      unnamed[#unnamed + 1] = map.lhs
+    end
+  end
+  T.eq("org: every group of , keys has a name", unnamed, {})
+
+  local ui = vim.iter(T.config("plugins/ui.lua")):find(function(spec)
+    return spec[1] == "folke/which-key.nvim"
+  end)
+  local function label(lhs)
+    local entry = vim.iter(ui.opts.spec):find(function(item)
+      return item[1] == lhs
+    end)
+    return entry.group()
+  end
+  for filetype, want in pairs({
+    org = { "date type", "set tags" },
+    orgagenda = { "date type", "set tags" },
+    lua = { "debug", "tests" },
+  }) do
+    vim.cmd("enew!")
+    vim.bo.filetype = filetype
+    T.eq(
+      "org: the ,d and ,t labels in " .. filetype,
+      { label("<localleader>d"), label("<localleader>t") },
+      want
+    )
+  end
 end)
 
 T.case("the Org folder", function()

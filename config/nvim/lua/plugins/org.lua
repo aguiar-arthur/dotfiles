@@ -13,6 +13,11 @@ return {
     cmd = "Org",
     keys = {
       { "<leader>na", action("agenda.prompt"), desc = "Org agenda" },
+      {
+        "<leader>nd",
+        call("orgmode", "action", "agenda.open_by_key", "d"),
+        desc = "Org dashboard",
+      },
       { "<leader>nc", action("capture.prompt"), desc = "Org capture" },
       {
         "<leader>nf",
@@ -58,6 +63,10 @@ return {
         org_highlight_latex_and_related = "native",
         org_ellipsis = " ▾",
         org_log_into_drawer = "LOGBOOK",
+        org_archive_location = dir() .. "/archive/%s::",
+        org_agenda_skip_scheduled_if_done = true,
+        org_agenda_skip_deadline_if_done = true,
+        org_agenda_start_on_weekday = false,
         org_edit_src_filetype_map = {
           clj = "clojure",
           python3 = "python",
@@ -87,7 +96,7 @@ return {
             },
           },
         },
-        org_todo_keywords = { "TODO", "NEXT", "WAIT", "|", "DONE", "CANCELED" },
+        org_todo_keywords = { "TODO(t)", "NEXT(n)", "WAIT(w)", "|", "DONE(d)", "CANCELED(c)" },
         org_todo_keyword_faces = {
           NEXT = ":weight bold",
           WAIT = ":weight bold",
@@ -96,6 +105,11 @@ return {
         org_capture_templates = {
           t = { description = "Task", template = "* TODO %?\n  %u" },
           d = { description = "Task on a date", template = "* TODO %?\n  SCHEDULED: %^t" },
+          e = {
+            description = "Event",
+            template = "* %?\n  %^T",
+            target = dir() .. "/calendar.org",
+          },
           n = { description = "Note", template = "* %?\n  %u" },
           i = {
             description = "Idea",

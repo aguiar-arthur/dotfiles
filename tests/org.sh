@@ -14,6 +14,14 @@ test_org() {
   sleep 1
   keys y
   probe "C-c files it in inbox.org, created on the first capture" "(vim.fn.readfile(\"$T/org/inbox.org\")[1] or \"\")" '* TODO capture test' 15
+  send ":edit $T/org/inbox.org<CR>"
+  probe "the captured task opens" 'vim.fn.getline(1)' '* TODO capture test' 15
+  keys g g c i t
+  sleep 1
+  keys d
+  probe "cit then d marks it done in one go" 'vim.fn.getline(1)' '* DONE capture test' 15
+  keys Space n d
+  probe "<leader>nd opens the dashboard" 'vim.fn.search("^Not planned", "nw") > 0 and vim.bo.filetype' orgagenda 15
   stop_nvim
 }
 

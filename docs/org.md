@@ -10,13 +10,18 @@ agenda reads the globs of `settings.org.agenda` in `settings.org.dir` (`~/org`),
 slides stay out of it; a capture with no other target goes to `inbox.org` there, and the first
 capture asks to create a missing file.
 
-- Capture templates: `t` task, `d` task on a date, `n` note, `i` idea (`ideas.org`), `j` journal
-  (`journal.org`, by date), all in the Org folder.
-- `<leader>na` agenda, `<leader>nc` capture (orgmode's global keys are off; these call its
-  actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
-- `<leader>na` then `d` is the dashboard: today with what is overdue, NEXT, WAIT, and the TODOs with
-  no date.
-- State changes and notes go in a `LOGBOOK` drawer.
+- Capture templates: `t` task, `d` task on a date, `e` event (`calendar.org`), `n` note, `i` idea
+  (`ideas.org`), `j` journal (`journal.org`, by date), all in the Org folder.
+- `<leader>na` agenda, `<leader>nd` dashboard, `<leader>nc` capture (orgmode's global keys are off;
+  these call its actions), `<leader>nf` / `<leader>ng` find and grep the Org folder with Snacks.
+- The dashboard (also `<leader>na` then `d`): today with what is overdue, NEXT, WAIT, and the TODOs
+  with no date. The agenda hides done tasks from their date, and its week starts today.
+- State changes and notes go in a `LOGBOOK` drawer. The keywords have shortcuts, so `cit` opens a
+  menu of states.
+- Archiving moves a subtree to `archive/<file name>` in the Org folder: an `.org` file, so find and
+  grep see it, outside the agenda's globs.
+- which-key names orgmode's `,` groups (`dotfiles/org/init.lua`); the global `,d` / `,t` group
+  labels in `plugins/ui.lua` change with the file type.
 - Inside an Org file orgmode's keys use `,` as their prefix (`mappings.prefix`); `g?` lists them.
 - `]k` / `[k` go to the next / previous `#+begin_` line (`dotfiles/org/blocks.lua`, with a count, no
   wrap); orgmode moves only between headlines.
@@ -74,6 +79,11 @@ capture asks to create a missing file.
 - A venv whose path has a space is not used: sniprun splits the interpreter at spaces.
 - A `c++` block is colored as C: write `cpp`.
 - sniprun's errors only reach `~/Library/Caches/sniprun/sniprun.log`.
+- An `org.agenda` glob that reaches `archive/` brings archived tasks back.
+- A relative `org_archive_location` is relative to the file, which puts `notes/` archives inside the
+  agenda's globs: keep it absolute.
+- A buffer's which-key label loses to a global group of the same key when which-key has not loaded
+  yet: make the global label depend on the file type.
 - A second `org` parser on the runtime path (from nvim-treesitter) conflicts with orgmode's: keep
   `org` out of `settings.parsers`.
 - sniprun's build needs `cargo` when the plugin is installed; one installed without it has no

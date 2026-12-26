@@ -1,3 +1,5 @@
+require("dotfiles.org").name_keys()
+
 if vim.bo.buftype ~= "" then
   return
 end
