@@ -21,15 +21,17 @@ capture asks to create a missing file.
   inserts it. `,lb` lists the links to the ID of the headline at the cursor, else its parent's,
   else the file's (`dotfiles/org/links.lua`): a grep of the saved `.org` files, archive included.
 - The dashboard (also `<leader>na` then `d`): today with what is overdue, the next 7 days, NEXT,
-  WAIT, and the TODOs with no date. The agenda hides done tasks from their date, and its week starts
+  WAIT, the TODOs with no date, and the Inbox: the top headlines of `inbox.org` with no state, so
+  its match names every keyword. The agenda hides done tasks from their date, and its week starts
   today.
 - The agenda and captures open in a float (`dotfiles/org/window.lua`). Enter closes the agenda and
   opens the item in the window under it; `q` or `<Esc>` closes. Block icons are `icons.AGENDA`.
 - `<leader>ny` draws a year as a grid of months over the list of what is dated in it
   (`dotfiles/org/year.lua`): plain timestamps, ranges, SCHEDULED and DEADLINE of what is not done,
   with monthly and yearly repeats (`dotfiles/org/events.lua`, which follows the agenda's repeats).
-  Weekly and daily repeats are left out. `f` / `b` / `.` change the year, the footer names the day
-  at the cursor and `<CR>` opens it. There is one calendar: opening it again goes back to it.
+  Weekly and daily repeats are left out. The current year opens on today. `f` / `b` / `.` change
+  the year, the footer names the day at the cursor, and `<CR>` opens its event or, on an empty day,
+  captures one into `calendar.org`. There is one calendar: opening it again goes back to it.
 - Each category has a color, picked from its name among the theme's (`dotfiles/org/category.lua`):
   the agenda's category column (drawn on redraw, so it survives a re-render), and the year
   calendar's days and list, where the state and the tags are colored as in a file.

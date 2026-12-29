@@ -4,6 +4,10 @@ function M.dir()
   return vim.fn.expand(require("config.settings").org.dir)
 end
 
+function M.calendar()
+  return M.dir() .. "/calendar.org"
+end
+
 function M.agenda()
   return vim.tbl_map(function(glob)
     return M.dir() .. "/" .. glob

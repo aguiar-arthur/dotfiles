@@ -15,6 +15,7 @@ M.AGENDA = {
   next = "\u{F04B}",
   waiting = "\u{F017}",
   unplanned = "\u{F01C}",
+  inbox = "\u{F0E0}",
 }
 
 M.DEBUG = {

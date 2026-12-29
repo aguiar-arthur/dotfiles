@@ -1,6 +1,9 @@
 local M = {}
 
 local function fit(win)
+  if not vim.api.nvim_win_is_valid(win) then
+    return
+  end
   local lines = vim.api.nvim_buf_line_count(vim.api.nvim_win_get_buf(win))
   local height = math.min(math.max(lines + 1, 20), vim.o.lines - 6)
   local config = vim.api.nvim_win_get_config(win)
@@ -32,12 +35,17 @@ function M.open(name)
   local win = M.float(vim.fn.bufadd(name), title, 92, agenda and 32 or 16)
   vim.wo[0][0].cursorline = agenda
   if agenda then
-    -- why: orgmode draws into the window after this returns
-    vim.schedule(function()
-      if vim.api.nvim_win_is_valid(win) then
-        fit(win)
-      end
-    end)
+    -- why: orgmode draws the blocks after this returns, and again on every redraw
+    vim.api.nvim_buf_attach(vim.api.nvim_win_get_buf(win), false, {
+      on_lines = function()
+        if not vim.api.nvim_win_is_valid(win) then
+          return true
+        end
+        vim.schedule(function()
+          fit(win)
+        end)
+      end,
+    })
   end
 end
 

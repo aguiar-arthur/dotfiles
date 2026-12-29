@@ -105,7 +105,7 @@ return {
         },
         org_agenda_custom_commands = {
           d = {
-            description = "Dashboard: today, next, waiting, not planned",
+            description = "Dashboard: today, next, waiting, not planned, inbox",
             types = {
               {
                 type = "agenda",
@@ -135,6 +135,11 @@ return {
                 org_agenda_todo_ignore_scheduled = "all",
                 org_agenda_todo_ignore_deadlines = "all",
               },
+              {
+                type = "tags",
+                match = 'CATEGORY="inbox"+LEVEL=1/-TODO-NEXT-WAIT-DONE-CANCELED',
+                org_agenda_overriding_header = header(icons.inbox, "Inbox"),
+              },
             },
           },
         },
@@ -150,7 +155,7 @@ return {
           e = {
             description = "Event",
             template = "* %?\n  %^T",
-            target = dir() .. "/calendar.org",
+            target = require("dotfiles.org.folder").calendar(),
           },
           n = { description = "Note", template = "* %?\n  %u" },
           i = {

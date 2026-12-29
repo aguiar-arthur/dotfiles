@@ -201,6 +201,7 @@ T.case("the agenda", function()
       "* TODO soon",
       "  SCHEDULED: <" .. soon .. ">",
     },
+    ["inbox.org"] = { "* jotted", "** under it", "* TODO caught", "* DONE cleared" },
     ["notes/deep/a.org"] = { "* TODO noted" },
     ["archive/old.org"] = { "* TODO archived" },
     ["slides/deck.org"] = { "* TODO slide" },
@@ -211,10 +212,12 @@ T.case("the agenda", function()
   local files = require("orgmode.files"):new({ paths = require("dotfiles.org.folder").agenda() })
   files:load():wait(5000)
   T.stub(agenda, "files", files)
+  T.stub(vim.o, "lines", 60)
   agenda:open_by_key("d"):wait(5000)
   local section, seen = nil, {}
   for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
-    for _, title in ipairs({ "Today and overdue", "Next 7 days", "Next", "Waiting", "Not planned" }) do
+    local titles = { "Today and overdue", "Next 7 days", "Next", "Waiting", "Not planned", "Inbox" }
+    for _, title in ipairs(titles) do
       section = vim.endswith(line, "  " .. title) and title or section
     end
     for _, task in ipairs({
@@ -229,8 +232,12 @@ T.case("the agenda", function()
       "soon",
       "archived",
       "slide",
+      "jotted",
+      "under it",
+      "caught",
+      "cleared",
     }) do
-      if line:find("%u+ " .. task) then
+      if line:find("%u+ " .. task) or line:find("inbox:%s+" .. task) then
         seen[task] = section
       end
     end
@@ -243,8 +250,24 @@ T.case("the agenda", function()
     loose = "Not planned",
     noted = "Not planned",
     soon = "Next 7 days",
+    caught = "Not planned",
+    jotted = "Inbox",
   })
   T.eq("org: the agenda floats", vim.api.nvim_win_get_config(0).relative, "editor")
+  local function short()
+    return vim.api.nvim_buf_line_count(0) + 1 - vim.api.nvim_win_get_height(0)
+  end
+  local function fitted()
+    vim.wait(1000, function()
+      return short() == 0
+    end)
+    return short()
+  end
+  local opened = fitted()
+  vim.bo.modifiable = true
+  vim.api.nvim_buf_set_lines(0, -1, -1, false, { "late", "late", "late" })
+  vim.bo.modifiable = false
+  T.eq("org: as tall as its blocks, also those drawn later", { opened, fitted() }, { 0, 0 })
   vim.fn.search("TODO loose")
   require("dotfiles.org.window").open_item()
   T.eq("org: Enter closes the float and opens the item under it", {
@@ -368,14 +391,50 @@ T.case("the year calendar", function()
     vim.api.nvim_get_current_win() == calendar,
     vim.trim(vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]),
   }, { true, "2027" })
-  year.shift(1)
-  T.eq("org: the next year", vim.trim(vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]), "2028")
+  year.shift(0)
+  local col = vim.api.nvim_win_get_cursor(0)[2]
+  T.eq(
+    "org: this year opens on today",
+    vim.api.nvim_get_current_line():sub(col + 1, col + 2),
+    os.date("%e")
+  )
+  year.shift(2028 - tonumber(os.date("%Y")))
+  T.eq("org: another year", vim.trim(vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]), "2028")
   vim.fn.search("a: birthday")
   year.open_item()
   T.eq("org: Enter opens the event under the calendar", {
     vim.api.nvim_win_get_config(0).relative,
     vim.api.nvim_get_current_line(),
   }, { "", "* birthday <1990-04-12 +1y>" })
+
+  T.stub(require("config.settings").org, "dir", root)
+  T.stub(vim.fn, "confirm", function()
+    return 1
+  end)
+  year.open(2027)
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  vim.fn.search([[\<10\>]])
+  vim.b.org_capture_window_id = nil
+  year.open_item()
+  vim.wait(5000, function()
+    return vim.b.org_capture_window_id ~= nil
+  end)
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  vim.api.nvim_buf_set_lines(0, row - 1, row, false, { "* dentist" })
+  orgmode.instance().capture:refile()
+  local path = root .. "/calendar.org"
+  local function saved()
+    return vim.fn.filereadable(path) == 1 and vim.fn.readfile(path) or {}
+  end
+  vim.wait(5000, function()
+    return #saved() > 0
+  end)
+  T.eq("org: Enter on an empty day captures an event on it", {
+    vim.tbl_contains(saved(), "* dentist"),
+    vim.iter(saved()):any(function(line)
+      return vim.trim(line) == "<2027-01-10 Sun>"
+    end),
+  }, { true, true })
   vim.cmd("silent! %bwipeout!")
 end)
 

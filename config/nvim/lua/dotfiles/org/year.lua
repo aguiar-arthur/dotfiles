@@ -1,5 +1,6 @@
 local category = require("dotfiles.org.category")
 local events = require("dotfiles.org.events")
+local folder = require("dotfiles.org.folder")
 local window = require("dotfiles.org.window")
 
 local M = {}
@@ -72,9 +73,8 @@ local function month_block(year, month, by_day, today)
         if group then
           block.marks[#block.marks + 1] = { row = row, col = col, width = 2, group = group }
         end
-        if by_day[key] then
-          block.days[#block.days + 1] = { row = row, col = col, events = by_day[key] }
-        end
+        block.days[#block.days + 1] =
+          { row = row, col = col, month = month, day = day, events = by_day[key], key = key }
       end
     end
     block.rows[week + 3] = table.concat(cells, " ")
@@ -82,7 +82,7 @@ local function month_block(year, month, by_day, today)
   return block
 end
 
-local function put_months(view, blocks)
+local function put_months(view, blocks, today)
   for row = 1, #blocks[1].rows do
     local text = " "
     for _, block in ipairs(blocks) do
@@ -94,8 +94,11 @@ local function put_months(view, blocks)
       end
       for _, day in ipairs(block.days) do
         if day.row == row then
-          local at = { line = #view.lines + 1, col = #text + day.col, events = day.events }
+          local at = vim.tbl_extend("force", day, { line = #view.lines + 1, col = #text + day.col })
           view.days[#view.days + 1] = at
+          if day.key == today then
+            view.today = at
+          end
         end
       end
       text = text .. block.rows[row] .. (" "):rep(GAP)
@@ -137,7 +140,10 @@ function M.layout(year, dated, width, today)
   end
   put(view, { { " " .. year, "OrgYearTitle" } })
   put(view, {
-    { " f next · b previous · . now · Enter opens · weekly routines left out", "OrgYearWeek" },
+    {
+      " f next · b previous · . now · Enter opens or adds · weekly routines left out",
+      "OrgYearWeek",
+    },
   })
 
   local columns = math.max(1, math.min(4, math.floor((width + GAP) / (MONTH_WIDTH + GAP))))
@@ -147,7 +153,7 @@ function M.layout(year, dated, width, today)
       blocks[#blocks + 1] = month_block(year, month, by_day, today)
     end
     put(view, {})
-    put_months(view, blocks)
+    put_months(view, blocks, today)
   end
 
   local month
@@ -170,12 +176,13 @@ local state
 
 local function at_cursor()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-  if state.items[row] then
-    return { state.items[row] }
+  local item = state.items[row]
+  if item then
+    return { month = item.month, day = item.day, events = { item } }
   end
   for _, day in ipairs(state.days) do
     if day.line == row and col >= day.col and col < day.col + 2 then
-      return day.events
+      return day
     end
   end
 end
@@ -184,14 +191,15 @@ local function footer()
   if vim.api.nvim_win_get_config(0).relative == "" then
     return
   end
-  local found = at_cursor()
+  local at = at_cursor()
   local text = ""
-  if found then
+  if at then
     local names = vim.tbl_map(function(event)
       return event.category .. ": " .. event.title
-    end, found)
-    local date = os.date("%b", time(state.year, found[1].month, 1))
-    text = (" %d %s · %s "):format(found[1].day, date, table.concat(names, ", "))
+    end, at.events or {})
+    local what = at.events and table.concat(names, ", ") or "Enter adds an event"
+    local month = os.date("%b", time(state.year, at.month, 1))
+    text = (" %d %s · %s "):format(at.day, month, what)
   end
   vim.api.nvim_win_set_config(0, { footer = text, footer_pos = "center" })
 end
@@ -213,6 +221,9 @@ local function draw(year)
     end
   end
   vim.api.nvim_win_set_cursor(0, { 1, 0 })
+  if state.today then
+    vim.api.nvim_win_set_cursor(0, { state.today.line, state.today.col })
+  end
   footer()
 end
 
@@ -241,11 +252,26 @@ function M.shift(by)
   draw(by == 0 and tonumber(os.date("%Y")) or state.year + by)
 end
 
+local function add_event(when)
+  local template = require("orgmode.capture.template"):new({
+    description = "Event",
+    template = "* %?\n  " .. os.date("<%Y-%m-%d %a>", when),
+    target = folder.calendar(),
+  })
+  require("orgmode").instance().capture:open_template(template)
+end
+
 function M.open_item()
-  local found = at_cursor()
-  if found then
-    window.goto_headline(found[1].headline)
+  local at = at_cursor()
+  if not at then
+    return
   end
+  if at.events then
+    window.goto_headline(at.events[1].headline)
+    return
+  end
+  vim.api.nvim_win_close(0, true)
+  add_event(time(state.year, at.month, at.day))
 end
 
 return M
