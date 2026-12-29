@@ -1,5 +1,7 @@
 test_org() {
   rm -rf "$T/org"
+  mkdir -p "$T/org"
+  printf '* TODO open me\n' >"$T/org/later.org"
   printf 'require("config.settings").org.dir = "%s"\n' "$T/org" >"$T/org.lua"
   start_nvim "$PROJ" start.txt
   send ":luafile $T/org.lua<CR>"
@@ -21,7 +23,16 @@ test_org() {
   keys d
   probe "cit then d marks it done in one go" 'vim.fn.getline(1)' '* DONE capture test' 15
   keys Space n d
-  probe "<leader>nd opens the dashboard" 'vim.fn.search("^Not planned", "nw") > 0 and vim.bo.filetype' orgagenda 15
+  probe "<leader>nd opens the dashboard" 'vim.fn.search("Not planned$", "nw") > 0 and vim.bo.filetype' orgagenda 15
+  probe "in a floating window" 'vim.api.nvim_win_get_config(0).relative' editor
+  send ":call search('open me')<CR>"
+  probe "the dashboard lists the task" 'vim.api.nvim_get_current_line():find("open me") and 1 or 0' 1 15
+  keys Enter
+  probe "Enter opens the item in the window under it" 'vim.api.nvim_win_get_config(0).relative == "" and vim.api.nvim_get_current_line()' '* TODO open me' 15
+  keys Space n d
+  sleep 1
+  keys Escape
+  probe "Esc closes the dashboard" 'vim.bo.filetype' org 15
   send ":edit $T/org/inbox.org<CR>"
   keys Space n s
   sleep 1

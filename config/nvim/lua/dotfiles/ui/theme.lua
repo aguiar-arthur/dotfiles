@@ -131,6 +131,10 @@ local function org(colors)
     ["@org.agenda.scheduled_past"] = { fg = colors.orange },
     ["@org.agenda.deadline"] = { fg = colors.red },
     ["@org.agenda.today"] = { fg = colors.pink, bold = true },
+    ["@org.agenda.header"] = { fg = colors.purple, bold = true },
+    ["@org.agenda.separator"] = { fg = colors.selection },
+    ["@org.agenda.weekend"] = { fg = colors.comment },
+    ["@org.agenda.time_grid"] = { fg = colors.comment },
   }
 end
 

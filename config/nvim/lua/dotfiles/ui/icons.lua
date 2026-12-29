@@ -9,6 +9,14 @@ M.SEVERITY = {
   [vim.diagnostic.severity.HINT] = "⚑",
 }
 
+M.AGENDA = {
+  today = "\u{F073}",
+  upcoming = "\u{F271}",
+  next = "\u{F04B}",
+  waiting = "\u{F017}",
+  unplanned = "\u{F01C}",
+}
+
 M.DEBUG = {
   DapBreakpoint = { text = "●", texthl = "DiagnosticError" },
   DapBreakpointCondition = { text = "◆", texthl = "DiagnosticWarn" },

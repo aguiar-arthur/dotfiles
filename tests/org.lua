@@ -184,6 +184,7 @@ end)
 
 T.case("the agenda", function()
   local today = os.date("%Y-%m-%d")
+  local soon = os.date("%Y-%m-%d", os.time() + 3 * 24 * 60 * 60)
   local root = T.dir({
     ["tasks.org"] = {
       "* TODO loose",
@@ -197,6 +198,8 @@ T.case("the agenda", function()
       "  SCHEDULED: <" .. today .. ">",
       "* DONE met",
       "  DEADLINE: <" .. today .. ">",
+      "* TODO soon",
+      "  SCHEDULED: <" .. soon .. ">",
     },
     ["notes/deep/a.org"] = { "* TODO noted" },
     ["archive/old.org"] = { "* TODO archived" },
@@ -211,8 +214,8 @@ T.case("the agenda", function()
   agenda:open_by_key("d"):wait(5000)
   local section, seen = nil, {}
   for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
-    for _, title in ipairs({ "Today and overdue", "Next", "Waiting", "Not planned" }) do
-      section = vim.startswith(line, title) and title or section
+    for _, title in ipairs({ "Today and overdue", "Next 7 days", "Next", "Waiting", "Not planned" }) do
+      section = vim.endswith(line, "  " .. title) and title or section
     end
     for _, task in ipairs({
       "loose",
@@ -223,6 +226,7 @@ T.case("the agenda", function()
       "finished",
       "met",
       "noted",
+      "soon",
       "archived",
       "slide",
     }) do
@@ -238,7 +242,17 @@ T.case("the agenda", function()
     blocked = "Waiting",
     loose = "Not planned",
     noted = "Not planned",
+    soon = "Next 7 days",
   })
+  T.eq("org: the agenda floats", vim.api.nvim_win_get_config(0).relative, "editor")
+  vim.fn.search("TODO loose")
+  require("dotfiles.org.window").open_item()
+  T.eq("org: Enter closes the float and opens the item under it", {
+    vim.api.nvim_win_get_config(0).relative,
+    vim.fs.basename(vim.api.nvim_buf_get_name(0)),
+    vim.api.nvim_get_current_line(),
+  }, { "", "tasks.org", "* TODO loose" })
+  vim.cmd("silent! %bwipeout!")
 end)
 
 T.case("archiving", function()

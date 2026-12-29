@@ -199,8 +199,9 @@ any other `.md` file opens with no warnings.
 Notes and tasks are `.org` files in `~/org` (change it with `org.dir` in
 [`local.lua`](#per-machine-settings)), handled by nvim-orgmode. `Space n c` captures a TODO into
 `~/org/inbox.org` (`e` instead of `t` puts an event in `calendar.org`), `Space n d` shows today,
-NEXT, WAIT and TODOs with no date, `Space n a` opens the other agenda views, and `Space n f` /
-`Space n g` find and search the files. In an Org file `,` starts orgmode's keys (`,t` tags, `,r`
+the next 7 days, NEXT, WAIT and TODOs with no date, `Space n a` opens the other agenda views, and
+`Space n f` / `Space n g` find and search the files. The agenda floats: `Enter` opens an item,
+`q` or `Esc` closes it. In an Org file `,` starts orgmode's keys (`,t` tags, `,r`
 refile, `,$` archive into `~/org/archive/`, `cit` picks a task's state) and `g?` lists them all.
 
 `Space n s` writes a note on a subject: it asks which one (`Tab` completes) and adds a headline to

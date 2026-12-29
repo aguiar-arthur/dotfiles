@@ -11,6 +11,7 @@ Upstream offers, downstream consumes; a change upstream may break downstream.
 |---|---|---|---|
 | Core | all | `settings.lua` keys (servers, tools, parsers, org, spell), `<leader>` / `,` split; `dotfiles.call`, which plugin specs use for a key or hook that loads its module when it runs | `tests/files.lua`, `install.lua`, `core.lua` |
 | Core | Workspace, Code | `icons.lua` (diagnostic and breakpoint signs, completion kinds), `theme.lua` colors (git status, floats) | `tests/look.lua` |
+| Core | Org | `icons.AGENDA` heads the dashboard's blocks; `winborder` draws the border of the agenda's float | `tests/org.lua` |
 | Core | Org, Prose | `theme.lua` sets Org's, sniprun's and the formulas' groups and draws the formulas again on a new theme; `palette.get()` colors the Markdown preview | `tests/look.lua` |
 | Core | Install | delta's diff colors in `config/git/config` are Neovim's in Dracula | `tests/look.lua` |
 | Core | Org | `org` in `toggles.prose` (spelling, conceal); treesitter highlighting (`<leader>uT`) is Org's only highlighting | full: `test_org` |

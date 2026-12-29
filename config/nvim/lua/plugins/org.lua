@@ -32,6 +32,12 @@ return {
         desc = "Clear the formula cache",
       },
       {
+        "<CR>",
+        call("dotfiles.org.window", "open_item"),
+        ft = "orgagenda",
+        desc = "Open the item",
+      },
+      {
         "]k",
         call("dotfiles.org.blocks", "jump_block", true),
         mode = { "n", "x", "o" },
@@ -62,7 +68,14 @@ return {
       require("dotfiles.org").setup_math()
     end,
     opts = function()
+      local icons = require("dotfiles.ui.icons").AGENDA
+      local function header(icon, text)
+        return icon .. "  " .. text
+      end
       return {
+        win_split_mode = call("dotfiles.org.window", "open"),
+        win_border = "rounded",
+        org_agenda_block_separator = "─",
         org_agenda_files = require("dotfiles.org.folder").agenda(),
         org_default_notes_file = dir() .. "/inbox.org",
         org_startup_indented = true,
@@ -89,15 +102,29 @@ return {
             types = {
               {
                 type = "agenda",
-                org_agenda_overriding_header = "Today and overdue",
+                org_agenda_overriding_header = header(icons.today, "Today and overdue"),
                 org_agenda_span = "day",
               },
-              { type = "tags_todo", match = "/NEXT", org_agenda_overriding_header = "Next" },
-              { type = "tags_todo", match = "/WAIT", org_agenda_overriding_header = "Waiting" },
+              {
+                type = "agenda",
+                org_agenda_overriding_header = header(icons.upcoming, "Next 7 days"),
+                org_agenda_span = 7,
+                org_agenda_start_day = "+1d",
+              },
+              {
+                type = "tags_todo",
+                match = "/NEXT",
+                org_agenda_overriding_header = header(icons.next, "Next"),
+              },
+              {
+                type = "tags_todo",
+                match = "/WAIT",
+                org_agenda_overriding_header = header(icons.waiting, "Waiting"),
+              },
               {
                 type = "tags_todo",
                 match = "/TODO",
-                org_agenda_overriding_header = "Not planned",
+                org_agenda_overriding_header = header(icons.unplanned, "Not planned"),
                 org_agenda_todo_ignore_scheduled = "all",
                 org_agenda_todo_ignore_deadlines = "all",
               },
@@ -134,6 +161,11 @@ return {
         mappings = {
           prefix = "<LocalLeader>",
           global = { org_agenda = false, org_capture = false },
+          agenda = {
+            org_agenda_switch_to = false,
+            org_agenda_goto = false,
+            org_agenda_quit = { "q", "<Esc>" },
+          },
         },
       }
     end,

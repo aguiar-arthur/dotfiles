@@ -20,8 +20,11 @@ capture asks to create a missing file.
 - Links to a headline go by ID: `,ls` stores one, giving the headline an `ID` property, and `,li`
   inserts it. `,lb` lists the links to the ID of the headline at the cursor, else its parent's,
   else the file's (`dotfiles/org/links.lua`): a grep of the saved `.org` files, archive included.
-- The dashboard (also `<leader>na` then `d`): today with what is overdue, NEXT, WAIT, and the TODOs
-  with no date. The agenda hides done tasks from their date, and its week starts today.
+- The dashboard (also `<leader>na` then `d`): today with what is overdue, the next 7 days, NEXT,
+  WAIT, and the TODOs with no date. The agenda hides done tasks from their date, and its week starts
+  today.
+- The agenda and captures open in a float (`dotfiles/org/window.lua`). Enter closes the agenda and
+  opens the item in the window under it; `q` or `<Esc>` closes. Block icons are `icons.AGENDA`.
 - State changes and notes go in a `LOGBOOK` drawer. The keywords have shortcuts, so `cit` opens a
   menu of states.
 - Archiving moves a subtree to `archive/<file name>` in the Org folder: an `.org` file, so find and
@@ -89,6 +92,8 @@ capture asks to create a missing file.
 - orgmode keeps the answer to a `%^{…}` prompt in a capture template's `target` and never asks
   again: a target that changes per capture needs a new template each time.
 - `id:` links are looked up in the agenda's files: one to an archived headline does not open.
+- orgmode's keys that open an agenda item (`<CR>`, `<Tab>`) work inside the agenda's window or
+  split it, which a float cannot: they stay off, and `<CR>` is ours.
 - A relative `org_archive_location` is relative to the file, which puts `notes/` archives inside the
   agenda's globs: keep it absolute.
 - A buffer's which-key label loses to a global group of the same key when which-key has not loaded
@@ -108,9 +113,9 @@ capture asks to create a missing file.
 ## Checks
 
 `tests/org.lua` (the block under the cursor, what `,be` sends, what `,bw` writes, block languages,
-pictures, the dashboard, a missing folder, subject notes, backlinks), `tests/install.lua` (the
-`org` step runs); full: `test_org` and `test_org_run` in `tests/org.sh`. The plugin's own tests run
-in its repository; none here covers a presentation.
+pictures, the dashboard and its float, a missing folder, subject notes, backlinks),
+`tests/install.lua` (the `org` step runs); full: `test_org` and `test_org_run` in `tests/org.sh`.
+The plugin's own tests run in its repository; none here covers a presentation.
 
 ## Changing it
 
