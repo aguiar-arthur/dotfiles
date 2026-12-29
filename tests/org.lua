@@ -255,6 +255,164 @@ T.case("the agenda", function()
   vim.cmd("silent! %bwipeout!")
 end)
 
+local function loaded(paths)
+  local files = require("orgmode.files"):new({ paths = paths })
+  files:load():wait(5000)
+  return files
+end
+
+T.case("what is dated in a year", function()
+  local root = T.dir({
+    ["a.org"] = {
+      "* birthday <1990-04-12 +1y>",
+      "* gym <2027-01-04 07:00 +1w>",
+      "* trip <2027-01-30>--<2027-02-01>",
+      "* typo <2027-06-10 +0y>",
+      "* rent",
+      "  <2027-11-05 +1m>",
+      "* TODO paper :uni:",
+      "  DEADLINE: <2027-03-15>",
+      "* DONE sent",
+      "  SCHEDULED: <2027-03-16>",
+      "* later",
+      "  <2028-05-01 +1y>",
+    },
+    ["archive/old.org"] = { "* old <2027-06-01>" },
+  })
+  local files = loaded({ root .. "/*.org" })
+  local found = require("dotfiles.org.events").of(2027, files:all())
+  T.eq(
+    "org: a year has yearly and monthly repeats and ranges, no weekly or done ones",
+    vim.tbl_map(function(event)
+      return event.key .. " " .. event.title
+    end, found),
+    {
+      "2027-01-30 trip",
+      "2027-01-31 trip",
+      "2027-02-01 trip",
+      "2027-03-15 paper",
+      "2027-04-12 birthday",
+      "2027-06-10 typo",
+      "2027-11-05 rent",
+      "2027-12-05 rent",
+    }
+  )
+end)
+
+local function dated(month, day, fields)
+  return vim.tbl_extend("force", {
+    key = ("2027-%02d-%02d"):format(month, day),
+    month = month,
+    day = day,
+    category = "a",
+    title = "x",
+    tags = {},
+  }, fields or {})
+end
+
+local function marked(view, group)
+  local found = {}
+  for _, mark in ipairs(view.marks) do
+    local line, from, to, name = unpack(mark)
+    if name == group then
+      found[#found + 1] = view.lines[line + 1]:sub(from + 1, to)
+    end
+  end
+  return vim.tbl_map(vim.trim, found)
+end
+
+T.case("the year's drawing", function()
+  local year = require("dotfiles.org.year")
+  local category = require("dotfiles.org.category")
+  local view = year.layout(2027, {
+    dated(3, 15, { todo = "TODO", tags = { "uni" }, deadline = true }),
+    dated(4, 12, { title = "birthday" }),
+  }, 90, "2027-04-13")
+  T.eq("org: the grid marks today", marked(view, "OrgYearToday"), { "13" })
+  T.eq("org: and a deadline apart from events", marked(view, "OrgYearDeadline"), { "15" })
+  T.eq(
+    "org: and each event's day in its category's color",
+    marked(view, category.group("a", "OrgCategoryDay")),
+    { "12" }
+  )
+  T.eq("org: the list colors the state and the tags, as a file does", {
+    marked(view, "@org.keyword.todo"),
+    marked(view, "@org.tag"),
+  }, { { "TODO" }, { ":uni:" } })
+  T.eq("org: and lists them by month", vim.tbl_contains(view.lines, "   12 Mon  a: birthday"), true)
+  T.eq("org: a narrow window stacks the months", #year.layout(2027, {}, 30, "").lines > 80, true)
+
+  local locale = os.setlocale(nil, "time")
+  if os.setlocale("pt_BR.UTF-8", "time") then
+    local titles = year.layout(2027, {}, 90, "").lines[4]
+    os.setlocale(locale, "time")
+    T.eq(
+      "org: a month name with an accent keeps the columns",
+      vim.api.nvim_strwidth(titles:match("^(.-)abril") or ""),
+      77
+    )
+  end
+end)
+
+T.case("the year calendar", function()
+  local root = T.dir({ ["a.org"] = { "* birthday <1990-04-12 +1y>" } })
+  local orgmode = require("orgmode")
+  T.stub(orgmode.instance(), "files", loaded({ root .. "/*.org" }))
+  local year = require("dotfiles.org.year")
+  year.open(2027)
+  local calendar = vim.api.nvim_get_current_win()
+  T.eq("org: the calendar floats", vim.api.nvim_win_get_config(0).relative, "editor")
+  vim.cmd("wincmd p")
+  year.open(2028)
+  T.eq("org: opening it again goes back to the one open", {
+    vim.api.nvim_get_current_win() == calendar,
+    vim.trim(vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]),
+  }, { true, "2027" })
+  year.shift(1)
+  T.eq("org: the next year", vim.trim(vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]), "2028")
+  vim.fn.search("a: birthday")
+  year.open_item()
+  T.eq("org: Enter opens the event under the calendar", {
+    vim.api.nvim_win_get_config(0).relative,
+    vim.api.nvim_get_current_line(),
+  }, { "", "* birthday <1990-04-12 +1y>" })
+  vim.cmd("silent! %bwipeout!")
+end)
+
+T.case("category colors", function()
+  local category = require("dotfiles.org.category")
+  T.eq("org: a category keeps its color", category.group("niver"), category.group("niver"))
+  T.eq("org: and others differ", category.group("niver") ~= category.group("tasks"), true)
+  T.eq("org: every color exists", {
+    vim.fn.hlexists(category.group("niver")),
+    vim.fn.hlexists(category.group("tasks", "OrgCategoryDay")),
+  }, { 1, 1 })
+  local line = "  niver:       Ana"
+  local from, to, name = category.span(line)
+  T.eq("org: the agenda's category column", { line:sub(from + 1, to), name }, { "niver", "niver" })
+  T.eq("org: a day or a header has none", {
+    category.span("Monday     28 December 2026"),
+    category.span("  Next 7 days"),
+  }, {})
+
+  category.setup()
+  T.stub(vim.o, "termguicolors", true)
+  vim.cmd("enew!")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { line })
+  local function color(col)
+    vim.cmd("redraw!")
+    local at = vim.fn.screenpos(0, 1, col)
+    return vim.fn.screenattr(at.row, at.col)
+  end
+  local plain = color(from + 1)
+  vim.bo.filetype = "orgagenda"
+  T.eq("org: the agenda paints the category, and only it", {
+    color(from + 1) ~= plain,
+    color(#line) == plain,
+  }, { true, true })
+  vim.cmd("silent! %bwipeout!")
+end)
+
 T.case("archiving", function()
   local root = T.dir({ ["tasks.org"] = { "* TODO keep", "* DONE old" } })
   T.stub(require("config.settings").org, "dir", root)
@@ -306,7 +464,7 @@ T.case("a note on a subject", function()
     local row = vim.api.nvim_win_get_cursor(0)[1]
     vim.api.nvim_buf_set_lines(0, row - 1, row, false, { "* " .. title })
     orgmode.instance().capture:refile()
-    local path = root .. "/notes/" .. subject .. ".org"
+    local path = root .. "/notes/" .. subject:gsub("%.org$", "") .. ".org"
     vim.wait(5000, function()
       return vim.fn.filereadable(path) == 1
         and vim.tbl_contains(vim.fn.readfile(path), "* " .. title)
@@ -316,6 +474,7 @@ T.case("a note on a subject", function()
   note("calculus", "limits")
   note("math/algebra", "matrices")
   note("calculus", "derivatives")
+  note("calculus.org", "integrals")
   local function titles(subject)
     local path = root .. "/notes/" .. subject .. ".org"
     return vim.tbl_filter(function(line)
@@ -325,7 +484,7 @@ T.case("a note on a subject", function()
   T.eq("org: each subject has its file, asked every time", {
     titles("calculus"),
     titles("math/algebra"),
-  }, { { "* limits", "* derivatives" }, { "* matrices" } })
+  }, { { "* limits", "* derivatives", "* integrals" }, { "* matrices" } })
   T.eq("org: the subjects complete", notes.complete("m"), { "math/algebra" })
   answer = "  "
   vim.b.org_capture_window_id = nil
@@ -514,7 +673,7 @@ T.case("LaTeX header lines of an Org file", function()
   local packages, rest = require("dotfiles.org.math").split(buf)
   T.eq("org: packages of the header lines", packages, { "physics", "siunitx", "fontenc" })
   T.eq("org: other header lines", rest, { "\\newcommand{\\R}{\\mathbb{R}}" })
-  require("dotfiles.org").setup_math()
+  require("dotfiles.org.math").setup()
   T.eq("org: Snacks reads the packages", Snacks.image.doc.get_packages(buf), packages)
   T.eq("org: Snacks reads the rest", Snacks.image.doc.get_header(buf), "\n" .. rest[1])
 end)
@@ -530,7 +689,7 @@ T.case("LaTeX header commands that need a package", function()
 end)
 
 T.case("a presentation draws its own formulas", function()
-  require("dotfiles.org").setup_math()
+  require("dotfiles.org.math").setup()
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].filetype = "org"
   Snacks.image.doc._attach(buf)
@@ -538,7 +697,7 @@ T.case("a presentation draws its own formulas", function()
 end)
 
 T.case("a diagram looks like the text, not like a formula", function()
-  require("dotfiles.org").setup_math()
+  require("dotfiles.org.math").setup()
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].filetype = "org"
   local function document(content)

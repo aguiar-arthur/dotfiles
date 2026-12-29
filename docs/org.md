@@ -25,11 +25,19 @@ capture asks to create a missing file.
   today.
 - The agenda and captures open in a float (`dotfiles/org/window.lua`). Enter closes the agenda and
   opens the item in the window under it; `q` or `<Esc>` closes. Block icons are `icons.AGENDA`.
+- `<leader>ny` draws a year as a grid of months over the list of what is dated in it
+  (`dotfiles/org/year.lua`): plain timestamps, ranges, SCHEDULED and DEADLINE of what is not done,
+  with monthly and yearly repeats (`dotfiles/org/events.lua`, which follows the agenda's repeats).
+  Weekly and daily repeats are left out. `f` / `b` / `.` change the year, the footer names the day
+  at the cursor and `<CR>` opens it. There is one calendar: opening it again goes back to it.
+- Each category has a color, picked from its name among the theme's (`dotfiles/org/category.lua`):
+  the agenda's category column (drawn on redraw, so it survives a re-render), and the year
+  calendar's days and list, where the state and the tags are colored as in a file.
 - State changes and notes go in a `LOGBOOK` drawer. The keywords have shortcuts, so `cit` opens a
   menu of states.
 - Archiving moves a subtree to `archive/<file name>` in the Org folder: an `.org` file, so find and
   grep see it, outside the agenda's globs.
-- which-key names orgmode's `,` groups (`dotfiles/org/init.lua`); the global `,d` / `,t` group
+- which-key names orgmode's `,` groups (`dotfiles/org/keys.lua`); the global `,d` / `,t` group
   labels in `plugins/ui.lua` change with the file type.
 - Inside an Org file orgmode's keys use `,` as their prefix (`mappings.prefix`); `g?` lists them.
 - `]k` / `[k` go to the next / previous `#+begin_` line (`dotfiles/org/blocks.lua`, with a count, no
@@ -92,6 +100,8 @@ capture asks to create a missing file.
 - orgmode keeps the answer to a `%^{…}` prompt in a capture template's `target` and never asks
   again: a target that changes per capture needs a new template each time.
 - `id:` links are looked up in the agenda's files: one to an archived headline does not open.
+- A repeat of zero (`+0y`) never moves: whatever steps through repeats must stop on it. orgmode's
+  own agenda does not.
 - orgmode's keys that open an agenda item (`<CR>`, `<Tab>`) work inside the agenda's window or
   split it, which a float cannot: they stay off, and `<CR>` is ours.
 - A relative `org_archive_location` is relative to the file, which puts `notes/` archives inside the
@@ -113,9 +123,9 @@ capture asks to create a missing file.
 ## Checks
 
 `tests/org.lua` (the block under the cursor, what `,be` sends, what `,bw` writes, block languages,
-pictures, the dashboard and its float, a missing folder, subject notes, backlinks),
-`tests/install.lua` (the `org` step runs); full: `test_org` and `test_org_run` in `tests/org.sh`.
-The plugin's own tests run in its repository; none here covers a presentation.
+pictures, the dashboard and its float, the year calendar, a missing folder, subject notes,
+backlinks), `tests/install.lua` (the `org` step runs); full: `test_org` and `test_org_run` in
+`tests/org.sh`. The plugin's own tests run in its repository; none here covers a presentation.
 
 ## Changing it
 

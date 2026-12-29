@@ -102,6 +102,12 @@ function M.setup()
   end
 end
 
+function M.clear()
+  local removed = M.clear_cache()
+  vim.api.nvim_exec_autocmds("BufWritePost", { buffer = 0 })
+  vim.notify(("Cleared %d formula files"):format(removed), vim.log.levels.INFO)
+end
+
 function M.clear_cache(dir)
   dir = dir or Snacks.image.config.cache
   local removed = 0

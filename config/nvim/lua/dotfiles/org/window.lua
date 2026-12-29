@@ -9,22 +9,28 @@ local function fit(win)
   vim.api.nvim_win_set_config(win, config)
 end
 
-function M.open(name)
-  local agenda = name == "orgagenda"
-  local width = math.min(92, vim.o.columns - 6)
-  local height = math.min(agenda and 32 or 16, vim.o.lines - 6)
-  local win = vim.api.nvim_open_win(vim.fn.bufadd(name), true, {
+function M.float(buf, title, width, height)
+  width = math.min(width, vim.o.columns - 6)
+  height = math.min(height, vim.o.lines - 6)
+  local win = vim.api.nvim_open_win(buf, true, {
     relative = "editor",
     width = width,
     height = height,
-    row = math.floor((vim.o.lines - height) / 2) - 1,
+    row = math.max(0, math.floor((vim.o.lines - height) / 2) - 1),
     col = math.floor((vim.o.columns - width) / 2),
     style = "minimal",
-    title = agenda and " Agenda " or " Capture ",
+    title = title,
     title_pos = "center",
   })
-  vim.wo[0][0].cursorline = agenda
   vim.wo[0][0].foldcolumn = "1"
+  return win
+end
+
+function M.open(name)
+  local agenda = name == "orgagenda"
+  local title = agenda and " Agenda " or " Capture "
+  local win = M.float(vim.fn.bufadd(name), title, 92, agenda and 32 or 16)
+  vim.wo[0][0].cursorline = agenda
   if agenda then
     -- why: orgmode draws into the window after this returns
     vim.schedule(function()
@@ -35,14 +41,17 @@ function M.open(name)
   end
 end
 
--- why: orgmode opens an item in the agenda's own window, or splits it, which a float cannot
-function M.open_item()
-  local headline = require("orgmode").instance().agenda:_get_headline()
-  if not headline then
-    return
-  end
+function M.goto_headline(headline)
   vim.api.nvim_win_close(0, true)
   require("orgmode.utils").goto_headline(headline)
+end
+
+-- why: orgmode opens an item in the agenda's own window, or splits it, which a float cannot
+function M.open_item()
+  local headline = require("orgmode").instance().agenda:get_headline_at_cursor()
+  if headline then
+    M.goto_headline(headline)
+  end
 end
 
 return M

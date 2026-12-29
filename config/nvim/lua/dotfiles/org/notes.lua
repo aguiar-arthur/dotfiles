@@ -20,7 +20,7 @@ function M.capture()
     prompt = "Subject: ",
     completion = "customlist,v:lua.require'dotfiles.org.notes'.complete",
   }, function(subject)
-    subject = vim.trim(subject or "")
+    subject = (vim.trim(subject or ""):gsub("%.org$", ""):gsub("/+$", ""))
     if subject == "" then
       return
     end

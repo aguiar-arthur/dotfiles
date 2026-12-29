@@ -33,6 +33,12 @@ test_org() {
   sleep 1
   keys Escape
   probe "Esc closes the dashboard" 'vim.bo.filetype' org 15
+  keys Space n y
+  probe "<leader>ny opens the year calendar" 'vim.bo.filetype' orgyear 15
+  keys f
+  probe "f goes to the next year" "vim.fn.search([[^ $(($(date +%Y) + 1))]], [[nw]])" 1 15
+  keys Escape
+  probe "Esc closes it" 'vim.bo.filetype' org 15
   send ":edit $T/org/inbox.org<CR>"
   keys Space n s
   sleep 1

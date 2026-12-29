@@ -27,7 +27,7 @@ return {
       },
       {
         "<localleader>mc",
-        call("dotfiles.org", "clear_formulas"),
+        call("dotfiles.org.math", "clear"),
         ft = "org",
         desc = "Clear the formula cache",
       },
@@ -37,6 +37,13 @@ return {
         ft = "orgagenda",
         desc = "Open the item",
       },
+      { "<leader>ny", call("dotfiles.org.year", "open"), desc = "Org year calendar" },
+      { "<CR>", call("dotfiles.org.year", "open_item"), ft = "orgyear", desc = "Open the event" },
+      { "f", call("dotfiles.org.year", "shift", 1), ft = "orgyear", desc = "Next year" },
+      { "b", call("dotfiles.org.year", "shift", -1), ft = "orgyear", desc = "Previous year" },
+      { ".", call("dotfiles.org.year", "shift", 0), ft = "orgyear", desc = "This year" },
+      { "q", "<cmd>close<CR>", ft = "orgyear", desc = "Close" },
+      { "<Esc>", "<cmd>close<CR>", ft = "orgyear", desc = "Close" },
       {
         "]k",
         call("dotfiles.org.blocks", "jump_block", true),
@@ -65,7 +72,7 @@ return {
     },
     config = function(_, opts)
       require("orgmode").setup(opts)
-      require("dotfiles.org").setup_math()
+      require("dotfiles.org").setup()
     end,
     opts = function()
       local icons = require("dotfiles.ui.icons").AGENDA

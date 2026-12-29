@@ -96,7 +96,7 @@ local function bars(colors)
 end
 
 local function org(colors)
-  return {
+  local groups = {
     ["@org.headline.level1"] = { fg = colors.pink, bold = true },
     ["@org.headline.level2"] = { fg = colors.purple, bold = true },
     ["@org.headline.level3"] = { fg = colors.cyan, bold = true },
@@ -135,7 +135,19 @@ local function org(colors)
     ["@org.agenda.separator"] = { fg = colors.selection },
     ["@org.agenda.weekend"] = { fg = colors.comment },
     ["@org.agenda.time_grid"] = { fg = colors.comment },
+    OrgYearTitle = { fg = colors.purple, bold = true },
+    OrgYearMonth = { fg = colors.pink, bold = true },
+    OrgYearWeek = { fg = colors.comment },
+    OrgYearDeadline = { fg = colors.bg, bg = colors.red, bold = true },
+    OrgYearToday = { fg = colors.bg, bg = colors.pink, bold = true },
   }
+  local hues =
+    { colors.cyan, colors.green, colors.orange, colors.pink, colors.purple, colors.yellow }
+  for i, color in ipairs(hues) do
+    groups["OrgCategory" .. i] = { fg = color }
+    groups["OrgCategoryDay" .. i] = { fg = colors.bg, bg = color, bold = true }
+  end
+  return groups
 end
 
 local function slides(colors)
