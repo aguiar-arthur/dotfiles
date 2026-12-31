@@ -345,6 +345,17 @@ with nothing to say it must still notify, got: $said"
   }
 }
 
+zsh_rbenv() {
+  local dir got
+  dir="$(mktemp -d)"
+  got="$(RBENV_ROOT="$dir" zsh -f -c "source '$DOT/config/zsh/dotfiles.zsh'; print -r -- \$path[1] \$+functions[rbenv]")"
+  rm -rf "$dir"
+  [ "$got" = "$dir/shims 1" ] || {
+    echo "rbenv is not activated, got: $got"
+    return 1
+  }
+}
+
 zsh_helpers() {
   local rc="$DOT/config/zsh/dotfiles.zsh" dir got wanted
   dir="$(mktemp -d)"
@@ -411,6 +422,7 @@ quick() {
   check "zsh: emacs keys, even with EDITOR=nvim inherited from a parent shell" env EDITOR=nvim VISUAL=nvim zsh -f -i -c "source '$DOT/config/zsh/dotfiles.zsh'; [[ \$(bindkey -lL main) == 'bindkey -A emacs main' ]]"
   check "zsh: Tab completes git in a shell, a script skips compinit" zsh_completion
   check "zsh: command_origin and path_report tell Homebrew from the system" zsh_helpers
+  tool "zsh: rbenv's Ruby comes first on PATH" rbenv zsh_rbenv
   check "link.sh: a file in the way becomes a backup beside it" link_backup
   ghostty_config
   tool "link.sh: Claude Code gets our settings and keeps yours" python3 claude_settings_merge

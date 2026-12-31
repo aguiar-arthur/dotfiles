@@ -12,6 +12,10 @@ if [[ -z ${JAVA_HOME:-} && -x ${HOMEBREW_PREFIX:-/opt/homebrew}/opt/openjdk/bin/
   path=("${HOMEBREW_PREFIX:-/opt/homebrew}/opt/openjdk/bin" $path)
 fi
 
+if (( $+commands[rbenv] )); then
+  eval "$(rbenv init - --no-rehash zsh)"
+fi
+
 export EDITOR=nvim VISUAL=nvim
 
 HISTSIZE=50000

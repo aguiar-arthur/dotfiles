@@ -230,8 +230,9 @@ elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-pr
 
 - **zsh**: `~/.zshrc` gets one marked block (`# >>> dotfiles >>>`) that sources
   `config/zsh/dotfiles.zsh`: Homebrew on `PATH`, Neovim as `EDITOR`, a shared 50,000-line history,
-  Tab completion, the Starship prompt, emacs keys, and two helpers: `path_report` lists `PATH` in
-  order and `command_origin <name>…` says which program runs and whether Homebrew installed it.
+  `rbenv`'s Ruby when the apps part installed it, Tab completion, the Starship prompt, emacs keys,
+  and two helpers: `path_report` lists `PATH` in order and `command_origin <name>…` says which
+  program runs and whether Homebrew installed it.
   Everything else in `~/.zshrc` stays yours.
 - **fzf** searches as you type: `Ctrl-r` the history, `Ctrl-t` a file, `Alt-c` a folder. Alt is
   the left Option; the right one still types accents and symbols.

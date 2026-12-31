@@ -36,7 +36,8 @@ modules (TeX Live's needs `YAML::Tiny`), first on `PATH`.
 
 Each `link.sh` links its files, moving what was there to `<name>.bak.<timestamp>` beside it (the
 three newest are kept). The terminal part adds one marked block (`# >>> dotfiles >>>`) to
-`~/.zshrc` that sources `dotfiles.zsh`. Lines start with `ok` when nothing changed.
+`~/.zshrc` that sources `dotfiles.zsh`. Lines start with `ok` when nothing changed. That block also
+activates the apps part's rbenv.
 
 `config/claude/` is Claude Code's setup for every project on the machine. `macos/apps/link.sh`
 links its `CLAUDE.md` and status line into `~/.claude/` and merges its `settings.json` into
