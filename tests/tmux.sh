@@ -80,6 +80,48 @@ closing the popup ended the scratch session"
   }
 }
 
+tmux_project() {
+  local -a t=(tmux -L "dotfiles-tmux-project-$$")
+  local dir out=""
+  dir="$(cd "$(mktemp -d)" && pwd -P)"
+  mkdir -p "$dir/bin" "$dir/home/.config/tmux" "$dir/one/app.v2/.git" "$dir/two/app.v2/.git" "$dir/plain"
+  ln -s "$DOT/config/tmux/project.sh" "$dir/home/.config/tmux/project.sh"
+  printf '#!/bin/sh\ncat "%s/known"\n' "$dir" >"$dir/bin/zoxide"
+  printf '#!/bin/sh\ncat >"%s/offered"\ncat "%s/choice"\n' "$dir" "$dir" >"$dir/bin/fzf"
+  chmod +x "$dir/bin/zoxide" "$dir/bin/fzf"
+  printf '%s\n' "$dir/one/app.v2" "$dir/plain" "$dir/two/app.v2" >"$dir/known"
+  on() { [ "$("${t[@]}" list-clients -F '#{session_name}')" = "$1" ]; }
+  attached() { [ -n "$("${t[@]}" list-clients)" ]; }
+  pick() {
+    echo "$1" >"$dir/choice"
+    printf '\002P' >&3
+    tmux_until on "$2" || out="$out
+prefix P on $1 did not switch to the session $2"
+    sleep 0.5
+  }
+  HOME="$dir/home" PATH="$dir/bin:$PATH" "${t[@]}" -f "$DOT/config/tmux/tmux.conf" new-session -d -s main sh
+  "${t[@]}" set -g default-shell /bin/sh
+  mkfifo "$dir/keys"
+  exec 3<>"$dir/keys"
+  script -q /dev/null env TERM=xterm-256color "${t[@]}" attach -t main >/dev/null 2>&1 3>&- < <(exec cat "$dir/keys" 3>&-) &
+  tmux_until attached || out="$out
+no client attached"
+  pick "$dir/one/app.v2" app_v2
+  grep -q plain "$dir/offered" && out="$out
+a folder that is not a repository was offered"
+  pick "$dir/two/app.v2" two_app_v2
+  pick "$dir/one/app.v2" app_v2
+  [ "$("${t[@]}" list-sessions | wc -l | tr -d ' ')" = 3 ] || out="$out
+opening a project again made another session"
+  "${t[@]}" kill-server 2>/dev/null
+  exec 3>&-
+  rm -rf "$dir"
+  [ -z "$out" ] || {
+    echo "${out#$'\n'}"
+    return 1
+  }
+}
+
 tmux_without_whichkey() {
   local home sock="dotfiles-tmux-bare-$$" status=0 prefix
   home="$(mktemp -d)"

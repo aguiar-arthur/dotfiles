@@ -17,7 +17,7 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python, Clojure |
 | Prose | [docs/prose.md](docs/prose.md) | LaTeX (vimtex, texlab, latexmkrc, the PDF viewer), Markdown (render-markdown, `,p` preview, rumdl rules, marksman) |
 | Org | [docs/org.md](docs/org.md) | nvim-orgmode: agenda, capture, the Org folder, its parser, `,be` code blocks, `,p` slides |
-| Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty |
+| Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty, Claude Code, notifications |
 | Tests | [docs/tests.md](docs/tests.md) | `tests/`, where a new check goes, checking by hand |
 | Windows | [docs/windows.md](docs/windows.md) | `windows/check-health.ps1` (read-only verdict), `windows/collect-diagnostics.ps1` (raw data, dump analysis, optional repair) |
 
@@ -37,7 +37,7 @@ its table also needs the downstream docs.
 ```text
 config/nvim/   Neovim >= 0.13: one spec per concern in lua/plugins/, our helpers in
                lua/dotfiles/, per-server settings in after/lsp/
-config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex: one folder per program
+config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex, claude, notify: one per program
 macos/         install.sh runs the parts (nvim, terminal, tmux, apps); each has a Brewfile,
                install.sh and link.sh; lib.sh is what they share; update.sh updates it all
 tests/         nvim.sh (quick, full, fresh) and its checks

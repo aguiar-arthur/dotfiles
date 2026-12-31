@@ -2,7 +2,7 @@
 
 Getting a Mac from nothing to this setup, and keeping it there: Homebrew and the parts in
 `macos/` (their Brewfiles, `install.sh` and `link.sh`), the Mason packages, parsers and spell
-files Neovim needs, the plugin lockfile, and the shell, prompt and terminal. Its relationships
+files Neovim needs, the plugin lockfile, the shell, prompt and terminal, and Claude Code. Its relationships
 are in [map](map.md).
 
 ## Language
@@ -36,11 +36,22 @@ modules (TeX Live's needs `YAML::Tiny`), first on `PATH`.
 
 Each `link.sh` links its files, moving what was there to `<name>.bak.<timestamp>` beside it (the
 three newest are kept). The terminal part adds one marked block (`# >>> dotfiles >>>`) to
-`~/.zshrc` that
-sources `dotfiles.zsh`. Lines start with `ok` when nothing changed. `macos/apps/link.sh` merges the
-rules of `config/claude/deny.json` into `permissions.deny` of `~/.claude/settings.json` (Claude
-Code writes that file itself, so it is not linked): only missing rules, other keys kept, a non-JSON
-file left alone; a rule removed from `deny.json` stays until removed by hand.
+`~/.zshrc` that sources `dotfiles.zsh`. Lines start with `ok` when nothing changed.
+
+`config/claude/` is Claude Code's setup for every project on the machine. `macos/apps/link.sh`
+links its `CLAUDE.md` and status line into `~/.claude/` and merges its `settings.json` into
+`~/.claude/settings.json`, which Claude Code writes itself and so is not linked: missing keys are
+added, lists get the missing items, a value already there wins and a non-JSON file is left alone.
+What is removed or changed in `config/claude/settings.json` stays in the machine's file until edited
+by hand.
+
+`config/notify/notify.sh` belongs to no agent. It reads stdin, a JSON object with `message` and
+`cwd` or plain text as the message, and titles the notification with `NOTIFY_APP`, when set, and
+the folder's name. Claude Code calls it from its `Notification` hook; another agent does the same
+from its own.
+
+`prefix P` in tmux runs `config/tmux/project.sh`: the git repositories zoxide knows, picked with
+fzf, each in its own session. zoxide learns folders from the zsh block of the terminal part.
 
 ## Pitfalls
 
@@ -58,6 +69,9 @@ file left alone; a rule removed from `deny.json` stays until removed by hand.
   left Option sends `Esc+` (`Alt-c`, Neovim's `<A-j>` / `<A-k>`); the right one types characters.
   eza aliases, fzf keys, completion, `z`, suggestions and syntax colors exist only in an interactive
   shell; syntax highlighting is the last thing the file loads.
+- A bell from a tmux session that is not on screen never reaches the terminal, so
+  `terminal_bell` only marks the window; the `Notification` hook (`notify.sh`) is what tells you,
+  through macOS, which must allow notifications from Script Editor.
 - `macos/apps/link.sh` sets the key repeat with `defaults`; apps see it after the next login.
 - tmux passes extended keys on (`extended-keys`), or `Shift-Enter` and `Ctrl-Tab` reach Neovim as
   plain ones.
@@ -94,7 +108,7 @@ file left alone; a rule removed from `deny.json` stays until removed by hand.
 
 ## Checks
 
-`tests/install.lua`; quick: the version bump of `macos/update.sh`, the zsh, tmux
+`tests/install.lua`; quick: the version bump of `macos/update.sh`, the zsh, Claude Code, tmux
 (`tests/tmux.sh`), Ghostty (`+validate-config`), shell and lockfile checks in `tests/nvim.sh`;
 full: `install` in `tests/lib.sh`, and `fresh` in a throwaway folder.
 

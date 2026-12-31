@@ -255,25 +255,89 @@ ghostty_config() {
   fi
 }
 
-claude_deny_merge() {
-  local dir out="" count
+claude_settings_merge() {
+  local dir out=""
   dir="$(mktemp -d)"
-  printf '{"model":"opus","permissions":{"deny":["Read(mine)"]}}' >"$dir/settings.json"
+  printf '{"model":"opus","preferredNotifChannel":"iterm2","permissions":{"deny":["Read(mine)"]},"hooks":{"Stop":[]}}' >"$dir/settings.json"
   echo "{broken" >"$dir/broken.json"
   (
     . "$DOT/macos/lib.sh"
-    claude_deny config/claude/deny.json "$dir/settings.json"
-    claude_deny config/claude/deny.json "$dir/settings.json"
-    claude_deny config/claude/deny.json "$dir/new/settings.json"
-    claude_deny config/claude/deny.json "$dir/broken.json"
+    claude_settings config/claude/settings.json "$dir/settings.json"
+    claude_settings config/claude/settings.json "$dir/settings.json"
+    claude_settings config/claude/settings.json "$dir/new/settings.json"
+    claude_settings config/claude/settings.json "$dir/broken.json"
   ) >/dev/null
-  count="$(python3 -I -c 'import json, sys; print(len(json.load(open(sys.argv[1]))))' "$DOT/config/claude/deny.json")"
-  python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); sys.exit(not (d["model"] == "opus" and d["permissions"]["deny"][0] == "Read(mine)" and len(d["permissions"]["deny"]) == int(sys.argv[2]) + 1))' "$dir/settings.json" "$count" || out="$out
-the settings lost a key or a rule, or got a rule twice"
+  python3 -I - "$DOT/config/claude/settings.json" "$dir/settings.json" >/dev/null 2>&1 <<'PY' || out="$out
+the settings lost a choice of theirs, missed one of ours or got one twice"
+import json, sys
+
+want, got = (json.load(open(path)) for path in sys.argv[1:])
+assert got["model"] == "opus" and got["preferredNotifChannel"] == "iterm2"
+assert got["permissions"]["deny"] == ["Read(mine)"] + want["permissions"]["deny"]
+assert got["hooks"] == {"Stop": [], **want["hooks"]}
+assert got["statusLine"] == want["statusLine"]
+PY
   [ -f "$dir/new/settings.json" ] || out="$out
 missing settings were not created"
   [ "$(cat "$dir/broken.json")" = "{broken" ] || out="$out
 settings that are not JSON were rewritten"
+  rm -rf "$dir"
+  [ -z "$out" ] || {
+    echo "${out#$'\n'}"
+    return 1
+  }
+}
+
+claude_statusline() {
+  local dir tree full bare colored out=""
+  dir="$(cd "$(mktemp -d)" && pwd -P)"
+  tree="$dir/app/.claude/worktrees/fix"
+  git init -q -b main "$dir/app"
+  git -C "$dir/app" -c user.name=t -c user.email=t -c commit.gpgsign=false commit -q --allow-empty -m one
+  git -C "$dir/app" worktree add -q -b worktree-fix "$tree"
+  mkdir -p "$tree/new" "$dir/plain"
+  touch "$tree/new/one" "$tree/new/two"
+  status_of() {
+    printf '{"workspace":{"current_dir":"%s"},"model":{"display_name":"M"}%s}' "$1" "$2" |
+      GIT_CEILING_DIRECTORIES="$dir" "$DOT/config/claude/statusline.sh"
+  }
+  plain_text() { sed $'s/\033\\[[0-9;]*m//g'; }
+  colored="$(status_of "$tree" ',"session_name":"Fix the login","effort":{"level":"high"},"context_window":{"used_percentage":34.6},"rate_limits":{"five_hour":{"used_percentage":65},"seven_day":{"used_percentage":85.2}},"cost":{"total_lines_added":120,"total_lines_removed":30},"pr":{"number":12,"review_state":"changes_requested"}')"
+  full="$(plain_text <<<"$colored")"
+  bare="$(status_of "$dir/plain" '' | plain_text)"
+  [ "$full" = $'app (worktree-fix ●2) · PR #12 changes requested · Fix the login\nM high · context 34% · 5h 65% · 7d 85% · +120 -30' ] || out="$out
+with everything to show: $full"
+  [ "$bare" = $'plain\nM · context 0%' ] || out="$out
+with nothing but the folder and the model: $bare"
+  [[ $colored == *$'\033[32mcontext 34%'* && $colored == *$'\033[33m5h 65%'* && $colored == *$'\033[31m7d 85%'* ]] || out="$out
+the gauges are not green, yellow and red by how full they are"
+  rm -rf "$dir"
+  [ -z "$out" ] || {
+    echo "${out#$'\n'}"
+    return 1
+  }
+}
+
+notify_script() {
+  local dir out="" said
+  dir="$(cd "$(mktemp -d)" && pwd -P)"
+  mkdir "$dir/site"
+  printf '#!/bin/sh\nprintf "%%s|" "$@" >"%s/args"\n' "$dir" >"$dir/osascript"
+  chmod +x "$dir/osascript"
+  sent() {
+    rm -f "$dir/args"
+    (cd "$dir/site" && printf '%s' "$1" | env -u NOTIFY_APP ${2:+NOTIFY_APP="$2"} PATH="$dir:$PATH" "$DOT/config/notify/notify.sh")
+    cat "$dir/args" 2>/dev/null
+  }
+  said="$(sent '{"cwd":"/work/my app","message":"Allow \"rm\"?"}' 'Claude Code')"
+  [[ $said == *'|Allow "rm"?|Claude Code · my app|' ]] || out="$out
+a hook's message, project and name must reach the notification as they are, got: $said"
+  said="$(sent 'Build done' '')"
+  [[ $said == *'|Build done|site|' ]] || out="$out
+plain text must be the message and the folder the title, got: $said"
+  said="$(sent '' '')"
+  [[ $said == *'|Needs your attention|site|' ]] || out="$out
+with nothing to say it must still notify, got: $said"
   rm -rf "$dir"
   [ -z "$out" ] || {
     echo "${out#$'\n'}"
@@ -342,14 +406,16 @@ quick() {
     skip "lua-language-server finds no undefined names or fields" "lua_ls is not installed by Mason"
   fi
   tool "stylua" stylua bash -c "cd '$DOT/config/nvim' && stylua --check . ../../tests"
-  tool "shell syntax" bash bash -n "$DOT"/macos/*.sh "$DOT"/macos/*/*.sh "$DOT"/tests/*.sh "$DOT/config/nvim/dashboard/clock.sh"
+  tool "shell syntax" bash bash -n "$DOT"/macos/*.sh "$DOT"/macos/*/*.sh "$DOT"/tests/*.sh "$DOT/config/nvim/dashboard/clock.sh" "$DOT"/config/claude/*.sh "$DOT"/config/notify/*.sh "$DOT/config/tmux/project.sh"
   check "zsh: Neovim is the editor" zsh -f -c "source '$DOT/config/zsh/dotfiles.zsh' && [[ \$EDITOR == nvim && \$VISUAL == nvim ]]"
   check "zsh: emacs keys, even with EDITOR=nvim inherited from a parent shell" env EDITOR=nvim VISUAL=nvim zsh -f -i -c "source '$DOT/config/zsh/dotfiles.zsh'; [[ \$(bindkey -lL main) == 'bindkey -A emacs main' ]]"
   check "zsh: Tab completes git in a shell, a script skips compinit" zsh_completion
   check "zsh: command_origin and path_report tell Homebrew from the system" zsh_helpers
   check "link.sh: a file in the way becomes a backup beside it" link_backup
   ghostty_config
-  tool "link.sh: Claude Code is denied reading secrets, the rest of its settings kept" python3 claude_deny_merge
+  tool "link.sh: Claude Code gets our settings and keeps yours" python3 claude_settings_merge
+  tool "claude: the status line shows the work and what it uses, in a worktree too" jq claude_statusline
+  tool "notify: who calls, the project and the message, from JSON or plain text" jq notify_script
   tool "zsh: ls, ll and lt run eza in a shell, a script keeps ls" eza zsh_eza
   check "zsh: present opens a new Ghostty on top of the presentation profile" zsh_present
   tool "zsh: Ctrl-r, Ctrl-t and Alt-c run fzf in a shell, a script keeps zsh's keys" fzf zsh_fzf
@@ -359,9 +425,10 @@ quick() {
   tool "zsh: a blank line between prompts, none above the first or after clear" starship zsh_prompt_gap
   tool "tmux: the config loads and git commit opens Neovim" tmux tmux_config
   tool "tmux: C-h/j/k/l cross panes and Neovim's windows both ways, prefix t toggles the scratch popup" tmux tmux_keys
+  tool "tmux: prefix P opens a session per project, two of one name apart" tmux tmux_project
   tool "tmux: the config loads without whichkey-tmux" tmux tmux_without_whichkey
   tool "tmux: the whichkey step pulls its clone and refuses anything else" git tmux_whichkey_step
-  tool "shfmt" shfmt shfmt -d "$DOT"/macos/*.sh "$DOT"/macos/*/*.sh "$DOT"/tests/*.sh "$DOT/config/nvim/dashboard/clock.sh"
+  tool "shfmt" shfmt shfmt -d "$DOT"/macos/*.sh "$DOT"/macos/*/*.sh "$DOT"/tests/*.sh "$DOT/config/nvim/dashboard/clock.sh" "$DOT"/config/claude/*.sh "$DOT"/config/notify/*.sh "$DOT/config/tmux/project.sh"
   tool "rumdl" rumdl rumdl check "$DOT" --config "$DOT/config/rumdl/rumdl.toml"
   check "the dashboard clock draws its digits and date" clock_frame
   check "macos/update.sh: newest stable nREPL, CIDER and zizmor go in their files" update_versions

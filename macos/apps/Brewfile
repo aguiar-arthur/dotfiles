@@ -1,5 +1,7 @@
 brew "uv"
 brew "ruby"
+brew "rbenv"
+brew "jq"
 brew "mole"
 brew "gitleaks"
 cask "grandperspective"

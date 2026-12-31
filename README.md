@@ -41,6 +41,8 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
   debug, git, LaTeX, Markdown, Org.
 - **Starship** prompt, **zsh**, **tmux** and **Ghostty**, all in Dracula with
   JetBrains Mono Nerd Font.
+- **Claude Code** set up for every project: preferences, secrets denied, a status line and a
+  notification when it waits for you, plus a tmux session per project to run several at once.
 
 Below: [install](#install), then [Neovim](#using-neovim), [LaTeX](#latex),
 [Markdown](#markdown), [Org](#org) and the [shell and terminal](#shell-prompt-and-terminal),
@@ -89,8 +91,8 @@ Neovim, terminal, tmux and apps install on their own, so a machine gets only wha
 |---|---|---|
 | Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, ImageMagick, lazygit, gh, Clojure and its tools, the Java server, MacTeX (no GUI), latexindent; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
 | Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, zoxide, zsh-autosuggestions, zsh-syntax-highlighting, delta, Ghostty, JetBrains Mono Nerd Font; `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/git/`, the `~/.zshrc` block |
-| tmux | `macos/tmux/install.sh` | tmux, lazygit, delta; `~/.config/tmux/tmux.conf`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
-| Apps | `macos/apps/install.sh` | uv, ruby, mole, gitleaks, GrandPerspective, Claude Code and its `~/.claude/settings.json` rules; a fast key repeat |
+| tmux | `macos/tmux/install.sh` | tmux, fzf, zoxide, lazygit, delta; `~/.config/tmux/tmux.conf` and `project.sh`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
+| Apps | `macos/apps/install.sh` | uv, ruby, rbenv, jq, mole, gitleaks, GrandPerspective, Claude Code and its `~/.claude/` setup, `~/.config/notify/notify.sh`; a fast key repeat |
 
 On a machine whose shell and terminal are already set up and must stay as they are, run only
 `macos/nvim/install.sh`, and `macos/tmux/install.sh` if you want tmux there too. Two things then
@@ -103,9 +105,10 @@ to add) and a Nerd Font in the terminal for the icons. Running another part late
 
 Each part's `link.sh` links its files into this repository, keeps what was there as
 `<name>.bak.<timestamp>`, and adds one marked block to `~/.zshrc`; the rest of `~/.zshrc` stays
-yours. The apps one adds rules to `~/.claude/settings.json` that deny Claude Code reading secrets,
-keeping your other settings, and makes held keys repeat fast in every app (instead of the accent
-menu; type accents with the Option key or an accent layout). It runs on its own after a `git pull`.
+yours. The apps one sets up Claude Code for every project (see below), adding to your
+`~/.claude/settings.json` without changing what you chose there, and makes held keys repeat fast in
+every app (instead of the accent menu; type accents with the Option key or an accent layout). It
+runs on its own after a `git pull`.
 Details: [docs/install.md](docs/install.md).
 
 ## Using Neovim
@@ -244,7 +247,17 @@ elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-pr
   windows alike, lazygit and a scratch shell in popups, and
   [whichkey-tmux](https://github.com/aguiar-arthur/whichkey-tmux) showing the keys after the
   prefix. It works without the Neovim config; only leaving a Neovim pane with `Ctrl-h/j/k/l`
-  needs it.
+  needs it. `prefix P` lists the git repositories `z` knows (the terminal part's zsh teaches it
+  each folder you `cd` into, so visit a project's root once) and opens or resumes a session for
+  the one you pick.
+- **Claude Code**, in every project: a short `~/.claude/CLAUDE.md` with your preferences, secrets
+  denied, a status line (project, branch and files not committed, pull request, session name; then
+  model, effort, context and plan limits used, lines changed) and a macOS notification when it waits
+  for you (see the next item). `claude -w <name>` works in a git worktree of its own; the
+  global git ignore keeps worktrees and local Claude files out of commits.
+- **Notifications**: `~/.config/notify/notify.sh` shows a macOS notification for any agent or
+  command: `echo 'Build done' | ~/.config/notify/notify.sh`, with `NOTIFY_APP=<name>` to say who
+  is calling. Allow Script Editor in System Settings, Notifications.
 - **Ghostty**: Dracula, JetBrains Mono Nerd Font (which the icons need), a light blur, the left
   Option as Alt; `config/ghostty/config.ghostty`. `present` opens a second window with the larger
   font of `config/ghostty/presentation.ghostty` on top, for talks. **latexmk** and **rumdl** have
@@ -259,6 +272,7 @@ elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-pr
 | basedpyright or debugpy stop starting after `brew upgrade` | `macos/nvim/install.sh` reinstalls them for the new Python (the quick tests name them) |
 | A plugin update broke something | `git restore config/nvim/lazy-lock.json`, then `:Lazy restore` |
 | A Neovim update warns `ui2 is off` | delete the `ui2` lines in `config/nvim/lua/config/options.lua` |
+| No notification when Claude Code or `notify.sh` should send one | allow Script Editor in System Settings, Notifications, and check that no Focus is on |
 | Icons show as boxes | the terminal needs a Nerd Font (the terminal part installs one) |
 | Ghostty ignores the config | a non-empty `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` wins: delete it |
 | `:checkhealth snacks` errors in `nvim --headless` | not real; check in a real Neovim window |

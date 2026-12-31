@@ -81,34 +81,49 @@ link() {
   say link "$dst -> $src"
 }
 
-claude_deny() {
-  local rules="$DOT/$1" settings="$2" result
+claude_settings() {
+  local wanted="$DOT/$1" settings="$2" result
   mkdir -p "$(dirname "$settings")"
   if result="$(
-    python3 -I - "$rules" "$settings" 2>/dev/null <<'PY'
+    python3 -I - "$wanted" "$settings" 2>/dev/null <<'PY'
 import json, os, sys
 
-rules_path, path = sys.argv[1], sys.argv[2]
-with open(rules_path) as f:
-    rules = json.load(f)
+wanted_path, path = sys.argv[1], sys.argv[2]
+
+
+def merge(have, want):
+    changed = False
+    for key, value in want.items():
+        if key not in have:
+            have[key] = value
+            changed = True
+        elif isinstance(value, dict):
+            changed |= merge(have[key], value)
+        elif isinstance(value, list):
+            added = [item for item in value if item not in have[key]]
+            have[key].extend(added)
+            changed |= bool(added)
+    return changed
+
+
+with open(wanted_path) as f:
+    wanted = json.load(f)
 data = {}
 if os.path.exists(path):
     with open(path) as f:
         data = json.load(f)
-deny = data.setdefault("permissions", {}).setdefault("deny", [])
-added = [rule for rule in rules if rule not in deny]
-deny.extend(added)
-if added:
+changed = merge(data, wanted)
+if changed:
     with open(path + ".tmp", "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
     os.replace(path + ".tmp", path)
-print("set" if added else "ok")
+print("set" if changed else "ok")
 PY
   )"; then
-    say "$result" "$settings denies reading secrets"
+    say "$result" "$settings has the Claude Code settings"
   else
-    say skip "$settings is not valid JSON; its deny rules were left alone"
+    say skip "$settings could not be read as JSON settings; it was left alone"
   fi
 }
 

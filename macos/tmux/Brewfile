@@ -1,3 +1,5 @@
 brew "tmux"
+brew "fzf"
+brew "zoxide"
 brew "lazygit"
 brew "git-delta"
