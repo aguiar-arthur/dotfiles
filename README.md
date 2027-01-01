@@ -325,9 +325,9 @@ A theme that asks for a transparent background gets it (`solarized-osaka` does);
 
 For a single project, a `.nvim.lua` at its root ([docs/core.md](docs/core.md#per-project-settings)).
 
-## Windows health report
+## Windows maintenance
 
-Not part of the macOS setup. Both scripts run on a stock Windows 11; for the complete result
+Not part of the macOS setup. The scripts run on a stock Windows 11; for the complete result
 they need PowerShell as Administrator, an internet connection, and WinDbg for reading blue
 screen dumps, installed once with
 
@@ -346,17 +346,30 @@ powershell -ExecutionPolicy Bypass -File .\windows\check-health.ps1
 It checks drivers (including third-party kernel drivers that often cause blue screens),
 hardware and Windows 11 compatibility, BIOS age, the registry, missing defaults (services,
 runtimes, system programs), security and the last 30 days of blue screens and crashes, and
-prints `OK`, `WARN` or `FAIL` for each. To gather the dumps and logs behind a problem, or to
-repair Windows (it asks first), run
+prints `OK`, `WARN` or `FAIL` for each. To gather the dumps and logs behind a problem, run
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\windows\collect-diagnostics.ps1
 ```
 
-It only reads, zips a report into `Documents\diagnostics`, and asks before any repair. With
+It only reads and zips a report into `Documents\diagnostics`. With
 WinDbg installed (`winget install Microsoft.WinDbg`), it also reads each blue screen's dump and
-names the driver behind it. The ZIP holds computer and user names, serial numbers and crash
-dumps: read it before sharing. Both scripts save to `Documents\diagnostics`; their options and
-what they collect are in [docs/windows.md](docs/windows.md).
+names the driver behind it. It also audits the software: junk programs, unsigned or oddly
+placed processes, what starts on its own, browser extensions and Defender's findings, gathered
+in `89_suspicious_summary.txt`. The ZIP holds computer and user names, serial numbers and crash
+dumps: read it before sharing.
+
+The others change the system, and each step asks `y`/`N` first. Run them the same way:
+
+| Script | Does |
+|---|---|
+| `backup.ps1` | saves the program list and third-party drivers to `~\windows-backup`, creates a restore point, checks for a BitLocker recovery key |
+| `update.ps1` | installs pending `winget` upgrades, Windows updates and Defender signatures |
+| `repair.ps1` | removes services whose file is gone, repairs system files (DISM, SFC), resets Windows Update |
+| `cleanup.ps1` | deletes old temp files, the Recycle Bin, update leftovers and old components |
+| `clear-diagnostics.ps1` | deletes the saved reports, collections, monitor and repair logs |
+
+Run `backup.ps1` before `update.ps1` or `repair.ps1`. Options and details are in
+[docs/windows.md](docs/windows.md).
 
 MIT, see [LICENSE](LICENSE).

@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Personal dotfiles for macOS: Neovim, Starship, tmux and Ghostty, plus two standalone
-Windows scripts to debug a PC's health. Keep them small: this is one person's setup, not a
+Personal dotfiles for macOS: Neovim, Starship, tmux and Ghostty, plus standalone
+Windows scripts for a PC's health and upkeep. Keep them small: this is one person's setup, not a
 product.
 
 ## Context map
@@ -19,7 +19,7 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Org | [docs/org.md](docs/org.md) | nvim-orgmode: agenda, capture, the Org folder, its parser, `,be` code blocks, `,p` slides |
 | Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty, Claude Code, notifications |
 | Tests | [docs/tests.md](docs/tests.md) | `tests/`, where a new check goes, checking by hand |
-| Windows | [docs/windows.md](docs/windows.md) | `windows/check-health.ps1` (read-only verdict), `windows/collect-diagnostics.ps1` (raw data, dump analysis, optional repair) |
+| Windows | [docs/windows.md](docs/windows.md) | `windows/`: health verdict, data collection, updates, backup, repair, cleanup |
 
 How the contexts depend on each other is in [docs/map.md](docs/map.md): a change to something in
 its table also needs the downstream docs.
@@ -41,7 +41,7 @@ config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex, claude,
 macos/         install.sh runs the parts (nvim, terminal, tmux, apps); each has a Brewfile,
                install.sh and link.sh; lib.sh is what they share; update.sh updates it all
 tests/         nvim.sh (quick, full, fresh) and its checks
-windows/       check-health.ps1, collect-diagnostics.ps1: standalone, never installed or tested
+windows/       health, updates, backup, repair, cleanup: standalone, never installed or tested
 ```
 
 ## Rules
