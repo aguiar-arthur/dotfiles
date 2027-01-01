@@ -14,7 +14,7 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 |---|---|---|
 | Core | [docs/core.md](docs/core.md) | startup, `settings.lua` / `local.lua` / `.nvim.lua`, options, global keys, autocmds, `<leader>u` toggles, treesitter, look, spell |
 | Workspace | [docs/workspace.md](docs/workspace.md) | Snacks pickers, file tree, terminals, sessions, flash, mini.*, grug-far, completion, `<leader>cs`, git (gitsigns, lazygit) |
-| Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python, Clojure |
+| Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python |
 | Prose | [docs/prose.md](docs/prose.md) | LaTeX (vimtex, texlab, latexmkrc, the PDF viewer), Markdown (render-markdown, `,p` preview, rumdl rules, marksman) |
 | Org | [docs/org.md](docs/org.md) | nvim-orgmode: agenda, capture, the Org folder, its parser, `,be` code blocks, `,p` slides |
 | Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty, Claude Code, notifications |
@@ -68,8 +68,8 @@ windows/       health, updates, backup, repair, cleanup: standalone, never insta
   (and what it pulls in) must be well tested: not archived, a commit in the last two years, at
   least 500 GitHub stars or part of a project that has them (neovim, nvim-treesitter,
   nvim-neotest, mason-org, mini.nvim), not a fork of a living project, and no replacement for
-  Neovim's own `:` line or messages. The reference plugin of a language (vimtex, Conjure,
-  nvim-paredit) is the one exception. Check with
+  Neovim's own `:` line or messages. The reference plugin of a language (vimtex) is
+  the one exception. Check with
   `curl -s https://api.github.com/repos/<owner>/<repo>` (`stargazers_count`, `pushed_at`,
   `archived`, `fork`), and drop a plugin that stops meeting the rule. Code of our own is only for
   what no plugin does, and it gets a check in `tests/` in the same change (a bug fixed gets a

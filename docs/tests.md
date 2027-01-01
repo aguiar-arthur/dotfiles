@@ -78,7 +78,7 @@ Dependabot bumps the pins.
 
 - Neovim: `nvim --headless "+qa"` prints nothing, and opening a file of the language you
   touched shows no error in `:messages`.
-- Anything that needs a UI (LSP attach, Snacks, which-key, Conjure, DAP) is checked in a real
+- Anything that needs a UI (LSP attach, Snacks, which-key, DAP) is checked in a real
   terminal: a Lua probe that waits with `vim.defer_fn`, writes what it sees to a file and quits,
   run as `sleep 30 | script -q /dev/null nvim -c "luafile probe.lua"` (the `sleep` keeps stdin
   open). Work in a scratch project, always point `XDG_STATE_HOME` at a scratch folder (sessions,

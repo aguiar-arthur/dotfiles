@@ -56,8 +56,6 @@ lua_types() {
 
 fake_registry() {
   case "$*" in
-  *nrepl/nrepl*) echo '{"recent_versions":[{"version":"1.9.0-alpha1"},{"version":"1.8.0"}]}' ;;
-  *clojars*) echo '{"recent_versions":[{"version":"0.65.1"}]}' ;;
   *pypi*) echo '{"info":{"version":"1.40.0"}}' ;;
   esac
 }
@@ -65,19 +63,14 @@ fake_registry() {
 update_versions() {
   local dir="$QUICK_STATE/update" said
   mkdir -p "$dir"
-  printf 'local versions = { nrepl = "1.0.0", cider_nrepl = "0.1.0" }\n' >"$dir/clojure.lua"
   printf '        run: pipx run zizmor==1.0.0 .github/workflows\n' >"$dir/security.yml"
   said="$(
     . "$DOT/macos/update.sh"
-    CLOJURE="$dir/clojure.lua" SECURITY="$dir/security.yml"
+    SECURITY="$dir/security.yml"
     curl() { fake_registry "$@"; }
     step_versions
   )" || {
     echo "$said"
-    return 1
-  }
-  grep -q 'nrepl = "1.8.0", cider_nrepl = "0.65.1"' "$dir/clojure.lua" || {
-    echo "skipped a pre-release or missed a version: $(cat "$dir/clojure.lua")"
     return 1
   }
   grep -q 'zizmor==1.40.0 ' "$dir/security.yml" || {
@@ -391,10 +384,9 @@ quick() {
   lua_check "install: Mason lists, spell files, parsers" install.lua
   lua_check "code: the project's command and LSP progress" code.lua
   lua_check "code: python in every tool, debugpy" code_python.lua
-  lua_check "code: clojure-lsp, the REPL, its tests" code_clojure.lua
   lua_check "workspace: the float style, waiting" workspace.lua
   lua_check "Space u toggles" toggles.lua
-  lua_check "]e, the TeX, Clojure and Markdown keys, the preview, gq and the gr keys" keys.lua
+  lua_check "]e, the TeX and Markdown keys, the preview, gq and the gr keys" keys.lua
   lua_check "treesitter highlight and indent per file type" treesitter.lua
   lua_check "org: the code block under the cursor" org.lua
   lua_check "the look: statusline, icons, the symbol bar" look.lua
@@ -443,7 +435,7 @@ quick() {
   tool "shfmt" shfmt shfmt -d "$DOT"/macos/*.sh "$DOT"/macos/*/*.sh "$DOT"/tests/*.sh "$DOT/config/nvim/dashboard/clock.sh" "$DOT"/config/claude/*.sh "$DOT"/config/notify/*.sh "$DOT/config/tmux/project.sh"
   tool "rumdl" rumdl rumdl check "$DOT" --config "$DOT/config/rumdl/rumdl.toml"
   check "the dashboard clock draws its digits and date" clock_frame
-  check "macos/update.sh: newest stable nREPL, CIDER and zizmor go in their files" update_versions
+  check "macos/update.sh: the newest zizmor goes in security.yml" update_versions
   check "nvim -d on two folders (git difftool -d) shows the diff and starts no session" diff_session
   if [ -z "$(find "$REAL_STATE/nvim/sessions" -newer "$marker" 2>/dev/null)" ]; then
     pass "the quick tests leave your sessions alone"
@@ -472,7 +464,6 @@ full() {
   test_format
   test_project_command
   test_test_keys
-  test_clojure
   test_markdown
   test_org
   test_org_run

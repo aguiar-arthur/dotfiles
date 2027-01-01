@@ -18,7 +18,6 @@ Upstream offers, downstream consumes; a change upstream may break downstream.
 | Core | Prose | the global conceal toggle (`<leader>uc`) is re-applied to render-markdown | full: `test_markdown` |
 | Workspace | Org | `Snacks.image` shows a slide's pictures where the terminal can; without it a slide shows a label | none (the plugin tests itself) |
 | Workspace | Code | blink.cmp's LSP capabilities reach servers started before the first insert | none (plugin wiring) |
-| Workspace | Code | `dotfiles.buffers.close_terminal`, which `,cq` calls to end the REPL without an error notice | full: `test_clojure` |
 | Workspace | Prose | mini.pairs leaves the backtick alone; Markdown adds its own pair | `tests/keys.lua` |
 | Code | Org | `dotfiles.python.venv`, the Python `,be` and `,bw` run with | `tests/org.lua` |
 | Code | Prose | each adds its servers (texlab; rumdl, marksman) and uses the formatting rules; rumdl starts only under `format.markdown_markers` | `tests/keys.lua`; full: `test_tex`, `test_markdown` |

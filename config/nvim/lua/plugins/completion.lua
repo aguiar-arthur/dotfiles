@@ -43,7 +43,6 @@ return {
         default = { "lsp", "path", "snippets", "buffer" },
         per_filetype = {
           lua = { inherit_defaults = true, "lazydev" },
-          clojure = { inherit_defaults = true, "omni" },
           org = { inherit_defaults = true, "orgmode" },
         },
         providers = {

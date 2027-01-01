@@ -17,12 +17,11 @@ treesitter parser; nvim-treesitter-textobjects gives the function and class quer
 `<leader>r` replaces with ripgrep, `<leader>R` with ast-grep (`$A` meta-variables), both in
 grug-far. `<leader>cl` copies a gitbrowse permalink; `<leader>gO` opens it.
 
-Completion (blink.cmp): `<Tab>` in normal mode stays `<C-i>` (Clojure maps it to `%`, see
-[code](code.md)); in insert mode it jumps to the next snippet field, then moves in the menu. On the
-`:` line `<Tab>` completes and `<CR>` runs the line as shown. Snippets are friendly-snippets
-through `vim.snippet`. Menu items show their kind's mini.icons icon and color
-(`dotfiles/ui/icons.lua`), at a priority above the cursorline. `<C-j>` / `<C-k>` only move between
-windows, also in pickers.
+Completion (blink.cmp): `<Tab>` in normal mode stays `<C-i>`; in insert mode it jumps to the next
+snippet field, then moves in the menu. On the `:` line `<Tab>` completes and `<CR>` runs the line
+as shown. Snippets are friendly-snippets through `vim.snippet`. Menu items show their kind's
+mini.icons icon and color (`dotfiles/ui/icons.lua`), at a priority above the cursorline. `<C-j>` /
+`<C-k>` only move between windows, also in pickers.
 
 `<leader>t` has three terminals (float, bottom, right). In a terminal every key goes to the
 program; a quick double `Esc` or `C-\ C-n` returns to Neovim. `<C-/>` (and `<C-_>`, what a terminal

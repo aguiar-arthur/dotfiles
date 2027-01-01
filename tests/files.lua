@@ -70,22 +70,6 @@ T.case("style markers", function()
   T.eq("TOML with taplo.toml formats on save", formats({ ["taplo.toml"] = {} }, "a.toml"), true)
   T.eq("TOML with .taplo.toml formats on save", formats({ [".taplo.toml"] = {} }, "a.toml"), true)
   T.eq("TOML without a taplo config is left alone", formats({}, "a.toml"), false)
-  -- why: a Clojure buffer with its FileType autocmds would start a real clojure-lsp.
-  T.eq(
-    "Clojure with cljfmt.edn formats on save",
-    formats({ ["cljfmt.edn"] = {} }, "src/a.clj", "clojure"),
-    true
-  )
-  T.eq(
-    "Clojure with :cljfmt in .lsp/config.edn formats on save",
-    formats({ [".lsp/config.edn"] = { "{:cljfmt {:indents {}}}" } }, "src/a.clj", "clojure"),
-    true
-  )
-  T.eq(
-    "Clojure with a .lsp/config.edn but no :cljfmt is left alone",
-    formats({ [".lsp/config.edn"] = { "{:linters {}}" } }, "src/a.clj", "clojure"),
-    false
-  )
 end)
 
 T.case("prettier and a trusted .nvim.lua", function()

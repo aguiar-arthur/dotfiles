@@ -104,8 +104,8 @@ fzf, each in its own session. zoxide learns folders from the zsh block of the te
 - whichkey-tmux lives outside this repository; `tmux.conf` loads it through `if-shell`, so tmux
   starts without it (prefix `Ctrl-b`). In auto mode it takes over the prefix (`tmux show -g
   prefix` prints `None`). `set -g theme terminal` (tmux 3.6+) gives menus the terminal's palette.
-- Only plugins and parsers are pinned; Mason packages, Homebrew programs and the nREPL / CIDER
-  versions (`versions` in `dotfiles/clojure/repl.lua`) move only through [Updating](#updating).
+- Only plugins and parsers are pinned; Mason packages and Homebrew programs move only
+  through [Updating](#updating).
 
 ## Checks
 
@@ -118,10 +118,9 @@ full: `install` in `tests/lib.sh`, and `fresh` in a throwaway folder.
 Nothing updates itself, so do it on purpose, about once a month (Dependabot only bumps the
 workflows' actions). `macos/update.sh` does it all and goes on past a failed step: `brew update`
 and `brew upgrade`, `Lazy! update` (the one place `:Lazy update` is right), Mason packages with a
-newer version and the parsers (`dotfiles.install.run(true)`, which also gives Mason's Python tools a
-venv for a new Python), the newest stable nREPL and CIDER (Clojars) in `dotfiles/clojure/repl.lua`
-and zizmor (PyPI) in `security.yml`, whichkey-tmux, then `tests/nvim.sh full`. It ends with
-`git diff --stat`.
+newer version and the parsers (`dotfiles.install.run(true)`, which also gives Mason's Python tools
+a venv for a new Python), the newest zizmor (PyPI) in `security.yml`, whichkey-tmux, then
+`tests/nvim.sh full`. It ends with `git diff --stat`.
 
 Then read `git diff config/nvim/lazy-lock.json`; `git checkout` of the lockfile and `:Lazy restore`
 are the way back. After a Neovim update check `ui2` in a real terminal (see [core](core.md)); if it

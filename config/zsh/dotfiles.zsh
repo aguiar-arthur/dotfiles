@@ -7,11 +7,6 @@ fi
 [[ -n $LANG && $LANG != (C|POSIX) && ! -d /usr/share/locale/$LANG ]] && export LANG=en_US.UTF-8
 typeset -U path PATH fpath
 
-if [[ -z ${JAVA_HOME:-} && -x ${HOMEBREW_PREFIX:-/opt/homebrew}/opt/openjdk/bin/java ]]; then
-  export JAVA_HOME="${HOMEBREW_PREFIX:-/opt/homebrew}/opt/openjdk/libexec/openjdk.jdk/Contents/Home"
-  path=("${HOMEBREW_PREFIX:-/opt/homebrew}/opt/openjdk/bin" $path)
-fi
-
 if (( $+commands[rbenv] )); then
   eval "$(rbenv init - --no-rehash zsh)"
 fi

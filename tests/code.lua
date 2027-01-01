@@ -9,16 +9,10 @@ T.case("the project's command", function()
     guess({ Makefile = { "all:", "test:", "\techo" } }),
     guess({ Makefile = { "all:", "\techo" } }),
   }, { "make test", "make" })
-  T.eq("project: npm, cargo, lein and Babashka", {
+  T.eq("project: npm and cargo", {
     guess({ ["package.json"] = { '{"scripts":{"test":"x"}}' } }),
     guess({ ["Cargo.toml"] = {} }),
-    guess({ ["project.clj"] = {} }),
-    guess({ ["bb.edn"] = { "{:tasks {test {:task 1}}}" } }),
-  }, { "npm test", "cargo test", "lein test", "bb test" })
-  T.eq("project: clojure only with a :test alias that runs tests", {
-    guess({ ["deps.edn"] = { '{:aliases {:test {:main-opts ["-m" "r"]}}}' } }),
-    guess({ ["deps.edn"] = { '{:aliases {:test {:extra-paths ["test"]}}}' } }),
-  }, { "clojure -M:test", nil })
+  }, { "npm test", "cargo test" })
   T.eq(
     "project: pytest for a Python project",
     vim.endswith(guess({ ["pyproject.toml"] = {} }), " -m pytest"),

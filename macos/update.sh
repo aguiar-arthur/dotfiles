@@ -4,13 +4,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib.sh"
 
-CLOJURE="$DOT/config/nvim/lua/dotfiles/clojure/repl.lua"
 SECURITY="$DOT/.github/workflows/security.yml"
-
-clojars() {
-  curl -fsS --max-time 30 "https://clojars.org/api/artifacts/$1" |
-    perl -MJSON::PP -0e 'print((grep { /^[\d.]+$/ } map { $_->{version} } @{ decode_json(<STDIN>)->{recent_versions} })[0] // "")'
-}
 
 pypi() {
   curl -fsS --max-time 30 "https://pypi.org/pypi/$1/json" |
@@ -44,10 +38,8 @@ step_nvim() {
 }
 
 step_versions() {
-  title "nREPL, CIDER and zizmor versions"
+  title "zizmor version"
   local failed=0
-  bump "$CLOJURE" '(nrepl = ")[^"]+(")' "$(clojars nrepl/nrepl)" nrepl || failed=1
-  bump "$CLOJURE" '(cider_nrepl = ")[^"]+(")' "$(clojars cider/cider-nrepl)" cider-nrepl || failed=1
   bump "$SECURITY" '(zizmor==)[\d.]+( )' "$(pypi zizmor)" zizmor || failed=1
   return "$failed"
 }

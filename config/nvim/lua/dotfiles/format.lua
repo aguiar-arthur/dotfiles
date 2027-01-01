@@ -74,10 +74,6 @@ local style_markers = {
   ),
   markdown = any_file(M.markdown_markers),
   toml = any_file({ ".taplo.toml", "taplo.toml" }),
-  clojure = either(
-    any_file({ ".cljfmt.edn", "cljfmt.edn", ".cljfmt.clj", "cljfmt.clj" }),
-    file_matching(".lsp/config.edn", ":cljfmt")
-  ),
 }
 for _, ft in ipairs({
   "css",

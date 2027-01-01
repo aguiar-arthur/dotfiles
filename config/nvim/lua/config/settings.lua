@@ -40,7 +40,7 @@ local M = {
     "toml",
   },
   mason_tools = { "shellcheck", "debugpy" },
-  system_servers = { rumdl = "rumdl", clojure_lsp = "clojure-lsp", jdtls = "jdtls" },
+  system_servers = { rumdl = "rumdl" },
   parsers = {
     "bash",
     "bibtex",

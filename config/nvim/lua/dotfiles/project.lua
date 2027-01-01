@@ -4,9 +4,6 @@ local MARKERS = {
   "Makefile",
   "package.json",
   "Cargo.toml",
-  "deps.edn",
-  "project.clj",
-  "bb.edn",
   "pyproject.toml",
   "pytest.ini",
   ".nvim.lua",
@@ -40,16 +37,6 @@ local guesses = {
   end,
   function(root)
     return read(root .. "/Cargo.toml") and "cargo test" or nil
-  end,
-  function(root)
-    local test = (read(root .. "/deps.edn") or ""):match(":test%s*(%b{})")
-    return test and test:find(":main-opts", 1, true) and "clojure -M:test" or nil
-  end,
-  function(root)
-    return read(root .. "/project.clj") and "lein test" or nil
-  end,
-  function(root)
-    return (read(root .. "/bb.edn") or ""):find("[%s{]test%s*{") and "bb test" or nil
   end,
   function(root)
     if read(root .. "/pyproject.toml") or read(root .. "/pytest.ini") then

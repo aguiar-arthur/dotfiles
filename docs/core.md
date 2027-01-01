@@ -108,10 +108,9 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
   its modules exist, `test_look` that it draws. Its call is in a `pcall`; turning it off is
   deleting that line.
 - which-key watches the buffer of the last `BufEnter`. `nvim_win_set_buf` into another window
-  (Conjure's log, opened when it tries to connect to an nREPL) fires one without a `BufEnter`
-  back, so with clojure-lsp's `LspAttach` clearing the file's triggers nothing rebuilt them and
-  `<Space>` did nothing until the file was opened again. `autocmds.lua` replays which-key's own
-  `BufEnter` for the buffer that is current.
+  fires one without a `BufEnter` back, so once that buffer's `LspAttach` clears the file's
+  triggers nothing rebuilds them and `<Space>` does nothing. `autocmds.lua` replays which-key's
+  own `BufEnter` for the buffer that is current.
 - A theme's terminal colors outlive it: `ColorSchemePre` clears them, or the next theme's palette
   would be read from them.
 - The palette is read before our overrides are set; reading it later reads our own colors back.

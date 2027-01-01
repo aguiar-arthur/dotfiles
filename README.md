@@ -30,14 +30,13 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 | **Never restyles other people's code** | format on save only where the project declares a style |
 | **LaTeX** | `,ll` builds the PDF beside the source and keeps every auxiliary file out of the project, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
 | **Org mode** | notes, TODOs and an agenda in plain `.org` files, capture from anywhere with `Space n c`, and any file presented as slides with code that runs |
-| **Clojure in one key** | `,cj` starts the REPL and connects; results appear next to the code |
 | **Built for AI assistants** | `AGENTS.md` and one doc per context, so an agent changes it without breaking it |
 | **Idempotent, part by part** | run it again and it only does what is missing; install only Neovim on a borrowed Mac |
 | **Small on purpose** | about 40 plugins, each well tested and maintained, pinned in a lockfile you can roll back |
 
 ## What you get
 
-- **Neovim**: the editor for everything: code in 17 languages with their servers, run, test and
+- **Neovim**: the editor for everything: code in 15 languages with their servers, run, test and
   debug, git, LaTeX, Markdown, Org.
 - **Starship** prompt, **zsh**, **tmux** and **Ghostty**, all in Dracula with
   JetBrains Mono Nerd Font.
@@ -89,7 +88,7 @@ Neovim, terminal, tmux and apps install on their own, so a machine gets only wha
 
 | Part | Command | Installs and links |
 |---|---|---|
-| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, ImageMagick, lazygit, gh, Clojure and its tools, the Java server, MacTeX (no GUI), latexindent; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
+| Neovim | `macos/nvim/install.sh` | Neovim, git, ripgrep, ast-grep, fd, tree-sitter, node, python, the formatters, pandoc, ImageMagick, lazygit, gh, MacTeX (no GUI), latexindent; `~/.config/nvim`, `~/.config/rumdl/rumdl.toml`, `~/.latexmkrc`; then the plugins, servers and parsers |
 | Terminal | `macos/terminal/install.sh` | Starship, eza, fzf, zoxide, zsh-autosuggestions, zsh-syntax-highlighting, delta, Ghostty, JetBrains Mono Nerd Font; `~/.config/starship.toml`, `~/.config/ghostty/config.ghostty`, `~/.config/git/`, the `~/.zshrc` block |
 | tmux | `macos/tmux/install.sh` | tmux, fzf, zoxide, lazygit, delta; `~/.config/tmux/tmux.conf` and `project.sh`, lazygit's Dracula `config.yml`; the whichkey-tmux plugin in `~/.config/tmux/plugins/` |
 | Apps | `macos/apps/install.sh` | uv, ruby, rbenv, jq, mole, gitleaks, GrandPerspective, Claude Code and its `~/.claude/` setup, `~/.config/notify/notify.sh`; a fast key repeat |
@@ -114,7 +113,7 @@ Details: [docs/install.md](docs/install.md).
 ## Using Neovim
 
 `Space` is the leader key and `,` the local leader. `Space …` keys work in every file;
-`, …` keys depend on the file type (run, test, debug, LaTeX, Clojure). Press either one and
+`, …` keys depend on the file type (run, test, debug, LaTeX). Press either one and
 wait: which-key lists every key that follows, so nothing has to be memorised.
 `Space ?` lists the keys of the current buffer, and `Space f k` searches every key.
 
@@ -131,7 +130,7 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
 | `Space g g` | lazygit |
 | `Q` | add or remove a cursor here, then edit at all of them; `Esc` clears them |
 | `ZR` | restart Neovim with the same windows, such as after a config change |
-| `,r` | run the file (Python, Lua, shell, zsh, JavaScript, C, C++, Java, Ruby, Rust) |
+| `,r` | run the file (Python, Lua, shell, zsh, JavaScript, C, C++, Ruby, Rust) |
 | `Space m m` | run the project's tests or build; errors go to a list (`]q` / `[q`) |
 
 ### What is in it
@@ -143,8 +142,8 @@ wait: which-key lists every key that follows, so nothing has to be memorised.
   also by syntax; completion with blink.cmp (`Tab` walks a snippet's fields, `Enter` accepts).
 - **Windows and terminals**: floating, bottom and side terminals that keep their history, and one
   session per folder, restored on start.
-- **Code**: servers for Lua, Python, JavaScript, TypeScript, Java, C, C++, Rust, HTML, CSS, JSON,
-  YAML, TOML, Bash, Markdown, LaTeX and Clojure. `,r` runs the file, `,t` runs tests (Neotest),
+- **Code**: servers for Lua, Python, JavaScript, TypeScript, C, C++, Rust, HTML, CSS, JSON,
+  YAML, TOML, Bash, Markdown and LaTeX. `,r` runs the file, `,t` runs tests (Neotest),
   `,d` debugs with a watch panel. `Space m m` runs the project's own tests or build (guessed from
   its `Makefile`, `package.json`, `Cargo.toml`, …, or `vim.g.project_command` in its `.nvim.lua`),
   `Space m c` changes the command and `Space m q` stops it.
@@ -164,14 +163,6 @@ One behaviour to know:
   `stylua.toml`, `[tool.ruff]`, …), so other people's code is never restyled. Prettier runs a
   project's JavaScript, so it also needs a `.nvim.lua` approved with `:trust` next to its config.
   `Space l f` formats anywhere; `Space u f` turns format-on-save off.
-
-### Clojure
-
-Open a file of a `deps.edn`, `project.clj` or `bb.edn` (Babashka) project and press `,cj`: it
-starts an nREPL in a terminal below and connects as soon as it is up. Results show next to the
-code, completion also offers what the REPL knows, and failing tests are marked on their line.
-`Tab` jumps between the two ends of a form, as `%` does. With `deps.edn`, the REPL includes your
-`:dev` and `:test` aliases; set `vim.g.clojure_aliases` in a project's `.nvim.lua` for others.
 
 ## LaTeX
 
@@ -217,7 +208,7 @@ the headline when it moves or is renamed.
 
 `]k` / `[k` go to the next / previous block. `,be` runs the code block under the cursor (or the
 selection), one at a time, with [sniprun](https://github.com/michaelb/sniprun) and shows its output
-below it (Bash, Python, Clojure, Ruby, JavaScript, Rust and more, with the program installed; Lua
+below it (Bash, Python, Ruby, JavaScript, Rust and more, with the program installed; Lua
 runs inside Neovim); `,bc` clears it. `,bw` writes the output in the file instead, under
 `#+RESULTS:`.
 
@@ -291,8 +282,7 @@ terminal untouched. Then:
 - Do not put personal tokens or SSH keys there; log in with a short-lived, narrow token, or
   none, and run `gh auth logout` or delete it when you leave.
 - Do not trust a `.nvim.lua` from a repository you did not write; `exrc` asks before running
-  one, so answer no. clojure-lsp runs a project's build tool to read its classpath, so open
-  Clojure files of repositories you did not write with care.
+  one, so answer no.
 - Before running anything on a fresh clone, read `git log` for commits you do not recognise.
 - When you leave, remove `~/.config/nvim`, `~/.local/share/nvim`, `~/.local/state/nvim` and
   `~/.cache/nvim`.

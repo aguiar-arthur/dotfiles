@@ -19,10 +19,7 @@ return {
       {
         "<localleader>r",
         "<cmd>RunFile<CR>",
-        ft = vim.list_extend(
-          vim.tbl_keys(commands),
-          { "javascript", "java", "c", "cpp", "ruby", "rust" }
-        ),
+        ft = vim.list_extend(vim.tbl_keys(commands), { "javascript", "c", "cpp", "ruby", "rust" }),
         desc = "Run file",
       },
     },

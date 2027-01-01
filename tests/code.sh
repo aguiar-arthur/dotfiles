@@ -56,7 +56,6 @@ test_servers_per_language() {
   printf 'const x: number = 1;\n' >"$PROJ/servers/a.ts"
   printf 'const y = 1;\n' >"$PROJ/servers/a.js"
   printf 'int main(void) { return 0; }\n' >"$PROJ/servers/a.c"
-  printf 'class A {}\n' >"$PROJ/servers/A.java"
   mkdir -p "$PROJ/servers/src"
   printf '[package]\nname = "a"\nversion = "0.1.0"\nedition = "2021"\n' >"$PROJ/servers/Cargo.toml"
   printf 'fn main() {}\n' >"$PROJ/servers/src/main.rs"
@@ -66,10 +65,10 @@ test_servers_per_language() {
     a.json:jsonls:vscode-json-language-server a.yaml:yamlls:yaml-language-server \
     a.toml:taplo:taplo a.tex:texlab:texlab a.bib:texlab:texlab a.md:marksman:marksman \
     a.ts:ts_ls:typescript-language-server a.js:ts_ls:typescript-language-server \
-    a.c:clangd:clangd src/main.rs:rust_analyzer:rust-analyzer A.java:jdtls:; do
+    a.c:clangd:clangd src/main.rs:rust_analyzer:rust-analyzer; do
     file="${item%%:*}"
     server="${item#*:}"
-    if { [ -n "${server#*:}" ] && ! mason "${server#*:}"; } || { [ -z "${server#*:}" ] && ! have "${server%%:*}"; }; then
+    if ! mason "${server#*:}"; then
       skip "${server%%:*} attaches to $file" "not installed"
       continue
     fi
@@ -113,8 +112,6 @@ test_format() {
   : >"$base/ruff.toml"
   : >"$base/.rumdl.toml"
   : >"$base/taplo.toml"
-  printf '{}\n' >"$base/cljfmt.edn"
-  printf '{}\n' >"$base/deps.edn"
   printf '[*.sh]\nindent_style = space\nindent_size = 2\n' >"$base/.editorconfig"
   printf '{}\n' >"$base/.prettierrc"
   printf 'local  a   =   {1,2}\n' >"$base/a.lua"
@@ -123,7 +120,6 @@ test_format() {
   printf '# A\n\n\n\ntext\n' >"$base/a.md"
   printf 'a=1\n' >"$base/a.toml"
   printf '{"a":1,"b":[1,2]}\n' >"$base/a.json"
-  printf '(defn f [x]\n(inc x))\n' >"$base/a.clj"
   if have stylua; then
     format_case "save formats Lua with stylua" a.lua "" "local a = { 1, 2 }"
     start_nvim "$free" a.lua
@@ -152,11 +148,6 @@ test_format() {
     format_case "save formats TOML with taplo" a.toml taplo "a = 1"
   else
     skip "save formats TOML with taplo" "taplo not installed by Mason"
-  fi
-  if have clojure-lsp; then
-    format_case "save formats Clojure with cljfmt" a.clj clojure_lsp "(defn f [x]|  (inc x))"
-  else
-    skip "save formats Clojure with cljfmt" "clojure-lsp not installed"
   fi
   if have prettier; then
     : >"$base/.nvim.lua"
@@ -208,69 +199,4 @@ test_test_keys() {
     skip "Python: ,tf passes the file through Neotest" "pytest could not be installed"
   fi
   stop_nvim
-}
-
-test_clojure() {
-  mkdir -p "$PROJ/clj"
-  printf '(ns demo)\n(defn f [x] x)\n' >"$PROJ/clj/demo.clj"
-  start_nvim "$PROJ/clj" demo.clj
-  probe "Clojure: Conjure keeps ,rr for refresh" 'vim.fn.maparg(",rr", "n", false, true).desc or ""' "Refresh changed namespaces" 30
-  probe "Clojure: Conjure keeps ,tc for the test under the cursor" 'vim.fn.maparg(",tc", "n", false, true).desc or ""' "Run the test under the cursor" 10
-  probe "Clojure: ,r does not run a file" 'vim.fn.maparg(",r", "n") == "" and 1 or 0' 1 5
-  if have clojure-lsp; then
-    probe "Clojure: clojure-lsp attaches" "$(clients clojure_lsp)" 1 60
-    probe "Clojure: ,o stays paredit's raise" 'vim.fn.maparg(",o", "n", false, true).desc or ""' "Raise form"
-  fi
-  keys ,cj
-  probe "Clojure: ,cj without deps.edn says so" 'Snacks.notifier.get_history()[#Snacks.notifier.get_history()].msg' "No deps.edn, project.clj or bb.edn above this file"
-  stop_nvim
-  printf '{:paths ["."] :aliases {:test {:main-opts ["-m" "no.such.runner"]}}}\n' >"$PROJ/clj/deps.edn"
-  if ! have clojure; then
-    skip "Clojure: ,cj starts the REPL and connects" "clojure not installed"
-    return
-  fi
-  echo 1 >"$PROJ/clj/.nrepl-port"
-  start_nvim "$PROJ/clj" demo.clj
-  if have clojure-lsp; then
-    probe "Clojure: a project starts clojure-lsp" "$(clients clojure_lsp)" 1 60
-  fi
-  keys ,cj
-  probe "Clojure: ,cj replaces a dead .nrepl-port" '(vim.fn.readfile(".nrepl-port")[1] or "1") ~= "1" and 1 or 0' 1 240
-  probe "Clojure: ,cj connects Conjure" 'require("conjure.client.clojure.nrepl.state").get("conn") and 1 or 0' 1 30
-  probe "Clojure: completion asks the REPL (Conjure's omnifunc in blink)" '(vim.bo.omnifunc == "v:lua._conjure_omnifunc" and require("blink.cmp.config").sources.providers.omni.enabled()) and 1 or 0' 1 10
-  local terminals='#vim.tbl_filter(function(w) return vim.bo[vim.api.nvim_win_get_buf(w)].buftype == "terminal" end, vim.api.nvim_list_wins())'
-  keys ,ct
-  probe "Clojure: ,ct hides the REPL window and the cursor stays" "($terminals) .. vim.bo.filetype" 0clojure 10
-  keys ,ct
-  probe "Clojure: ,ct shows it again" "($terminals) .. vim.bo.filetype" 1clojure 10
-  local failures='table.concat(vim.tbl_map(function(d) return d.lnum + 1 end, vim.diagnostic.get(0, { namespace = vim.api.nvim_get_namespaces().dotfiles_clojure_tests })), " ")'
-  printf '(ns demo-test (:require [clojure.test :refer [deftest is]]))\n(deftest adds\n  (is (= 3 (+ 1 1))))\n' >"$PROJ/clj/demo_test.clj"
-  send ':silent edit demo_test.clj<CR>'
-  keys ,eb
-  sleep 2
-  keys ,tn
-  probe "Clojure: a failing test is marked on its line" "$failures" 3 30
-  send ':silent! %s/(= 3 /(= 2 /<CR>'
-  send ':silent write<CR>'
-  keys ,eb
-  sleep 2
-  keys ,tn
-  probe "Clojure: and the mark goes when it passes" "$failures" "" 30
-  send ':silent edit demo.clj<CR>'
-  keys ,cq
-  probe "Clojure: ,cq stops the REPL" "($terminals) .. vim.fn.filereadable(\".nrepl-port\")" 00 15
-  sleep 2
-  probe "Clojure: and reports no failed terminal" "$(notified "Terminal exited")" 0 5
-  stop_nvim
-  rm -f "$PROJ/clj/deps.edn" "$PROJ/clj/.nrepl-port"
-  if ! have bb; then
-    skip "Clojure: ,cj starts Babashka for bb.edn" "bb not installed"
-    return
-  fi
-  printf '{}\n' >"$PROJ/clj/bb.edn"
-  start_nvim "$PROJ/clj" demo.clj
-  keys ,cj
-  probe "Clojure: ,cj starts Babashka for bb.edn and connects" 'require("conjure.client.clojure.nrepl.state").get("conn") and 1 or 0' 1 60
-  stop_nvim
-  rm -f "$PROJ/clj/bb.edn" "$PROJ/clj/.nrepl-port"
 }
