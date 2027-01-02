@@ -30,8 +30,7 @@ its table also needs the downstream docs.
 1. Read the context's doc; its "Changing it" section has the steps for the usual changes.
 2. Change the code and its check in `tests/` together; the doc only when how it works, a pitfall or
    a step of "Changing it" changes.
-3. Run `tests/nvim.sh` (quick); run `full` when the doc's checks name a `full:` test you
-   touched. Say plainly what you could not check (GUI, real language servers, LaTeX).
+3. Run `tests/run.sh`. Say plainly what you could not check (GUI, real language servers, LaTeX).
 
 ## Layout
 
@@ -42,15 +41,15 @@ config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex, claude,
 macos/         install.sh runs the parts (nvim, terminal, tmux, apps); each has a Brewfile,
                install.sh and link.sh; lib.sh is what they share; update.sh updates it all,
                health.sh reports on the Mac and cleanup.sh frees it up
-tests/         nvim.sh (quick, full, fresh) and its checks
+tests/         run.sh and its checks
 windows/       health, updates, backup, repair, cleanup: standalone, never installed or tested
 ```
 
 ## Rules
 
 - **No AI helpers in the editor**: no assistant, chat or AI completion plugin.
-- **Simple first.** No flags, no tests beyond `tests/nvim.sh`, no CI beyond the security
-  workflows and the quick tests. Install scripts check nothing about the machine: that is only
+- **Simple first.** No flags, no tests beyond `tests/run.sh`, no CI beyond the security
+  workflows and the tests. Install scripts check nothing about the machine: that is only
   `macos/health.sh` and `macos/cleanup.sh`, run by hand. A part of `macos/` runs on its own on a
   machine where the rest must stay untouched, so no script takes an argument. Scripts are
   idempotent, and every network step has a timeout or a failure path.

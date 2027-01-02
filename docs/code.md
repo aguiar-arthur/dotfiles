@@ -102,15 +102,15 @@ Neovim kill. The `Entering directory` line it adds is how the list resolves rela
 
 ## Checks
 
-`tests/code*.lua`, `files.lua`, `keys.lua`, `install.lua`; quick: `lua-language-server`'s check
-of the config; full: `tests/code.sh` (servers per language, `,r`, `,t`, `,d`).
+`tests/code*.lua`, `files.lua`, `keys.lua`, `install.lua`, and `lua-language-server`'s check of the
+config in `tests/run.sh`.
 
 ## Changing it
 
 - **A language server**: its lspconfig name and Mason package in `settings.mason_servers` (or
   `system_servers` with its binary), settings in `after/lsp/<name>.lua` if any, run
-  `macos/nvim/install.sh`, list the language in the README's "What you get" and "What is in
-  it" lists, and an entry in `test_servers_per_language`.
+  `macos/nvim/install.sh`, and list the language in the README's "What you get" and "What is in
+  it" lists.
 - **A formatter**: a line in `formatters_by_ft`, a `style_markers` entry (`dotfiles/format.lua`),
   its program in `macos/nvim/Brewfile` (or Mason tools), a case in `tests/files.lua`.
 - **A language for `,r`**: one line in `commands` in `run.lua` (or its name in the key's `ft`

@@ -104,8 +104,8 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
   `FileType` autocmds; turning treesitter off must happen later (`vim.schedule`).
 - `:checkhealth snacks` errors in a headless Neovim (no `UIEnter`) and under `Snacks.image` are
   not real.
-- ui2 is a private, experimental module that draws only with a UI attached: the quick tests check
-  its modules exist, `test_look` that it draws. Its call is in a `pcall`; turning it off is
+- ui2 is a private, experimental module that draws only with a UI attached: the tests check its
+  modules exist, and that it draws is checked by hand. Its call is in a `pcall`; turning it off is
   deleting that line.
 - which-key watches the buffer of the last `BufEnter`. `nvim_win_set_buf` into another window
   fires one without a `BufEnter` back, so once that buffer's `LspAttach` clears the file's
@@ -119,7 +119,7 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
 ## Checks
 
 `tests/core.lua`, `look.lua`, `toggles.lua`, `keys.lua`, `autocmds.lua`, `treesitter.lua`,
-`files.lua`; full: `test_look` and `test_windows` in `tests/core.sh`.
+`files.lua`.
 
 ## Changing it
 

@@ -63,7 +63,7 @@ fzf, each in its own session. zoxide learns folders from the zsh block of the te
 - Mason installs nothing at startup: a new server needs `macos/nvim/install.sh`.
 - Mason's Python tools run from a venv tied to Homebrew's Python minor version; after a
   `brew upgrade` to a new one `dotfiles.install.mason` counts them missing, `install.sh` reinstalls
-  them and the quick tests report them broken.
+  them and the tests report them broken.
 - Every network step has a timeout or a failure path. The Homebrew installer's download is
   checked before it runs. `run()` catches each step's error and ends with `+cquit 1`.
 - The zsh block runs last in `~/.zshrc`. fzf's keys come from `fzf --zsh` after `bindkey -e`. The
@@ -109,9 +109,10 @@ fzf, each in its own session. zoxide learns folders from the zsh block of the te
 
 ## Checks
 
-`tests/install.lua`; quick: the version bump of `macos/update.sh`, the zsh, Claude Code, tmux
-(`tests/tmux.sh`), Ghostty (`+validate-config`), shell and lockfile checks in `tests/nvim.sh`;
-full: `install` in `tests/lib.sh`, and `fresh` in a throwaway folder.
+`tests/install.lua`, and in `tests/run.sh` the version bump of `macos/update.sh`, the zsh, Claude
+Code, tmux (`tests/tmux.sh`), Ghostty (`+validate-config`), shell and lockfile checks. CI runs
+`macos/nvim/link.sh` and `dotfiles.install` on a clean runner; the `install.sh` scripts are checked
+by hand.
 
 ## Updating
 
@@ -120,7 +121,7 @@ workflows' actions). `macos/update.sh` does it all and goes on past a failed ste
 and `brew upgrade`, `Lazy! update` (the one place `:Lazy update` is right), Mason packages with a
 newer version and the parsers (`dotfiles.install.run(true)`, which also gives Mason's Python tools
 a venv for a new Python), the newest zizmor (PyPI) in `security.yml`, whichkey-tmux, then
-`tests/nvim.sh full`. It ends with `git diff --stat`.
+`tests/run.sh`. It ends with `git diff --stat`.
 
 Then read `git diff config/nvim/lazy-lock.json`; `git checkout` of the lockfile and `:Lazy restore`
 are the way back. After a Neovim update check `ui2` in a real terminal (see [core](core.md)); if it

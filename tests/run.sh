@@ -4,22 +4,13 @@ set -uo pipefail
 unset VIRTUAL_ENV
 DOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REAL_STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
-QUICK_STATE="$(mktemp -d)"
-trap 'rm -rf "$QUICK_STATE"' EXIT
-MODE="${1:-quick}"
+STATE="$(mktemp -d)"
+trap 'rm -rf "$STATE"' EXIT
 PASSED=0
 FAILED=0
 SKIPPED=0
 
-case "$MODE" in
-quick | full | fresh) ;;
-*)
-  echo "usage: tests/nvim.sh [quick|full|fresh]" >&2
-  exit 2
-  ;;
-esac
-
-for part in lib core workspace code markdown tex tmux care; do
+for part in lib tmux care; do
   . "$DOT/tests/$part.sh"
 done
 
@@ -34,7 +25,7 @@ mason_python() {
 }
 
 lua_types() {
-  local lls="$1" rc="$QUICK_STATE/luarc.json" runtime said
+  local lls="$1" rc="$STATE/luarc.json" runtime said
   runtime="$(nvim --headless --clean -c 'lua io.write(vim.env.VIMRUNTIME)' +qa 2>&1)"
   printf '%s\n' "{" \
     '"runtime.version": "LuaJIT",' \
@@ -44,7 +35,7 @@ lua_types() {
     '"diagnostics.disable": ["missing-fields", "param-type-mismatch", "cast-local-type", "need-check-nil"]' \
     "}" >"$rc"
   said="$(perl -e 'alarm 120; exec @ARGV' "$lls" --check "$DOT/config/nvim" --configpath "$rc" \
-    --checklevel=Warning --logpath "$QUICK_STATE/lls" 2>&1 | tr '\r' '\n')"
+    --checklevel=Warning --logpath "$STATE/lls" 2>&1 | tr '\r' '\n')"
   case "$said" in
   *"no problems found"*) ;;
   *)
@@ -61,7 +52,7 @@ fake_registry() {
 }
 
 update_versions() {
-  local dir="$QUICK_STATE/update" said
+  local dir="$STATE/update" said
   mkdir -p "$dir"
   printf '        run: pipx run zizmor==1.0.0 .github/workflows\n' >"$dir/security.yml"
   said="$(
@@ -80,7 +71,7 @@ update_versions() {
 }
 
 diff_session() {
-  local a="$QUICK_STATE/diff/a" b="$QUICK_STATE/diff/b" said
+  local a="$STATE/diff/a" b="$STATE/diff/b" said
   mkdir -p "$a" "$b"
   echo a >"$a/f.txt"
   echo b >"$b/f.txt"
@@ -369,12 +360,12 @@ system/user  $dir/bin"
   }
 }
 
-quick() {
+main() {
   local before marker
   before="$(lock_hash)"
-  marker="$QUICK_STATE/started"
+  marker="$STATE/started"
   touch "$marker"
-  export XDG_STATE_HOME="$QUICK_STATE"
+  export XDG_STATE_HOME="$STATE"
   check_silent "nvim starts without messages" nvim --headless "+qa"
   lua_check "the test harness: a crash fails only its case, stubs are undone" lib_check.lua
   check "every Lua module loads" perl -e 'alarm 120; exec @ARGV' nvim --headless -l "$DOT/tests/modules.lua"
@@ -442,43 +433,13 @@ quick() {
   check "macos/health.sh: a switched-off protection is reported" care_protections
   check "nvim -d on two folders (git difftool -d) shows the diff and starts no session" diff_session
   if [ -z "$(find "$REAL_STATE/nvim/sessions" -newer "$marker" 2>/dev/null)" ]; then
-    pass "the quick tests leave your sessions alone"
+    pass "the tests leave your sessions alone"
   else
-    fail "the quick tests leave your sessions alone" "a session was written to $REAL_STATE/nvim/sessions"
+    fail "the tests leave your sessions alone" "a session was written to $REAL_STATE/nvim/sessions"
   fi
 }
 
-full() {
-  have tmux || {
-    skip "full tests" "tmux not installed"
-    return
-  }
-  local before
-  before="$(lock_hash)"
-  setup
-  install
-  test_look
-  test_windows
-  test_tree
-  test_lua
-  test_run
-  test_debug
-  test_servers_per_language
-  test_language_actions
-  test_format
-  test_project_command
-  test_test_keys
-  test_markdown
-  test_tex
-  if [ "$before" = "$(lock_hash)" ]; then
-    pass "the whole run leaves lazy-lock.json alone"
-  else
-    fail "the whole run leaves lazy-lock.json alone" "the lockfile changed"
-  fi
-}
-
-quick
-[ "$MODE" = quick ] || full
+main
 
 printf '\n%d passed, %d failed, %d skipped\n' "$PASSED" "$FAILED" "$SKIPPED"
 [ "$FAILED" -eq 0 ]

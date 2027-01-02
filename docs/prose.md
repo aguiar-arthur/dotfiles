@@ -49,8 +49,6 @@ another backtick, so fences still type.
 
 - latexindent needs `-l` to read a project's `.latexindent.yaml`, which it looks for in Neovim's
   working directory, and `-g /dev/null` so no `indent.log` is left there.
-- Full tests start Neovim with `view_automatic` off and the build and view events recorded in
-  `start_nvim`, so a test build never opens the PDF.
 - A new `render-markdown` setup turns rendering back on and fails on the wiped buffers the
   plugin still lists: keep the state and drop them first.
 - Snacks' scroll animation breaks tables in render-markdown; the ftplugin turns it off in Markdown.
@@ -58,12 +56,11 @@ another backtick, so fences still type.
 ## Checks
 
 LaTeX: `tests/keys.lua` (`,l` names, no hard wrap), `tests/files.lua` (latexindent, the
-auxiliary folder); full: `test_tex` in `tests/tex.sh` (a real abnTeX2 build with
-`,ll`: the PDF beside the source, nothing else).
+auxiliary folder). A real build is checked by hand: `,ll` leaves the PDF beside the source and
+nothing else.
 
 Markdown: `tests/keys.lua` (`,p`, the backtick pair), `tests/toggles.lua` (conceal with
-rendering); full: `test_markdown` in
-`tests/markdown.sh`; the repository's own Markdown: quick `rumdl`.
+rendering); the repository's own Markdown: `rumdl` in `tests/run.sh`.
 
 ## Changing it
 

@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  quick:
+  tests:
     runs-on: macos-latest
     timeout-minutes: 45
     env:
@@ -35,5 +35,5 @@ jobs:
         run: nvim --headless "+Lazy! restore" +qa
       - name: Servers, parsers and spell files
         run: nvim --headless "+lua require('dotfiles.install').run()" "+cquit 1"
-      - name: Quick tests
-        run: tests/nvim.sh
+      - name: Tests
+        run: tests/run.sh

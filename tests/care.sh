@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 
 care_home() {
-  local dir="$QUICK_STATE/care-$1" item
+  local dir="$STATE/care-$1" item
   rm -rf "$dir"
   mkdir -p "$dir/.Trash" "$dir/Library/LaunchAgents"
   for item in "Caches/com.gone.app" "Application Support/com.kept.app" "Application Support/com.kept.helper" \

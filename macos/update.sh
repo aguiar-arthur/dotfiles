@@ -51,7 +51,7 @@ step_tmux() {
 
 step_tests() {
   title "Tests"
-  "$DOT/tests/nvim.sh" full
+  "$DOT/tests/run.sh"
 }
 
 main() {

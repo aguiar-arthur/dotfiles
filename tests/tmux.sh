@@ -28,12 +28,12 @@ tmux_keys() {
   typed() { printf "$1" >&3; }
   "${t[@]}" -f "$DOT/config/tmux/tmux.conf" new-session -d -x 120 -y 30 -s main sh
   left="$("${t[@]}" display -p -t main '#{pane_id}')"
-  file="$QUICK_STATE/nav.txt"
+  file="$STATE/nav.txt"
   printf 'navigation\n' >"$file"
-  right="$("${t[@]}" split-window -h -P -F '#{pane_id}' -t main "env XDG_STATE_HOME='$QUICK_STATE' nvim -n -i NONE '$file'")"
-  mkfifo "$QUICK_STATE/keys"
-  exec 3<>"$QUICK_STATE/keys"
-  script -q /dev/null env TERM=xterm-256color "${t[@]}" attach -t main >/dev/null 2>&1 3>&- < <(exec cat "$QUICK_STATE/keys" 3>&-) &
+  right="$("${t[@]}" split-window -h -P -F '#{pane_id}' -t main "env XDG_STATE_HOME='$STATE' nvim -n -i NONE '$file'")"
+  mkfifo "$STATE/keys"
+  exec 3<>"$STATE/keys"
+  script -q /dev/null env TERM=xterm-256color "${t[@]}" attach -t main >/dev/null 2>&1 3>&- < <(exec cat "$STATE/keys" 3>&-) &
   tmux_until clients 1 || out="$out
 no client attached"
   tmux_until runs_nvim || out="$out
@@ -73,7 +73,7 @@ closing the popup detached the client behind it"
 closing the popup ended the scratch session"
   "${t[@]}" kill-server 2>/dev/null
   exec 3>&-
-  rm -f "$QUICK_STATE/keys"
+  rm -f "$STATE/keys"
   [ -z "$out" ] || {
     echo "${out#$'\n'}"
     return 1

@@ -59,8 +59,8 @@ commit out. `<leader>gD` (or `git difftool -d <rev>` in a shell) opens Neovim's 
 
 ## Checks
 
-`tests/workspace.lua`, `share.lua`, `keys.lua` (also `]c` / `[c`); quick: `nvim -d` on two
-folders; full: `tests/workspace.sh` (moving between the tree and the code).
+`tests/workspace.lua`, `share.lua`, `keys.lua` (also `]c` / `[c`), and `nvim -d` on two folders in
+`tests/run.sh`.
 Everything else here is plugin defaults.
 
 ## Changing it

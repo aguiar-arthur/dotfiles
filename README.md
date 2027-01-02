@@ -25,7 +25,7 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 
 | | |
 |---|---|
-| **Tested like software** | the checks drive a real Neovim in tmux: servers, debugger, a LaTeX build, a run on a fresh machine; every key is documented or a test fails |
+| **Tested like software** | `tests/run.sh` checks our own Neovim code and the shell setup, and CI runs it on a clean Mac on every push |
 | **Secure by default** | gitleaks, zizmor and ShellCheck on every push, actions pinned to a commit |
 | **Never restyles other people's code** | format on save only where the project declares a style |
 | **LaTeX** | `,ll` builds the PDF beside the source and keeps every auxiliary file out of the project, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
@@ -262,14 +262,14 @@ elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-pr
 |---|---|
 | `git clone` asks for the Command Line Tools | accept, wait for them, run the command again |
 | The brew step says `mactex-no-gui` conflicts with `basictex` | `brew uninstall --cask basictex`, then run `macos/nvim/install.sh` again |
-| basedpyright or debugpy stop starting after `brew upgrade` | `macos/nvim/install.sh` reinstalls them for the new Python (the quick tests name them) |
+| basedpyright or debugpy stop starting after `brew upgrade` | `macos/nvim/install.sh` reinstalls them for the new Python (`tests/run.sh` names them) |
 | A plugin update broke something | `git restore config/nvim/lazy-lock.json`, then `:Lazy restore` |
 | A Neovim update warns `ui2 is off` | delete the `ui2` lines in `config/nvim/lua/config/options.lua` |
 | No notification when Claude Code or `notify.sh` should send one | allow Script Editor in System Settings, Notifications, and check that no Focus is on |
 | Icons show as boxes | the terminal needs a Nerd Font (the terminal part installs one) |
 | Ghostty ignores the config | a non-empty `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` wins: delete it |
 | `:checkhealth snacks` errors in `nvim --headless` | not real; check in a real Neovim window |
-| Something else is off | `nvim --headless "+qa"` must print nothing; `~/dotfiles/tests/nvim.sh` names what is broken ([docs/tests.md](docs/tests.md)); `macos/install.sh` installs only what is missing |
+| Something else is off | `nvim --headless "+qa"` must print nothing; `~/dotfiles/tests/run.sh` names what is broken ([docs/tests.md](docs/tests.md)); `macos/install.sh` installs only what is missing |
 
 ## On a machine that is not yours
 
