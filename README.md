@@ -45,7 +45,8 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 
 Below: [install](#install), then [Neovim](#using-neovim), [LaTeX](#latex),
 [Markdown](#markdown), [Org](#org) and the [shell and terminal](#shell-prompt-and-terminal),
-then [troubleshooting](#troubleshooting) and [update](#update).
+then [troubleshooting](#troubleshooting), [health and cleanup](#health-and-cleanup) and
+[update](#update).
 How each part works inside is in
 [docs/](docs), one file per context (listed in [AGENTS.md](AGENTS.md#context-map)), which is
 also what an AI assistant reads before changing it.
@@ -291,6 +292,17 @@ GitHub checks this repository on every push and every Monday: ShellCheck on the 
 gitleaks on the history and zizmor on the workflows.
 
 </details>
+
+## Health and cleanup
+
+`macos/health.sh` reports on the Mac and changes nothing: updates, memory, disk, battery,
+backups, security protections, sharing services and what starts on its own, ending with what
+needs attention.
+
+`macos/cleanup.sh` frees space, asking `y`/`N` before each action: the Trash, caches (with
+[mole](https://github.com/tw93/Mole)), Homebrew leftovers, programs in no Brewfile, startup items
+and data left by apps that are gone, unused apps, installers and build folders. Read the paths
+before saying yes to leftovers: they are guessed from names ([docs/care.md](docs/care.md)).
 
 ## Update
 

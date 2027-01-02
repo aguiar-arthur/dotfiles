@@ -19,7 +19,7 @@ quick | full | fresh) ;;
   ;;
 esac
 
-for part in lib core workspace code markdown org tex tmux; do
+for part in lib core workspace code markdown org tex tmux care; do
   . "$DOT/tests/$part.sh"
 done
 
@@ -436,6 +436,10 @@ quick() {
   tool "rumdl" rumdl rumdl check "$DOT" --config "$DOT/config/rumdl/rumdl.toml"
   check "the dashboard clock draws its digits and date" clock_frame
   check "macos/update.sh: the newest zizmor goes in security.yml" update_versions
+  check "macos/cleanup.sh: without a terminal nothing changes" care_asks_first
+  check "macos/cleanup.sh: only data and startup items of apps that are gone go to the Trash" care_leftovers
+  check "macos/cleanup.sh: only programs in no Brewfile are offered" care_undeclared
+  check "macos/health.sh: a switched-off protection is reported" care_protections
   check "nvim -d on two folders (git difftool -d) shows the diff and starts no session" diff_session
   if [ -z "$(find "$REAL_STATE/nvim/sessions" -newer "$marker" 2>/dev/null)" ]; then
     pass "the quick tests leave your sessions alone"

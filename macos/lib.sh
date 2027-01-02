@@ -138,6 +138,29 @@ preference() {
   say set "$key $value (log out and in to apply)"
 }
 
+broken_startup_items() {
+  python3 -I - "$@" <<'PY'
+import glob, os, plistlib, sys
+
+for folder in sys.argv[1:]:
+    for path in sorted(glob.glob(os.path.join(folder, "*.plist"))):
+        try:
+            with open(path, "rb") as f:
+                data = plistlib.load(f)
+            program = data.get("Program") or (data.get("ProgramArguments") or [""])[0]
+        except Exception:
+            continue
+        if not program.startswith("/"):
+            continue
+        try:
+            os.stat(program)
+        except FileNotFoundError:
+            print(f"{path}\t{program}")
+        except OSError:
+            pass
+PY
+}
+
 plain_git_login() {
   if git config --global --get-all credential.helper 2>/dev/null | grep -q '^store'; then
     say warn "git keeps logins in plain text (~/.git-credentials); drop credential.helper = store from ~/.gitconfig"

@@ -23,6 +23,7 @@ Upstream offers, downstream consumes; a change upstream may break downstream.
 | Code | Prose | each adds its servers (texlab; rumdl, marksman) and uses the formatting rules; rumdl starts only under `format.markdown_markers` | `tests/keys.lua`; full: `test_tex`, `test_markdown` |
 | Core settings | Install | Install installs whatever the settings list | `tests/install.lua`, `fresh` |
 | Install | Code, Prose | Mason packages; MacTeX and `~/.latexmkrc` by `macos/nvim/link.sh` | `fresh` |
+| Install | Care | `lib.sh` helpers; mole comes from `macos/apps/Brewfile`; the Brewfiles are what cleanup keeps | `tests/care.sh` |
 
 ## Keeping it true
 

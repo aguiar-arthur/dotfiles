@@ -19,6 +19,7 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Org | [docs/org.md](docs/org.md) | nvim-orgmode: agenda, capture, the Org folder, its parser, `,be` code blocks, `,p` slides |
 | Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty, Claude Code, notifications |
 | Tests | [docs/tests.md](docs/tests.md) | `tests/`, where a new check goes, checking by hand |
+| Care | [docs/care.md](docs/care.md) | `macos/health.sh` (the Mac's health report), `macos/cleanup.sh` (caches, leftovers, unused apps) |
 | Windows | [docs/windows.md](docs/windows.md) | `windows/`: health verdict, data collection, updates, backup, repair, cleanup |
 
 How the contexts depend on each other is in [docs/map.md](docs/map.md): a change to something in
@@ -39,7 +40,8 @@ config/nvim/   Neovim >= 0.13: one spec per concern in lua/plugins/, our helpers
                lua/dotfiles/, per-server settings in after/lsp/
 config/        zsh, starship, tmux, rumdl, ghostty, lazygit, git, latex, claude, notify: one per program
 macos/         install.sh runs the parts (nvim, terminal, tmux, apps); each has a Brewfile,
-               install.sh and link.sh; lib.sh is what they share; update.sh updates it all
+               install.sh and link.sh; lib.sh is what they share; update.sh updates it all,
+               health.sh reports on the Mac and cleanup.sh frees it up
 tests/         nvim.sh (quick, full, fresh) and its checks
 windows/       health, updates, backup, repair, cleanup: standalone, never installed or tested
 ```
@@ -47,8 +49,9 @@ windows/       health, updates, backup, repair, cleanup: standalone, never insta
 ## Rules
 
 - **No AI helpers in the editor**: no assistant, chat or AI completion plugin.
-- **Simple first.** No health checks, no doctor, no flags, no tests beyond `tests/nvim.sh`, no
-  CI beyond the security workflows and the quick tests. A part of `macos/` runs on its own on a
+- **Simple first.** No flags, no tests beyond `tests/nvim.sh`, no CI beyond the security
+  workflows and the quick tests. Install scripts check nothing about the machine: that is only
+  `macos/health.sh` and `macos/cleanup.sh`, run by hand. A part of `macos/` runs on its own on a
   machine where the rest must stay untouched, so no script takes an argument. Scripts are
   idempotent, and every network step has a timeout or a failure path.
 - **No comments that say what**, in any file. Names and `desc` / `:wk` labels say what; a reason
