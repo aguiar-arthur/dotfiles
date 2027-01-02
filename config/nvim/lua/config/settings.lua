@@ -4,14 +4,6 @@ local M = {
   wrap = true,
   format_on_save = true,
   spelllang = { "en_us", "pt_br" },
-  org = {
-    dir = "~/org",
-    agenda = { "*.org", "notes/**/*.org" },
-    present_width = 140,
-    present_margin = 2,
-    present_title_font = "~/Library/Fonts/JetBrainsMonoNerdFont-Bold.ttf",
-    present_math_scale = 1.5,
-  },
   math = {
     font_size = "Large",
   },

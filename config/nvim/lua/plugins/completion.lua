@@ -43,11 +43,9 @@ return {
         default = { "lsp", "path", "snippets", "buffer" },
         per_filetype = {
           lua = { inherit_defaults = true, "lazydev" },
-          org = { inherit_defaults = true, "orgmode" },
         },
         providers = {
           lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
-          orgmode = { name = "Orgmode", module = "orgmode.org.autocompletion.blink" },
         },
       },
       cmdline = {

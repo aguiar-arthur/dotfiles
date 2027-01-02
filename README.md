@@ -1,7 +1,7 @@
 <h1 align="center">dotfiles</h1>
 
 <p align="center">
-  <b>One command turns a fresh Mac into a Neovim IDE for code, LaTeX and Org notes,
+  <b>One command turns a fresh Mac into a Neovim IDE for code, LaTeX and Markdown,
   tested like a product.</b>
 </p>
 
@@ -13,9 +13,9 @@
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-50FA7B"></a>
 </p>
 
-| The file tree and the start screen | Pickers with a preview | Org files as slides, code that runs |
-|---|---|---|
-| ![The file tree beside the start screen's clock](docs/img/tree.png) | ![The file picker with a preview of the file under the cursor](docs/img/picker.png) | ![An Org file presented as slides, with a large title and Lua and bash blocks run on the slide](docs/img/slides.png) |
+| The file tree and the start screen | Pickers with a preview |
+|---|---|
+| ![The file tree beside the start screen's clock](docs/img/tree.png) | ![The file picker with a preview of the file under the cursor](docs/img/picker.png) |
 
 ```sh
 git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles/macos/install.sh
@@ -29,7 +29,6 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 | **Secure by default** | gitleaks, zizmor and ShellCheck on every push, actions pinned to a commit |
 | **Never restyles other people's code** | format on save only where the project declares a style |
 | **LaTeX** | `,ll` builds the PDF beside the source and keeps every auxiliary file out of the project, `,lt` and texlab move through the document, `,lv` opens the PDF in your default viewer |
-| **Org mode** | notes, TODOs and an agenda in plain `.org` files, capture from anywhere with `Space n c`, and any file presented as slides with code that runs |
 | **Built for AI assistants** | `AGENTS.md` and one doc per context, so an agent changes it without breaking it |
 | **Idempotent, part by part** | run it again and it only does what is missing; install only Neovim on a borrowed Mac |
 | **Small on purpose** | about 40 plugins, each well tested and maintained, pinned in a lockfile you can roll back |
@@ -37,14 +36,14 @@ git clone https://github.com/aguiar-arthur/dotfiles.git ~/dotfiles && ~/dotfiles
 ## What you get
 
 - **Neovim**: the editor for everything: code in 15 languages with their servers, run, test and
-  debug, git, LaTeX, Markdown, Org.
+  debug, git, LaTeX, Markdown.
 - **Starship** prompt, **zsh**, **tmux** and **Ghostty**, all in Dracula with
   JetBrains Mono Nerd Font.
 - **Claude Code** set up for every project: preferences, secrets denied, a status line and a
   notification when it waits for you, plus a tmux session per project to run several at once.
 
 Below: [install](#install), then [Neovim](#using-neovim), [LaTeX](#latex),
-[Markdown](#markdown), [Org](#org) and the [shell and terminal](#shell-prompt-and-terminal),
+[Markdown](#markdown) and the [shell and terminal](#shell-prompt-and-terminal),
 then [troubleshooting](#troubleshooting), [health and cleanup](#health-and-cleanup) and
 [update](#update).
 How each part works inside is in
@@ -189,35 +188,6 @@ between misspelled words, `z=` suggests, `zg` accepts a word everywhere.
 `.rumdl.toml` or `.markdownlint.*`, rumdl underlines problems as you type and reformats on save;
 any other `.md` file opens with no warnings.
 
-## Org
-
-Notes and tasks are `.org` files in `~/org` (change it with `org.dir` in
-[`local.lua`](#per-machine-settings)), handled by nvim-orgmode. `Space n c` captures a TODO into
-`~/org/inbox.org` (`e` instead of `t` puts an event in `calendar.org`), `Space n d` shows today,
-the next 7 days, NEXT, WAIT, TODOs with no date and the notes waiting in the inbox, `Space n a`
-opens the other agenda views, and `Space n f` / `Space n g` find and search the files. The agenda
-floats: `Enter` opens an item, `q` or `Esc` closes it. `Space n y` shows the whole year: twelve
-months with the dated days marked and listed below, weekly routines aside; `f` / `b` change the
-year and `Enter` opens a day, or adds an event on an empty one. In an Org file `,` starts orgmode's
-keys (`,t` tags, `,r` refile, `,$` archive into `~/org/archive/`, `cit` picks a task's state) and
-`g?` lists them all.
-
-`Space n s` writes a note on a subject: it asks which one (`Tab` completes) and adds a headline to
-`~/org/notes/<subject>.org`. To link notes, `,ls` on a headline stores a link to it, `,li` inserts
-it elsewhere, and `,lb` lists every note that links to the headline you are on. The links follow
-the headline when it moves or is renamed.
-
-`]k` / `[k` go to the next / previous block. `,be` runs the code block under the cursor (or the
-selection), one at a time, with [sniprun](https://github.com/michaelb/sniprun) and shows its output
-below it (Bash, Python, Ruby, JavaScript, Rust and more, with the program installed; Lua
-runs inside Neovim); `,bc` clears it. `,bw` writes the output in the file instead, under
-`#+RESULTS:`.
-
-`,p` (or `:OrgPresent`) presents the file as slides with
-[org-present.nvim](https://github.com/aguiar-arthur/org-present.nvim): each top-level `*` headline
-is a slide, with code that runs (`,be`), pictures and LaTeX math drawn in Ghostty, and text
-elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-present`.
-
 ## Shell, prompt and terminal
 
 - **zsh**: `~/.zshrc` gets one marked block (`# >>> dotfiles >>>`) that sources
@@ -252,9 +222,8 @@ elsewhere. `?` lists its keys; writing a deck, runners and colors: `:help org-pr
   command: `echo 'Build done' | ~/.config/notify/notify.sh`, with `NOTIFY_APP=<name>` to say who
   is calling. Allow Script Editor in System Settings, Notifications.
 - **Ghostty**: Dracula, JetBrains Mono Nerd Font (which the icons need), a light blur, the left
-  Option as Alt; `config/ghostty/config.ghostty`. `present` opens a second window with the larger
-  font of `config/ghostty/presentation.ghostty` on top, for talks. **latexmk** and **rumdl** have
-  their own config in `config/` too.
+  Option as Alt; `config/ghostty/config.ghostty`. **latexmk** and **rumdl** have their own config
+  in `config/` too.
 
 ## Troubleshooting
 
@@ -316,7 +285,7 @@ session, after a change to the config.
 over `lua/config/settings.lua`, for example:
 
 ```lua
-return { wrap = false, org = { dir = "~/Documents/org" } }
+return { wrap = false, format_on_save = false }
 ```
 
 `Space f C` previews the themes and applies one until Neovim closes. To keep it, name it there:

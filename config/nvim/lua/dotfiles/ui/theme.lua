@@ -95,96 +95,6 @@ local function bars(colors)
   }
 end
 
-local function org(colors)
-  local groups = {
-    ["@org.headline.level1"] = { fg = colors.pink, bold = true },
-    ["@org.headline.level2"] = { fg = colors.purple, bold = true },
-    ["@org.headline.level3"] = { fg = colors.cyan, bold = true },
-    ["@org.headline.level4"] = { fg = colors.yellow, bold = true },
-    ["@org.headline.level5"] = { fg = colors.orange, bold = true },
-    ["@org.headline.level6"] = { fg = colors.comment, bold = true },
-    ["@org.headline.level7"] = { fg = colors.pink },
-    ["@org.headline.level8"] = { fg = colors.purple },
-    ["@org.keyword.todo"] = { fg = colors.red, bold = true },
-    ["@org.keyword.done"] = { fg = colors.green, bold = true },
-    ["@org.keyword.face.NEXT"] = { fg = colors.orange, bold = true },
-    ["@org.keyword.face.WAIT"] = { fg = colors.yellow, bold = true },
-    ["@org.keyword.face.CANCELED"] = { fg = colors.comment, bold = true },
-    ["@org.priority.highest"] = { fg = colors.red, bold = true },
-    ["@org.tag"] = { fg = colors.comment, italic = true },
-    ["@org.plan"] = { fg = colors.comment },
-    ["@org.timestamp.active"] = { fg = colors.cyan },
-    ["@org.timestamp.inactive"] = { fg = colors.comment },
-    ["@org.bullet"] = { fg = colors.purple },
-    ["@org.checkbox"] = { fg = colors.purple },
-    ["@org.checkbox.checked"] = { fg = colors.green },
-    ["@org.properties"] = { fg = colors.comment },
-    ["@org.properties.name"] = { fg = colors.comment },
-    ["@org.drawer"] = { fg = colors.comment },
-    ["@org.block"] = { fg = colors.comment },
-    ["@org.bold"] = { fg = colors.orange, bold = true },
-    ["@org.italic"] = { fg = colors.yellow, italic = true },
-    ["@org.code"] = { fg = colors.fg, bg = colors.selection },
-    ["@org.verbatim"] = { fg = colors.fg, bg = colors.selection },
-    ["@org.hyperlink"] = { fg = colors.cyan, underline = true },
-    ["@org.agenda.scheduled"] = { fg = colors.cyan },
-    ["@org.agenda.scheduled_past"] = { fg = colors.orange },
-    ["@org.agenda.deadline"] = { fg = colors.red },
-    ["@org.agenda.today"] = { fg = colors.pink, bold = true },
-    ["@org.agenda.header"] = { fg = colors.purple, bold = true },
-    ["@org.agenda.separator"] = { fg = colors.selection },
-    ["@org.agenda.weekend"] = { fg = colors.comment },
-    ["@org.agenda.time_grid"] = { fg = colors.comment },
-    OrgYearTitle = { fg = colors.purple, bold = true },
-    OrgYearMonth = { fg = colors.pink, bold = true },
-    OrgYearWeek = { fg = colors.comment },
-    OrgYearDeadline = { fg = colors.bg, bg = colors.red, bold = true },
-    OrgYearToday = { fg = colors.bg, bg = colors.pink, bold = true },
-  }
-  local hues =
-    { colors.cyan, colors.green, colors.orange, colors.pink, colors.purple, colors.yellow }
-  for i, color in ipairs(hues) do
-    groups["OrgCategory" .. i] = { fg = color }
-    groups["OrgCategoryDay" .. i] = { fg = colors.bg, bg = color, bold = true }
-  end
-  return groups
-end
-
-local function slides(colors)
-  return {
-    SniprunVirtualTextOk = { fg = colors.fg, bg = colors.menu },
-    SniprunVirtualTextErr = { fg = colors.red, bg = colors.menu },
-    SniprunFloatingWinOk = { fg = colors.fg },
-    SniprunFloatingWinErr = { fg = colors.red },
-    OrgPresentNormal = { fg = colors.fg, bg = colors.bg },
-    OrgPresentBigHeading = { fg = colors.purple, bg = colors.bg },
-    OrgPresentBigTodo = { fg = colors.yellow, bg = colors.bg },
-    OrgPresentBigDone = { fg = colors.green, bg = colors.bg },
-    OrgPresentBigOff = { fg = colors.comment, bg = colors.bg },
-    OrgPresentDeck = { fg = colors.comment, bg = colors.bg, italic = true },
-    OrgPresentTime = { fg = colors.comment, bg = colors.bg },
-    OrgPresentMore = { fg = colors.yellow, bg = colors.bg, bold = true },
-    OrgPresentBorder = { fg = colors.purple, bg = colors.bg },
-    OrgPresentTitle = { fg = colors.bg, bg = colors.pink, bold = true },
-    OrgPresentShadow = { fg = colors.black },
-    OrgPresentMeta = { fg = colors.purple, italic = true },
-    OrgPresentCode = { bg = colors.menu },
-    OrgPresentLabel = { fg = colors.bg, bg = colors.purple, bold = true },
-    OrgPresentQuote = { fg = colors.purple },
-    OrgPresentBullet = { fg = colors.pink, bold = true },
-    OrgPresentNumber = { fg = colors.pink, bold = true },
-    OrgPresentCheck = { fg = colors.green, bold = true },
-    OrgPresentTableHead = { fg = colors.cyan, bold = true },
-    OrgPresentDone = { fg = colors.purple, bg = colors.bg },
-    OrgPresentLeft = { fg = colors.selection, bg = colors.bg },
-    OrgPresentCount = { fg = colors.pink, bg = colors.bg, bold = true },
-    OrgPresentStep = { fg = colors.purple, bg = colors.bg },
-    OrgPresentBackdrop = { bg = colors.black },
-    OrgPresentOutput = { fg = colors.fg, bg = colors.menu },
-    OrgPresentError = { fg = colors.red, bg = colors.menu },
-  }
-end
-
 local function diagnostics(colors)
   local ret = {}
   for severity, color in pairs({
@@ -243,8 +153,6 @@ function M.overrides(colors)
     diff(colors),
     floats(colors),
     bars(colors),
-    org(colors),
-    slides(colors),
     diagnostics(colors),
     tools(colors)
   )

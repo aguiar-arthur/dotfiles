@@ -175,12 +175,10 @@ T.case("LaTeX build key", function()
 end)
 
 T.case("snippets of our own", function()
-  for _, name in ipairs({ "tex", "org" }) do
-    local file = vim.fn.stdpath("config") .. "/snippets/" .. name .. ".json"
-    local ok, snippets = pcall(vim.json.decode, table.concat(vim.fn.readfile(file), "\n"))
-    T.eq("snippets: " .. name .. ".json is JSON", ok, true)
-    T.eq("snippets: " .. name .. ".json has math", snippets and snippets["Fraction"].prefix, "frac")
-  end
+  local file = vim.fn.stdpath("config") .. "/snippets/tex.json"
+  local ok, snippets = pcall(vim.json.decode, table.concat(vim.fn.readfile(file), "\n"))
+  T.eq("snippets: tex.json is JSON", ok, true)
+  T.eq("snippets: tex.json has math", snippets and snippets["Fraction"].prefix, "frac")
 end)
 
 T.done()

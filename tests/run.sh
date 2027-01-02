@@ -102,15 +102,6 @@ zsh_eza() {
   }
 }
 
-zsh_present() {
-  local said
-  said="$(zsh -f -c "source '$DOT/config/zsh/dotfiles.zsh'; open() { print -r -- \"\$*\"; }; present --fullscreen=true")" || return 1
-  [ "$said" = "-na Ghostty --args --config-file=$HOME/.config/ghostty/presentation.ghostty --fullscreen=true" ] || {
-    echo "present opens a new Ghostty with the profile and the flags it is given, not: $said"
-    return 1
-  }
-}
-
 zsh_fzf() {
   local rc="$DOT/config/zsh/dotfiles.zsh"
   zsh -f -i -c "source '$rc'; [[ \$(bindkey '^R') == *fzf-history-widget && \$(bindkey '^T') == *fzf-file-widget && \$(bindkey '\ec') == *fzf-cd-widget && \$FZF_DEFAULT_OPTS == *282a36* ]]" || {
@@ -233,7 +224,6 @@ ghostty_config() {
   local app=/Applications/Ghostty.app/Contents/MacOS/ghostty
   if [ -x "$app" ]; then
     check "ghostty: the config is valid" "$app" +validate-config --config-file="$DOT/config/ghostty/config.ghostty"
-    check "ghostty: the presentation profile is valid on top of it" "$app" +validate-config --config-file="$DOT/config/ghostty/config.ghostty" --config-file="$DOT/config/ghostty/presentation.ghostty"
   else
     skip "ghostty: the config is valid" "Ghostty not installed"
   fi
@@ -379,7 +369,6 @@ main() {
   lua_check "Space u toggles" toggles.lua
   lua_check "]e, the TeX and Markdown keys, the preview, gq and the gr keys" keys.lua
   lua_check "treesitter highlight and indent per file type" treesitter.lua
-  lua_check "org: the code block under the cursor" org.lua
   lua_check "the look: statusline, icons, the symbol bar" look.lua
   lua_check "last line, q, new folders, resize, quit beside the tree, which-key after a window shows another buffer" autocmds.lua
   if [ "$before" = "$(lock_hash)" ]; then
@@ -412,7 +401,6 @@ main() {
   tool "claude: the status line shows the work and what it uses, in a worktree too" jq claude_statusline
   tool "notify: who calls, the project and the message, from JSON or plain text" jq notify_script
   tool "zsh: ls, ll and lt run eza in a shell, a script keeps ls" eza zsh_eza
-  check "zsh: present opens a new Ghostty on top of the presentation profile" zsh_present
   tool "zsh: Ctrl-r, Ctrl-t and Alt-c run fzf in a shell, a script keeps zsh's keys" fzf zsh_fzf
   tool "zsh: suggestions, colors and z in a shell, none in a script" zoxide zsh_typing
   tool "git: delta shows a diff side by side" delta git_delta

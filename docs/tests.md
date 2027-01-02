@@ -41,8 +41,8 @@ Where a new check goes:
 ## CI
 
 `.github/workflows/tests.yml` runs the suite on a macOS runner: it installs the programs the
-checks use (and `rust`, which sniprun's build step needs), links Neovim, restores the plugins and
-runs `dotfiles.install`. There is no TeX or tmux there; those checks skip. A newer push cancels the
+checks use, links Neovim, restores the plugins and runs
+`dotfiles.install`. There is no TeX or tmux there; those checks skip. A newer push cancels the
 run.
 
 `.github/workflows/security.yml` runs on push, pull request and every Monday: ShellCheck (not

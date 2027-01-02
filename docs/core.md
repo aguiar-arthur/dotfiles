@@ -9,7 +9,7 @@ look. Every other context builds on this one (see [map](map.md)).
 - **trusted `.nvim.lua`**: a project file Neovim runs (`exrc`) once approved with `:trust`.
 - **global toggle**: a `<leader>u` key that changes every window and buffer, also later ones.
 - **generation**: the counter each global toggle bumps, so a buffer gets the values once.
-- **prose filetypes**: `tex`, `markdown`, `org`, `text`, `gitcommit`, `plaintex`; spelling and conceal
+- **prose filetypes**: `tex`, `markdown`, `text`, `gitcommit`, `plaintex`; spelling and conceal
   are on there only.
 
 ## How it works
@@ -55,8 +55,8 @@ after lazy.nvim's setup: it resets the runtimepath, and a package added before l
   lightness until it reads on the background. `tint` makes the diff backgrounds. Terminal colors a
   theme leaves out are filled in; a terminal already open keeps its own.
 - **Transparency**: a theme that leaves `Normal` without a background, or `settings.transparent`,
-  shows the terminal through the editor, inactive windows and the winbar. Floats, bars and slides
-  stay solid. The palette still needs a background to read on: the theme's own when the setting
+  shows the terminal through the editor, inactive windows and the winbar. Floats and bars stay
+  solid. The palette still needs a background to read on: the theme's own when the setting
   cleared it, else a gray by `'background'`.
 - **Colors** (`dotfiles/ui/theme.lua`): one float style (purple border and title on the menu
   background), git status in the colors of gitsigns' marks, references underlined, inlay hints
@@ -129,7 +129,7 @@ also lets prettier run (see [code](code.md)). `.editorconfig` files are followed
 - **A new global toggle**: a `M.option` or `global(...)` line in `toggles.lua` `M.map()`, a check
   in `tests/toggles.lua`.
 - **A color**: a palette role, never a hex value; an override in `dotfiles/ui/theme.lua`, in the
-  function of its subject (editor, diff, floats, bars, org, slides,
+  function of its subject (editor, diff, floats, bars,
   diagnostics, tools); a group named in two of them leaves the theme without our colors, which
   `tests/look.lua` catches.
 - **A new global key**: `keymaps.lua` (or its plugin's `keys`), a `desc`, a which-key group in

@@ -1,11 +1,5 @@
 local call = require("dotfiles.call")
 
-local function outside_org(name, in_org)
-  return function()
-    return vim.startswith(vim.bo.filetype, "org") and in_org or name
-  end
-end
-
 return {
 
   {
@@ -62,7 +56,6 @@ return {
         { "<leader>gv", group = "compare" },
         { "<leader>l", group = "lsp", mode = { "n", "x" } },
         { "<leader>m", group = "project command" },
-        { "<leader>n", group = "org" },
         { "<leader>o", group = "open/toggle" },
         { "<leader>S", group = "session" },
         {
@@ -73,8 +66,8 @@ return {
         { "Q", desc = "Add or remove a cursor", mode = { "n", "x" } },
         { "gQ", desc = "Bring the last cursors back" },
         { "zq", desc = "A cursor at every place a motion reaches", mode = { "n", "x" } },
-        { "<localleader>d", group = outside_org("debug", "date type") },
-        { "<localleader>t", group = outside_org("tests", "set tags") },
+        { "<localleader>d", group = "debug" },
+        { "<localleader>t", group = "tests" },
       },
     },
   },

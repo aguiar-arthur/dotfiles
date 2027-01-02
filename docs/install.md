@@ -22,8 +22,8 @@ are in [map](map.md).
 or `Failed: <parts>`; a part runs its steps (`brew`, `link`, then `nvim`) and ends with
 `Done: <part>.` or `Failed: <steps>`. The nvim step needs `~/.config/nvim` linked to this
 repository: `Lazy! restore` puts plugins at the lockfile's commits (and runs their `build` steps),
-then `dotfiles.install` installs the Mason packages, parsers (`tree-sitter` CLI), orgmode's
-`org` parser and non-English spell files. Parsers are also updated, since the restored
+then `dotfiles.install` installs the Mason packages, parsers (`tree-sitter` CLI) and
+non-English spell files. Parsers are also updated, since the restored
 nvim-treesitter's queries can fail an older parser. Everything is idempotent; installed programs
 are not upgraded (`brew bundle --no-upgrade`).
 
@@ -83,9 +83,6 @@ fzf, each in its own session. zoxide learns folders from the zsh block of the te
   Powerline glyphs itself and leaves cells with their own background opaque.
 - Ghostty reads `~/.config/ghostty/config.ghostty`, but a non-empty
   `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` wins over it.
-- Ghostty has no profiles. `present` (in `dotfiles.zsh`) opens a new window with
-  `~/.config/ghostty/presentation.ghostty` loaded on top of `config.ghostty`: a larger font, no
-  blur or transparency. Edit that file to change the talk look; Neovim's own settings are untouched.
 - Ghostty spreads what does not fit a whole cell over the four edges
   (`window-padding-balance`), so the margins fit any screen.
 - Ghostty's `TERM` is `xterm-ghostty`; `tmux.conf` gives it the same features as

@@ -16,7 +16,6 @@ code; most tasks need one or two. The README is the user's guide, not needed to 
 | Workspace | [docs/workspace.md](docs/workspace.md) | Snacks pickers, file tree, terminals, sessions, flash, mini.*, grug-far, completion, `<leader>cs`, git (gitsigns, lazygit) |
 | Code | [docs/code.md](docs/code.md) | language servers, formatting and style markers, `,r` / `,t` / `,d`, Python |
 | Prose | [docs/prose.md](docs/prose.md) | LaTeX (vimtex, texlab, latexmkrc, the PDF viewer), Markdown (render-markdown, `,p` preview, rumdl rules, marksman) |
-| Org | [docs/org.md](docs/org.md) | nvim-orgmode: agenda, capture, the Org folder, its parser, `,be` code blocks, `,p` slides |
 | Install | [docs/install.md](docs/install.md) | `macos/`, Mason / parser / spell installs, lockfile, zsh, Starship, tmux, Ghostty, Claude Code, notifications |
 | Tests | [docs/tests.md](docs/tests.md) | `tests/`, where a new check goes, checking by hand |
 | Care | [docs/care.md](docs/care.md) | `macos/health.sh` (the Mac's health report), `macos/cleanup.sh` (caches, leftovers, unused apps) |
@@ -76,7 +75,7 @@ windows/       health, updates, backup, repair, cleanup: standalone, never insta
   `archived`, `fork`), and drop a plugin that stops meeting the rule. Code of our own is only for
   what no plugin does, and it gets a check in `tests/` in the same change (a bug fixed gets a
   check that fails without the fix); plugin defaults and plain settings need none.
-- **Plugins of our own** (github.com/aguiar-arthur, such as org-present.nvim) are exempt from
+- **Plugins of our own** (github.com/aguiar-arthur) are exempt from
   the star rule. Each lives in its own repository with its own tests and is pinned in
   `lazy-lock.json` like any other; a change to one is made and released there, then updated here.
   Their glue (keys, options, colors) stays in `lua/plugins/` and `theme.lua`.

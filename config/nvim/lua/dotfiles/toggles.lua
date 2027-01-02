@@ -1,6 +1,6 @@
 local M = {}
 
-M.prose = { "tex", "markdown", "org", "text", "gitcommit", "plaintex" }
+M.prose = { "tex", "markdown", "text", "gitcommit", "plaintex" }
 
 M.generation = 0
 

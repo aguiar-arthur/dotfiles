@@ -44,11 +44,6 @@ if [[ -o interactive ]] && (( $+commands[zoxide] )); then
   eval "$(zoxide init zsh)"
 fi
 
-# why: Ghostty has no profiles; a second window with one more config file on top is the nearest thing
-present() {
-  open -na Ghostty --args --config-file="$HOME/.config/ghostty/presentation.ghostty" "$@"
-}
-
 path_report() {
   local directory brew_prefix="${HOMEBREW_PREFIX:-}" source
   for directory in "${path[@]}"; do

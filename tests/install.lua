@@ -64,7 +64,7 @@ end)
 
 T.case("a step that crashes", function()
   local ran, quit = {}, nil
-  for _, step in ipairs({ "mason", "parsers", "org", "spell" }) do
+  for _, step in ipairs({ "mason", "parsers", "spell" }) do
     T.stub(require("dotfiles.install." .. step), "install", function(_, _, _, update)
       ran[#ran + 1] = step .. (update and "+" or "")
       if step == "parsers" then
@@ -80,7 +80,7 @@ T.case("a step that crashes", function()
   T.eq(
     "install: the steps after a crash still run, and an update reaches each",
     ran,
-    { "mason+", "parsers+", "org+", "spell+" }
+    { "mason+", "parsers+", "spell+" }
   )
   T.eq("install: a crash ends Neovim with an error", quit, "cquit 1")
 end)

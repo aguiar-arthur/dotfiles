@@ -1,7 +1,7 @@
 # Prose
 
 LaTeX (vimtex with latexmk, the system PDF viewer, texlab) and Markdown (rendering in the buffer,
-the pandoc preview, rumdl). Org has its own doc. Its relationships are in [map](map.md).
+the pandoc preview, rumdl). Its relationships are in [map](map.md).
 
 ## How it works
 
@@ -44,6 +44,12 @@ still formats it.
 An `OptionSet` autocmd re-applies `conceallevel` after `<leader>uc`, since render-markdown sets it
 on every redraw. mini.pairs leaves the backtick alone; the ftplugin's pair does not fire next to
 another backtick, so fences still type.
+
+### Inline formulas and pictures
+
+`Snacks.image` draws them in the buffer where the terminal can; `math.font_size` in `local.lua`
+is their LaTeX size name. It needs ImageMagick for any picture and Ghostscript besides MacTeX for
+formulas (all in the Brewfile).
 
 ## Pitfalls
 
