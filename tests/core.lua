@@ -35,6 +35,21 @@ T.case("Neovim's own undo tree and folder diff", function()
   )
 end)
 
+T.case("Space b o", function()
+  local root = T.dir({ ["a.txt"] = { "a" }, ["b.txt"] = { "b" } })
+  vim.cmd.edit(root .. "/a.txt")
+  vim.cmd.edit(root .. "/b.txt")
+  local current = vim.api.nvim_get_current_buf()
+  vim.fn.maparg("<leader>bo", "n", false, true).callback()
+  T.eq(
+    "Space b o closes the other buffers and keeps this one",
+    vim.tbl_filter(function(buf)
+      return vim.bo[buf].buflisted
+    end, vim.api.nvim_list_bufs()),
+    { current }
+  )
+end)
+
 T.case("Space b d on the dashboard and in a terminal", function()
   local buffers = require("dotfiles.buffers")
   vim.cmd("enew")

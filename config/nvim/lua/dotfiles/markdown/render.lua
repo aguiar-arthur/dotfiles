@@ -9,6 +9,16 @@ function M.options()
   }
 end
 
+-- why: the plugin keeps wiped buffers in its list, and fails on them after a new setup
+local function forget_wiped()
+  local buffers = require("render-markdown.core.manager").buffers
+  for i = #buffers, 1, -1 do
+    if not vim.api.nvim_buf_is_valid(buffers[i]) then
+      table.remove(buffers, i)
+    end
+  end
+end
+
 function M.setup()
   local render = require("render-markdown")
   render.setup(M.options())
@@ -17,8 +27,10 @@ function M.setup()
     pattern = "conceallevel",
     callback = function()
       if vim.v.option_type == "global" then
+        local rendering = render.get()
+        forget_wiped()
         render.setup(M.options())
-        render.set(render.get())
+        render.set(rendering)
       end
     end,
   })

@@ -44,7 +44,7 @@ function M.build(buf, open)
       "-t",
       "html5",
       "-s",
-      "--mathml",
+      "--math-method=mathml",
       "--embed-resources",
       "--resource-path=" .. vim.fn.fnamemodify(src, ":p:h"),
       "--metadata",

@@ -146,6 +146,10 @@ T.case("LaTeX auxiliary files", function()
   )
   T.eq("latex: two projects of one name never share a folder", one ~= other, true)
   T.eq("latex: a project keeps its folder", one, latex.aux_dir({ root = "/a/thesis" }))
+  T.stub(vim, "g", {})
+  T.config("plugins/tex.lua")[1].init()
+  local vimtex = vim.g.vimtex_compiler_latexmk.aux_dir
+  T.eq("latex: vimtex compiles into it too", vimtex and vimtex({ root = "/a/thesis" }), one)
 end)
 
 T.case("LaTeX build key", function()

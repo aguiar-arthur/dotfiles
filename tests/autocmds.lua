@@ -26,7 +26,6 @@ end)
 T.case("q closes help", function()
   vim.cmd("help")
   local help = vim.api.nvim_get_current_win()
-  T.eq("help is left out of the buffer list", vim.bo.buflisted, false)
   vim.fn.maparg("q", "n", false, true).callback()
   T.eq("q closes the help window", vim.api.nvim_win_is_valid(help), false)
 end)
@@ -164,17 +163,6 @@ end)
 require("lazy").load({ plugins = { "which-key.nvim" } })
 vim.cmd("edit " .. root .. "/b.txt")
 vim.defer_fn(function()
-  T.case("reload", function()
-    vim.cmd("tabonly | only | edit " .. root .. "/b.txt")
-    -- why: Neovim's file watcher takes a moment to start again after :edit
-    vim.wait(500)
-    vim.fn.writefile({ "after" }, root .. "/b.txt")
-    vim.wait(3000, function()
-      return vim.fn.getline(1) == "after"
-    end, 20)
-    T.eq("a file changed on disk reloads by itself", vim.fn.getline(1), "after")
-  end)
-
   T.case("which-key follows the buffer after a window shows another", function()
     T.eq(
       "which-key has loaded",

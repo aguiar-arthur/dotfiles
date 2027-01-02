@@ -217,6 +217,18 @@ T.case("a theme takes nothing from the one before", function()
   vim.cmd.colorscheme("dracula")
   vim.cmd.colorscheme("habamax")
   T.eq("palette: the same after Dracula", palette.get(), first)
+  local function terminal()
+    local colors = {}
+    for slot = 0, 15 do
+      colors[slot + 1] = vim.g["terminal_color_" .. slot]
+    end
+    return colors
+  end
+  vim.cmd.colorscheme("default")
+  local plain = terminal()
+  vim.cmd.colorscheme("dracula")
+  vim.cmd.colorscheme("default")
+  T.eq("terminal: the same colors after Dracula", terminal(), plain)
   vim.cmd.colorscheme("dracula")
 end)
 

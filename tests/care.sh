@@ -25,8 +25,8 @@ care_run() {
     launchctl() { :; }
     mdls() { echo '(null)'; }
     mo() { echo "mo $*" >>"$dir/calls"; }
-    osascript() {
-      echo "osascript $*" >>"$dir/calls"
+    finder() {
+      echo "finder $*" >>"$dir/calls"
       echo 3
     }
     brew() {
@@ -46,6 +46,10 @@ care_asks_first() {
   dir="$(care_home ask)"
   care_run "$dir" ask main </dev/null >/dev/null 2>&1 || {
     echo "cleanup.sh failed without a terminal"
+    return 1
+  }
+  grep -q '^finder count items of trash$' "$dir/calls" || {
+    echo "the fake Finder was not asked: the real one was"
     return 1
   }
   changed="$(grep -E 'empty trash|^mo (clean$|uninstall|installer|purge)|^brew (uninstall|autoremove$|cleanup --prune=all$)' "$dir/calls")"

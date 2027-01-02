@@ -39,7 +39,7 @@ removals can still be taken back.
 
 ## Checks
 
-`tests/care.sh`, in the quick tests, with a temporary home and fake `mo`, `brew` and `osascript`.
+`tests/care.sh`, in the quick tests, with a temporary home and fake `mo`, `brew` and `finder`.
 Not checked: emptying the Trash, mole's screens and the real protections, by hand on the Mac.
 
 ## Changing it

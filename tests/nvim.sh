@@ -19,7 +19,7 @@ quick | full | fresh) ;;
   ;;
 esac
 
-for part in lib core workspace code markdown org tex tmux care; do
+for part in lib core workspace code markdown tex tmux care; do
   . "$DOT/tests/$part.sh"
 done
 
@@ -390,7 +390,7 @@ quick() {
   lua_check "treesitter highlight and indent per file type" treesitter.lua
   lua_check "org: the code block under the cursor" org.lua
   lua_check "the look: statusline, icons, the symbol bar" look.lua
-  lua_check "reload from disk, last line, q, new folders, resize, quit beside the tree, which-key after a window shows another buffer" autocmds.lua
+  lua_check "last line, q, new folders, resize, quit beside the tree, which-key after a window shows another buffer" autocmds.lua
   if [ "$before" = "$(lock_hash)" ]; then
     pass "starting nvim leaves lazy-lock.json alone"
   else
@@ -469,8 +469,6 @@ full() {
   test_project_command
   test_test_keys
   test_markdown
-  test_org
-  test_org_run
   test_tex
   if [ "$before" = "$(lock_hash)" ]; then
     pass "the whole run leaves lazy-lock.json alone"

@@ -82,11 +82,20 @@ T.case("the Markdown preview", function()
     T.stub(vim.ui, "open", function(path)
       opened = path
     end)
+    local said
+    local system = vim.system
+    T.stub(vim, "system", function(command, opts, on_exit)
+      return system(command, opts, function(result)
+        said = result.stderr
+        on_exit(result)
+      end)
+    end)
     vim.fn.maparg(",p", "n", false, true).callback()
     vim.wait(15000, function()
       return opened ~= nil
     end)
     local html = opened and table.concat(vim.fn.readfile(opened), "\n") or ""
+    T.eq(",p uses nothing pandoc warns about", said, "")
     T.eq(",p opens an HTML page with MathML", html:find("<math", 1, true) ~= nil, true)
     T.eq(",p keeps tables", html:find("<table", 1, true) ~= nil, true)
     T.eq(",p renders the HTML in the Markdown", html:find("<kbd>Ctrl</kbd>", 1, true) ~= nil, true)
@@ -165,6 +174,9 @@ T.case(",dp", function()
   logged, answer = nil, ""
   rhs(dap_keys, "<localleader>dp")()
   T.eq(",dp with no message sets nothing", logged, nil)
+  answer = "x > 1"
+  rhs(dap_keys, "<localleader>dB")()
+  T.eq(",dB sets a breakpoint with the condition", logged, { "x > 1", false })
 end)
 
 T.case("Space c l", function()
@@ -413,6 +425,25 @@ T.case("visual keys leave select mode alone", function()
   T.eq("Space g s stages a selection, never a snippet's placeholder", modes(" gs"), { true, false })
   T.eq("Space g r resets a selection, never a snippet's placeholder", modes(" gr"), { true, false })
   T.eq("Space g O opens a selection, never a snippet's placeholder", modes(" gO"), { true, false })
+end)
+
+T.case("Space g s and Space g r on a selection", function()
+  vim.cmd("edit " .. root .. "/a.lua")
+  local ranges = {}
+  for _, name in ipairs({ "stage_hunk", "reset_hunk" }) do
+    T.stub(require("gitsigns"), name, function(range)
+      ranges[name] = range or "the whole hunk"
+      table.sort(range or {})
+    end)
+  end
+  require("dotfiles.git").attach(vim.api.nvim_get_current_buf())
+  vim.api.nvim_feedkeys(vim.keycode("ggVj gs<Esc>"), "mx", false)
+  vim.api.nvim_feedkeys(vim.keycode("ggVj gr<Esc>"), "mx", false)
+  T.eq(
+    "Space g s and Space g r take only the selected lines",
+    ranges,
+    { stage_hunk = { 1, 2 }, reset_hunk = { 1, 2 } }
+  )
 end)
 
 T.case("]c and [c", function()

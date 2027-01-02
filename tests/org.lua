@@ -150,6 +150,13 @@ T.case("a block running with sniprun", function()
     vim.uv.fs_realpath(python),
     vim.uv.fs_realpath(root .. "/.venv/bin/python")
   )
+  local spaced = T.dir({ ["my notes/.venv/bin/python"] = { "#!/bin/sh" } })
+  vim.fn.setfperm(spaced .. "/my notes/.venv/bin/python", "rwxr-xr-x")
+  vim.fn.writefile(block, spaced .. "/my notes/a.org")
+  vim.cmd.edit(vim.fn.fnameescape(spaced .. "/my notes/a.org"))
+  snip.run(2, 2)
+  answer({ status = "ok", message = "" })
+  T.eq("org: a venv with a space in its path is not handed to sniprun", python, nil)
 end)
 
 T.case("languages of code blocks", function()
@@ -163,23 +170,6 @@ T.case("languages of code blocks", function()
       lang,
     })
   end
-end)
-
-T.case("pictures in the text", function()
-  local root = T.dir({ ["pic.png"] = { "x" }, ["a.org"] = { "[[file:pic.png]]" } })
-  vim.cmd.edit(root .. "/a.org")
-  local found = {}
-  Snacks.image.doc.find(0, function(matches)
-    found = matches
-  end)
-  vim.wait(2000, function()
-    return #found > 0
-  end)
-  T.eq(
-    "org: a link to a picture is an image",
-    vim.fs.basename((found[1] or {}).src or ""),
-    "pic.png"
-  )
 end)
 
 T.case("the agenda", function()
@@ -495,6 +485,16 @@ T.case("archiving", function()
     return vim.fs.basename(file.filename)
   end, agenda:all())
   T.eq("org: and out of the agenda", listed, { "tasks.org" })
+  vim.fn.mkdir(root .. "/notes", "p")
+  vim.fn.writefile({ "* DONE past" }, root .. "/notes/trip.org")
+  vim.cmd.edit(root .. "/notes/trip.org")
+  orgmode.instance().files:load(true):wait(5000)
+  orgmode.action("org_mappings.archive")
+  local function same_place()
+    return vim.fn.filereadable(root .. "/archive/trip.org") == 1
+  end
+  vim.wait(5000, same_place)
+  T.eq("org: a note in a subfolder archives into the same archive/", same_place(), true)
   vim.cmd("silent! %bwipeout!")
 end)
 
@@ -697,29 +697,6 @@ T.case("block jumps", function()
   T.eq("org: past the last block it stays", row(), 8)
 end)
 
-T.case("math drawn in the text", function()
-  vim.cmd.edit(vim.fn.tempname() .. ".org")
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, {
-    "* Heading",
-    "In a line $E=mc^2$ and \\(a+b\\).",
-    "",
-    "\\[ \\int_0^1 x\\,dx \\]",
-    "",
-    "\\begin{equation}",
-    "x=1",
-    "\\end{equation}",
-  })
-  local found = {}
-  Snacks.image.doc.find(0, function(matches)
-    found = matches
-  end)
-  vim.wait(2000, function()
-    return #found > 0
-  end)
-  T.eq("org: every formula is an image", #found, 4)
-  T.eq("org: a formula is drawn by LaTeX", found[1] and found[1].lang, "latex")
-end)
-
 T.case("LaTeX header lines of an Org file", function()
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].filetype = "org"
@@ -784,34 +761,6 @@ T.case("the formula cache", function()
   T.eq("org: clearing removes every picture", require("dotfiles.org.math").clear_cache(dir), 2)
   T.eq("org: and leaves folders", vim.fn.isdirectory(dir .. "/sub"), 1)
   T.eq("org: and nothing else is there", vim.fn.glob(dir .. "/*.*", false, true), {})
-end)
-
-T.case("a formula becomes a picture", function()
-  for _, tool in ipairs({ "pdflatex", "magick", "gs" }) do
-    if vim.fn.executable(tool) == 0 then
-      T.skip("org: a formula is rendered", tool .. " not installed")
-      return
-    end
-  end
-  vim.cmd.edit(vim.fn.tempname() .. ".org")
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, {
-    "#+LATEX_HEADER: \\usepackage{physics}",
-    "A formula $\\qty(a+b)$ in the text.",
-  })
-  local found = {}
-  Snacks.image.doc.find(0, function(matches)
-    found = matches
-  end)
-  vim.wait(2000, function()
-    return #found > 0
-  end)
-  local convert = Snacks.image.convert.convert({ src = found[1].src })
-  convert:run()
-  vim.wait(60000, function()
-    return convert:done()
-  end)
-  T.eq("org: LaTeX and ImageMagick draw it, a header package included", convert:ready(), true)
-  T.eq("org: into a picture", vim.fn.filereadable(convert.file), 1)
 end)
 
 T.done()

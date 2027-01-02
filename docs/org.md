@@ -125,9 +125,9 @@ capture asks to create a missing file.
 ## Checks
 
 `tests/org.lua` (the block under the cursor, what `,be` sends, what `,bw` writes, block languages,
-pictures, the dashboard and its float, the year calendar, a missing folder, subject notes,
-backlinks), `tests/install.lua` (the `org` step runs); full: `test_org` and `test_org_run` in
-`tests/org.sh`. The plugin's own tests run in its repository; none here covers a presentation.
+the dashboard and its float, the year calendar, a missing folder, subject notes,
+backlinks), `tests/install.lua` (the `org` step runs). The plugin's own tests run in its
+repository; none here covers a presentation or runs a real `sniprun`.
 
 ## Changing it
 

@@ -59,6 +59,29 @@ T.case("debugpy", function()
   )
 end)
 
+T.case(",r and the debugger", function()
+  T.stub(vim.env, "VIRTUAL_ENV", nil)
+  vim.cmd("edit " .. root .. "/src/a.py")
+  local runner = T.config("plugins/run.lua")[1].opts
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "x = 1" })
+  runner.before_run_filetype()
+  T.eq("python: ,r saves the file first", vim.fn.readfile(root .. "/src/a.py"), { "x = 1" })
+  T.eq(
+    "python: ,r runs with the project's venv",
+    runner.filetype.python()[2],
+    vim.fn.shellescape(root .. "/.venv/bin/python")
+  )
+  local dap = { adapters = {}, configurations = {} }
+  T.stub(package.loaded, "dap", dap)
+  T.stub(package.loaded, "dap-view", { setup = function() end })
+  require("dotfiles.debug").setup()
+  T.eq(
+    "python: the debugger runs the program with the project's venv",
+    dap.configurations.python[1].pythonPath(),
+    root .. "/.venv/bin/python"
+  )
+end)
+
 T.case("python in every tool", function()
   vim.cmd("enew")
   T.eq(
