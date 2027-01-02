@@ -1,8 +1,8 @@
 # Windows
 
-Standalone PowerShell scripts for the health and upkeep of a Windows 11 PC (sudden shutdowns,
-blue screens, crashes, broken settings, updates, backup, cleanup). They are the one thing here that is not for macOS:
-nothing installs, links or tests them, and no other context depends on them.
+Standalone PowerShell scripts for the health and upkeep of a Windows 11 PC (sudden shutdowns, blue
+screens, crashes, broken settings, updates, backup, cleanup). They are the one thing here that is
+not for macOS: nothing installs, links or tests them, and no other context depends on them.
 
 ## Language
 
